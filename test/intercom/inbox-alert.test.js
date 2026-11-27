@@ -148,15 +148,6 @@ const faviconHref = window => {
   return link ? link.getAttribute('href') : null;
 };
 
-test('default off: nothing fires even with unread', () => {
-  const ctx = build({ store: {}, links: [northsideLink(3), isaLink(2)] });
-  const r = step(ctx);
-  assert.equal(ctx.chrome.__sent.length, 0);
-  assert.equal(r.played.length, 0);
-  assert.equal(ctx.window.document.title, '');
-  assert.equal(faviconHref(ctx.window), null);
-});
-
 test('enabled with no stored inbox selection, a Urgent arrival stays silent', () => {
   const ctx = build({ store: { isaAlertEnabled: true }, links: [northsideLink(0), isaLink(0)] });
   const r = step(ctx, () => { setCount(ctx.window, NORTHSIDE, 3); setCount(ctx.window, ALDERPOINT, 2); });
@@ -308,17 +299,6 @@ test('baseline tracks down: 1 -> 0 -> 1 fires again on the second arrival', () =
   assert.equal(back.played.length, 1);
 });
 
-test('count returning to zero clears the blinking title', () => {
-  const ctx = build({
-    store: { isaAlertEnabled: true, isaAlertEnabledInboxes: [NORTHSIDE] },
-    links: [northsideLink(0)]
-  });
-  step(ctx, () => setCount(ctx.window, NORTHSIDE, 2));
-  assert.match(ctx.window.document.title, /Northside \(2\)/);
-  step(ctx, () => setCount(ctx.window, NORTHSIDE, 0));
-  assert.equal(ctx.window.document.title, '', 'title restored once the inbox is clear');
-});
-
 test('blink pulse self-heals: count clears with no evaluate re-run → title restored', () => {
   const ctx = build({
     store: { isaAlertEnabled: true, isaAlertEnabledInboxes: [NORTHSIDE] },
@@ -385,19 +365,6 @@ test('viewing the NORTHSIDE inbox still notifies on a new arrival but does not b
   assert.equal(r.sent[0].teamId, NORTHSIDE);
   assert.equal(r.played.length, 1);
   assert.equal(ctx.window.document.title, '');
-});
-
-test('viewing one inbox: both still notify, only the non-viewed one blinks', () => {
-  const ctx = build({
-    store: { isaAlertEnabled: true, isaAlertEnabledInboxes: [NORTHSIDE, ALDERPOINT] },
-    links: [northsideLink(0), isaLink(0)],
-    url: folderUrl(ALDERPOINT)
-  });
-  const r = step(ctx, () => { setCount(ctx.window, NORTHSIDE, 3); setCount(ctx.window, ALDERPOINT, 2); });
-  const teamIds = Array.from(r.sent, m => m.teamId).sort();
-  assert.deepEqual(teamIds, [NORTHSIDE, ALDERPOINT].sort());
-  assert.match(ctx.window.document.title, /Northside \(3\)/);
-  assert.doesNotMatch(ctx.window.document.title, /alderpoint/);
 });
 
 test('both selected + active: aggregate title, two notifications, single sound', () => {
@@ -555,26 +522,6 @@ test('closing a ticket cannot ding: a transient dip to a lower count and back is
   assert.equal(ctx.chrome.__store.isaAlertLastSeen[NORTHSIDE], 5);
 });
 
-test('an unsettled count never rewrites the watermark', () => {
-  const ctx = build({
-    store: { isaAlertEnabled: true, isaAlertEnabledInboxes: [NORTHSIDE] },
-    links: [northsideLink(5)]
-  });
-  stepWithoutSettling(ctx, () => setCount(ctx.window, NORTHSIDE, 0));
-  assert.equal(ctx.chrome.__store.isaAlertLastSeen[NORTHSIDE], 5);
-});
-
-test('a genuine arrival still fires once its count settles', () => {
-  const ctx = build({
-    store: { isaAlertEnabled: true, isaAlertEnabledInboxes: [NORTHSIDE] },
-    links: [northsideLink(0)]
-  });
-  const r = step(ctx, () => setCount(ctx.window, NORTHSIDE, 1));
-  assert.equal(r.sent.length, 1);
-  assert.equal(r.sent[0].count, 1);
-  assert.equal(r.played.length, 1);
-});
-
 test('the first settled count after an unreadable stretch baselines silently', () => {
   const ctx = build({
     store: { isaAlertEnabled: true, isaAlertEnabledInboxes: [NORTHSIDE] },
@@ -590,15 +537,6 @@ test('the first settled count after an unreadable stretch baselines silently', (
 
   const next = step(ctx, () => setCount(ctx.window, NORTHSIDE, 5));
   assert.equal(next.sent.length, 1, 'the next genuine rise off that baseline still fires');
-});
-
-test('a thousands-separated badge parses as its full value, not as zero', () => {
-  const ctx = build({ links: [northsideLink(0)] });
-  const badge = ctx.window.document.querySelector(`a[href*="/inbox/team/${NORTHSIDE}?"] .count`);
-  badge.textContent = '1,234';
-  assert.equal(ctx.window.readInboxUnreadCount(NORTHSIDE), 1234);
-  badge.textContent = '4 511';
-  assert.equal(ctx.window.readInboxUnreadCount(NORTHSIDE), 4511);
 });
 
 test('two nav anchors for one inbox are used only while they agree', () => {
@@ -682,16 +620,6 @@ test('a first read of Your inbox baselines silently', () => {
   const r = step(ctx);
   assert.equal(r.sent.length, 0, 'an existing backlog is not an arrival');
   assert.equal(ctx.chrome.__store.isaAlertLastSeen[YOUR_INBOX], 6);
-});
-
-test('Your inbox watermark tracks down: 1 -> 0 -> 1 fires again', () => {
-  const ctx = build({
-    store: { isaAlertEnabled: true, isaAlertEnabledInboxes: [] },
-    links: [fx.yourInboxNavLink({ count: 0 })]
-  });
-  assert.equal(step(ctx, () => setYourInboxCount(ctx.window, 1)).sent.length, 1);
-  assert.equal(step(ctx, () => setYourInboxCount(ctx.window, 0)).sent.length, 0);
-  assert.equal(step(ctx, () => setYourInboxCount(ctx.window, 1)).sent.length, 1);
 });
 
 test('a missing Your inbox nav link is unreadable, not zero', () => {

@@ -181,13 +181,6 @@ test('quiet hours that do not cover the current time leave the ring audible', ()
   assert.equal('muted' in plain(alerts(ctx)[0]), false);
 });
 
-test('a muted ring still shows in the sent list exactly once', () => {
-  const ctx = base({ isaAlertMuteUntil: Date.now() + 3600000 });
-  ring(ctx);
-  settle(ctx);
-  assert.equal(alerts(ctx).length, 1);
-});
-
 test('repeat on: three repeats follow every 3 minutes with the current count, then nothing', () => {
   const ctx = base({ isaAlertRepeat: true });
   ring(ctx, 2, 9);

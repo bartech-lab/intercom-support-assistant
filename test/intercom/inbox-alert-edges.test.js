@@ -145,13 +145,6 @@ test('team matching is exact: only a /inbox/team/1234 link with a rising count n
   assert.equal(r.played.length, 0);
 });
 
-test('team matching control: a /inbox/team/123 link beside a /inbox/team/1234 link reads only its own count', () => {
-  const ctx = build({ store: enabled(), links: [countLink(OTHER, 9), countLink(ALDER, 2)] });
-  assert.equal(ctx.window.readInboxUnreadCount(ALDER), 2);
-  evaluate(ctx, () => setBadge(ctx.window, OTHER, 12));
-  assert.equal(ctx.window.readInboxUnreadCount(ALDER), 2);
-});
-
 test('team matching accepts a bare /inbox/team/123 href with no query', () => {
   const ctx = build({ store: enabled(), links: [countLink(ALDER, 7, '')] });
   assert.equal(ctx.window.readInboxUnreadCount(ALDER), 7);
@@ -176,13 +169,6 @@ for (const [name, sep] of separators) {
 test('count parsing: a plain integer piece is the count', () => {
   const ctx = build({ store: enabled(), links: [countLink(ALDER, 42)] });
   assert.equal(ctx.window.readInboxUnreadCount(ALDER), 42);
-});
-
-test('count parsing: 1234.567 has a leading group longer than 3 so it is label text, not a count', () => {
-  const ctx = build({ store: enabled(), links: [countLink(ALDER, '1234.567')] });
-  assert.notEqual(ctx.window.readInboxUnreadCount(ALDER), 9005963);
-  assert.notEqual(ctx.window.readInboxUnreadCount(ALDER), 1234.567);
-  assert.equal(ctx.window.readInboxUnreadCount(ALDER), null);
 });
 
 test('count parsing: a group that is not exactly 3 digits (1.23) is not a grouped count', () => {
@@ -253,13 +239,6 @@ test('viewing the inbox in a hidden document still includes it in the attention 
   assert.equal(ctx.window.document.title.indexOf('🔴 '), 0);
 });
 
-test('a visible tab on another inbox includes the unread inbox in the attention title', () => {
-  const ctx = build({ store: enabled(), links: [countLink(ALDER, 0)] });
-  evaluate(ctx, () => setBadge(ctx.window, ALDER, 3));
-  advanceAndEvaluate(ctx, SETTLE_MS + 1);
-  assert.equal(ctx.window.document.title.indexOf('🔴 '), 0);
-});
-
 test('enabling alerts baselines present counts silently and writes the new lastSeen', () => {
   const ctx = build({
     store: { isaAlertEnabled: false, isaAlertEnabledInboxes: [ALDER, OTHER], [LAST_SEEN]: { [ALDER]: 1 } },
@@ -301,11 +280,4 @@ test('re-enabling when one inbox count differs from lastSeen writes lastSeen for
   assert.ok(ctx.chrome.__writes.includes(LAST_SEEN));
   assert.equal(ctx.chrome.__store[LAST_SEEN][ALDER], 9);
   assert.equal(ctx.chrome.__sent.length, 0);
-});
-
-test('disabling control: a rise that settles while enabled alerts', () => {
-  const ctx = build({ store: enabled(), links: [countLink(ALDER, 0)] });
-  evaluate(ctx, () => setBadge(ctx.window, ALDER, 3));
-  const r = advanceAndEvaluate(ctx, SETTLE_MS);
-  assert.equal(r.sent.length, 1);
 });

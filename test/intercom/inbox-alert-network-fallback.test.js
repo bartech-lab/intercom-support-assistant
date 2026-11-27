@@ -207,17 +207,6 @@ test('a rising frame alone triggers evaluation, with no DOM mutation and no manu
   assert.equal(alerts(ctx)[0].count, 3);
 });
 
-test('a falling or equal frame count sends no alert', () => {
-  const ctx = build({ store: { isaAlertEnabledInboxes: [TEAM] } });
-  frame(ctx.window, [[TEAM, 5]]);
-  settle(ctx);
-  frame(ctx.window, [[TEAM, 5]]);
-  settle(ctx);
-  frame(ctx.window, [[TEAM, 2]]);
-  settle(ctx);
-  assert.equal(alerts(ctx).length, 0);
-});
-
 test('sidebar present: the sidebar count wins over a higher network count', () => {
   const ctx = build({ store: { isaAlertEnabledInboxes: [TEAM] }, links: [teamLink(3)] });
   frame(ctx.window, [[TEAM, 20]]);

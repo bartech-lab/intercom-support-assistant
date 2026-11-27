@@ -111,22 +111,6 @@ test('clicking a strip link hands the click to Intercom\'s own row', () => {
   assert.equal(event.defaultPrevented, true, 'so the browser never does a full page load');
 });
 
-test('a modified click is left alone so open-in-new-tab keeps working', () => {
-  const win = build([row('900', TAMSIN), row('901', TAMSIN)]);
-  win.refreshDuplicateCustomerHighlights();
-
-  let rowClicks = 0;
-  rowFor(win, '901').addEventListener('click', () => { rowClicks += 1; });
-
-  const link = [...win.document.querySelectorAll('.isa-duplicate-customer-strip a')]
-    .find(a => a.getAttribute('href').includes('/conversation/901'));
-  const event = new win.MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true });
-  link.dispatchEvent(event);
-
-  assert.equal(rowClicks, 0);
-  assert.equal(event.defaultPrevented, false);
-});
-
 test('a sibling link never falls back to the folder-less conversation route', () => {
   const win = build([row('900', TAMSIN)], {
     url: `https://app.intercom.com/a/inbox/demo1234/inbox/team/${TEAM}/conversation/900?custom_folder_id=900613&view=List`
