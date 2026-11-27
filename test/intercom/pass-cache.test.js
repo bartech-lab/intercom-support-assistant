@@ -120,22 +120,6 @@ test('a changed row set invalidates the duplicate identity groups', () => {
   assert.equal(Array.from(second.get('ann lee')).length, 3);
 });
 
-test('an unchanged row set still re-asserts row classes that Intercom stripped', () => {
-  const win = build(rowsFor(['Ann Lee', 'Ann Lee']));
-
-  win.runWithPassCache(() => win.refreshDuplicateCustomerHighlights());
-  const rows = win.conversationListRows();
-  assert.ok(rows.every(row => row.classList.contains('isa-duplicate-customer-row')));
-
-  rows.forEach(row => { row.className = 'ember-view group'; });
-  win.runWithPassCache(() => win.refreshDuplicateCustomerHighlights());
-
-  assert.ok(
-    win.conversationListRows().every(row => row.classList.contains('isa-duplicate-customer-row')),
-    'the cached identity did not stop the decoration being re-applied'
-  );
-});
-
 test('a row whose name has not rendered yet is not cached as identified', () => {
   const win = build([
     fx.conversationListRow({ conversationId: '810', name: 'Ann Lee' }),

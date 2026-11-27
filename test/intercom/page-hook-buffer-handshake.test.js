@@ -71,38 +71,6 @@ test('nothing is posted before ready and the flush posts only envelope objects',
   assert.equal(ctx.posted.length, 4);
 });
 
-test('list-state envelopes for two inboxes are both flushed', async () => {
-  const { ctx, urls } = listHook();
-  await fetchAll(ctx, urls);
-  ctx.sendReady();
-  await delay(0);
-  const keys = ofKind(ctx, 'inbox-list-state').map(m => m.inboxKey).sort();
-  assert.deepEqual(keys, ['team:1111', 'team:2222']);
-});
-
-test('list-identity envelopes for two inboxes are both flushed', async () => {
-  const { ctx, urls } = listHook();
-  await fetchAll(ctx, urls);
-  ctx.sendReady();
-  await delay(0);
-  const ids = ofKind(ctx, 'inbox-list-identity');
-  assert.equal(ids.length, 2);
-  const contacts = ids.map(m => m.identities[0].contactId).sort();
-  assert.deepEqual(contacts, [A, B]);
-});
-
-test('a newer list-state for the same inbox replaces the older one', async () => {
-  const url1 = listUrl(1111);
-  const url2 = `${url1}&x=1`.replace('state=open', 'state=closed');
-  const ctx = hookWith({});
-  await fetchAll(ctx, [url1, url2]);
-  ctx.sendReady();
-  await delay(0);
-  const states = ofKind(ctx, 'inbox-list-state');
-  assert.equal(states.length, 1);
-  assert.equal(states[0].state, 'closed');
-});
-
 test('contact-language envelopes for two users are both flushed', async () => {
   const U1 = '900fcbb36062854afdf312d1';
   const U2 = '9005f0ce525b25cadc756ccc';

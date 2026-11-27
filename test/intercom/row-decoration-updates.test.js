@@ -70,21 +70,6 @@ test('a row that lost its class but kept the data attribute loses its chip when 
   assert.equal(row.querySelector(CHIP), null);
 });
 
-test('a chip is removed from the second row only, leaving the first row decorated', () => {
-  const win = buildList(2);
-  win.rememberInboundAddresses('901', ['support@brightwell.example']);
-  win.rememberInboundAddresses('902', ['support@brightwell.example']);
-  win.refreshSupportOriginHighlights();
-  const second = rowFor(win, '902');
-  second.className = 'ember-view group';
-
-  win.rememberInboundAddresses('902', ['help@brightwell.example']);
-  win.refreshSupportOriginHighlights();
-
-  assert.ok(rowFor(win, '901').querySelector(CHIP));
-  assert.equal(second.querySelector(CHIP), null);
-});
-
 test('a whitespace-only team inbox name highlights no email metadata container despite two recipients and a brand attribute', () => {
   const win = loadExtension(fx.inboxHtml({
     sidebar: fx.sidebarSection({

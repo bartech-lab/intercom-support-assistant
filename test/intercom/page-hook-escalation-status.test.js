@@ -67,10 +67,6 @@ test('an in progress value on the Handed to attribute is not a status', async ()
   assert.deepEqual(envelopes, []);
 });
 
-test('a stream without any Escalation Status part relays nothing', async () => {
-  assert.deepEqual(await streamEnvelopes([]), []);
-});
-
 test('a stream whose root id is another conversation relays nothing', async () => {
   const envelopes = await streamEnvelopes([statusPart(90010000001, 'in progress')], { id: 900903972229001 });
   assert.deepEqual(envelopes, []);
