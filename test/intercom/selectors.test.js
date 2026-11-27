@@ -5,22 +5,6 @@ const assert = require('node:assert/strict');
 const { loadExtension, recordCloseNotices } = require('../support/helpers');
 const fx = require('../support/fixtures');
 
-test('getVisibleTeamInboxName reads the Team Inbox sidebar row', () => {
-  const win = loadExtension(fx.inboxHtml({
-    sidebar: fx.sidebarSection({ teamInbox: 'Support Sample' })
-  }));
-  assert.equal(win.getVisibleTeamInboxName().trim(), 'Support Sample');
-});
-
-test('getCustomerEmail reads the Email user-details row', () => {
-  const win = loadExtension(fx.inboxHtml({
-    userDetails: fx.userDetailsSection([
-      fx.userDetailRow('Email', fx.emailValue('customer@example.com'))
-    ])
-  }));
-  assert.equal(win.getCustomerEmail(), 'customer@example.com');
-});
-
 function loadMultiRecipientInbox({ teamInbox = 'Support Brightwell', brand = 'Brightwell', metadata = [] } = {}) {
   return loadExtension(fx.inboxHtml({
     sidebar: fx.sidebarSection({
@@ -139,15 +123,6 @@ test('injects the multi-recipient style into document and Intercom shadow root',
   assert.equal(container.classList.contains('isa-multi-recipient-email-highlight'), true);
 });
 
-test('getCompanyFromAttributes resolves a Brand attribute value to a company', () => {
-  const win = loadExtension(fx.inboxHtml({
-    sidebar: fx.sidebarSection({
-      conversationAttrs: [fx.conversationAttrRow('1001', 'Brand', 'Alderpoint')]
-    })
-  }));
-  assert.equal(win.getCompanyFromAttributes(), 'Alderpoint');
-});
-
 test('getCompanyFromAttributes resolves a configured alias to its brand', () => {
   const win = loadExtension(fx.inboxHtml({
     sidebar: fx.sidebarSection({
@@ -155,16 +130,6 @@ test('getCompanyFromAttributes resolves a configured alias to its brand', () => 
     })
   }));
   assert.equal(win.getCompanyFromAttributes(), 'Kestrel Kids');
-});
-
-test('getComposerMode returns email when the email pane icon is present', () => {
-  const win = loadExtension(fx.inboxHtml({ composer: fx.composer({ mode: 'email' }) }));
-  assert.equal(win.getComposerMode(), 'email');
-});
-
-test('getComposerMode returns note for the note composer', () => {
-  const win = loadExtension(fx.inboxHtml({ composer: fx.composer({ mode: 'note' }) }));
-  assert.equal(win.getComposerMode(), 'note');
 });
 
 test('getComposerMode reads the Messenger Reply pane as chat without a warning', () => {

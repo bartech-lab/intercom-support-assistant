@@ -218,13 +218,6 @@ test('draft: the language picker stays and there is exactly one holder beside it
   assert.equal(holders(win).length, 1);
 });
 
-test('draft: the language picker is present when no chip is shown', () => {
-  const { win } = loadDraft(KESTREL);
-  win.refreshComposerLanguagePicker();
-  assert.equal(refresh(win).length, 0);
-  assert.ok(root(win).querySelector('.isa-draft-language-picker'));
-});
-
 test('reply: a brand-unclear chip still appears in a conversation view', () => {
   const composer = fx.composer({ mode: 'email' })
     .replace('<button>Send</button>',

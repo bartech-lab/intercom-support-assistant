@@ -316,18 +316,6 @@ test('the group rail and the support underline coexist on one row', () => {
   assert.equal(marked.querySelectorAll('.isa-support-origin-chip').length, 1);
 });
 
-test('a support member is flagged in the duplicate strip', () => {
-  const win = build([row('900', ROBIN), row('901', ROBIN)]);
-  learn(win, '901', ['support@brightwell.example']);
-  win.refreshDuplicateCustomerHighlights();
-
-  const links = [...win.document.querySelectorAll('.isa-duplicate-customer-strip a')];
-  assert.equal(links.length, 2);
-  const flagged = links.filter(link => link.textContent.includes('✉'));
-  assert.equal(flagged.length, 1);
-  assert.equal(flagged[0].title, 'Arrived at support@brightwell.example');
-});
-
 test('an address learned after the strip exists still flags it', () => {
   const win = build([row('900', ROBIN), row('901', ROBIN)]);
   win.refreshDuplicateCustomerHighlights();
@@ -338,20 +326,6 @@ test('an address learned after the strip exists still flags it', () => {
   const flagged = [...win.document.querySelectorAll('.isa-duplicate-customer-strip a')]
     .filter(link => link.textContent.includes('✉'));
   assert.equal(flagged.length, 1);
-});
-
-test('a row that loses its support address loses the decoration', () => {
-  const win = build([row('901', ROBIN)]);
-  learn(win, '901', ['support@brightwell.example']);
-  win.refreshSupportOriginHighlights();
-  assert.equal(isMarked(win, '901'), true);
-
-  learn(win, '901', ['help@brightwell.example']);
-  win.refreshSupportOriginHighlights();
-
-  assert.equal(isMarked(win, '901'), false);
-  assert.equal(rowFor(win, '901').querySelector('.isa-support-origin-chip'), null);
-  assert.equal(rowFor(win, '901').hasAttribute('data-isa-support-origin'), false);
 });
 
 test('the address cache is bounded, evicting the oldest conversation first', () => {

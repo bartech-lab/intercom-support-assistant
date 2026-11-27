@@ -25,7 +25,6 @@ Tests:
 - `test/intercom/inbox-context-team-id.test.js`
 - `test/intercom/network-team.test.js`
 - `test/intercom/new-conversation-composer.test.js`
-- `test/intercom/signature-normalizer-edges.test.js`
 - `test/intercom/signature-rewrite-conversation-scope.test.js`
 - `test/intercom/signature-status-draft.test.js`
 - `test/intercom/signature-status-gaps.test.js`

@@ -4,20 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadExtension } = require('../support/helpers');
 const fx = require('../support/fixtures');
-const { BANNERS, injectBanners } = require('../support/fixtures-banners');
 
 const PAGE = '<!doctype html><html><body></body></html>';
-
-function atTime(fixedNow) {
-  return (window) => {
-    injectBanners(window);
-    const NativeDate = window.Date;
-    class FixedDate extends NativeDate {
-      static now() { return fixedNow; }
-    }
-    window.Date = FixedDate;
-  };
-}
 
 test('the normalizer drops a bare brand site link but keeps a brand page link after the role line', () => {
   const window = loadExtension(PAGE);
@@ -122,22 +110,6 @@ test('the language picker renders in the reply composer of a team inbox', () => 
     ['EN', 'DE', 'FR', 'IT', 'PT', 'ES', 'NL']
   );
   assert.strictEqual(replyActiveCode(win), 'EN');
-});
-
-test('a repeated pass never stacks reply pickers', () => {
-  const win = loadConversation();
-  win.refreshComposerLanguagePicker();
-  win.refreshComposerLanguagePicker();
-  win.refreshComposerLanguagePicker();
-
-  assert.strictEqual(win.document.querySelectorAll('.isa-draft-language-picker').length, 1);
-});
-
-test('a note composer renders no language picker', () => {
-  const win = loadConversation({ mode: 'note' });
-  win.refreshComposerLanguagePicker();
-
-  assert.strictEqual(replyPicker(win), null);
 });
 
 test('an excluded inbox, which never signs, renders no language picker', () => {

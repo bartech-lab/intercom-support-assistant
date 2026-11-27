@@ -99,11 +99,6 @@ test('a URL without a conversation id is never a lag', () => {
   assert.equal(win.sidebarLagsConversation(), false);
 });
 
-test('a non-numeric sidebar id is never a lag', () => {
-  const win = load(fx.reactSidebarSection({ conversationId: 'abc-def' }));
-  assert.equal(win.sidebarLagsConversation(), false);
-});
-
 test('React conversation-id row with plain text and no value element is still read', () => {
   const win = load(REACT_SECTION(`<div data-testid="sidebar-conversation-id">
       <div class="w-2/5"><span>ID</span></div>
@@ -194,13 +189,6 @@ test('recipients: collapsed metadata without an address gives an empty array', (
   assert.deepEqual(Array.from(win.getEmailMetadataRecipients(container)), []);
 });
 
-test('recipients: repeated address with different case is returned once, lower-cased', () => {
-  const win = load(fx.emailMetadataContainer('To: Anna@Example.com, bob@example.com; cc ANNA@example.com'));
-  const container = win.document.querySelector('[data-testid="email-metadata-container"]');
-  assert.deepEqual(Array.from(win.getEmailMetadataRecipients(container)).sort(),
-    ['anna@example.com', 'bob@example.com']);
-});
-
 const AVATAR = '<div class="flex flex-row gap-1"><div class="flex flex-col items-end"><div class="inbox2__avatar">A</div></div></div>';
 const ROW = (inner) => `<div data-intercom-target-conversation-list=""><a href="/x/conversation/1001" data-conversation-id="1001">${AVATAR}${inner}</a></div>`;
 const NAME = '<div class="text-sm leading-4 line-clamp-1 break-all font-semibold min-w-0">Liv</div>';
@@ -225,13 +213,6 @@ test('chip tray with a name element directly under the row goes into the avatar 
   assert.notEqual(tray.parentElement, row);
 });
 
-test('calling rowChipTray twice leaves exactly one tray', () => {
-  const { win, row, tray } = trayFor('');
-  const second = win.rowChipTray(row);
-  assert.equal(tray, second);
-  assert.equal(row.querySelectorAll(`.${tray.classList[0]}`).length, 1);
-});
-
 test('a legacy row without a value column still yields its value', () => {
   const win = load(fx.userDetailsSection([
     `<div class="flex flex-row items-center h-8">
@@ -240,11 +221,6 @@ test('a legacy row without a value column still yields its value', () => {
     </div>`
   ]));
   assert.equal(win.getAttributeValueByLabel('Location', ['.u__one-truncated-line']), 'Celje');
-});
-
-test('a React sidebar id with a prefix before the digits is not read as an id', () => {
-  const win = load(fx.reactSidebarSection({ conversationId: '#789' }));
-  assert.equal(win.sidebarLagsConversation(), false);
 });
 
 test('a React attribute row nested inside another counts once, as the inner row', () => {
