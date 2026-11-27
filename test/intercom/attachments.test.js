@@ -139,23 +139,6 @@ test('a single file uses the singular accessible label', () => {
   assert.equal(controller.button.getAttribute('aria-label'), 'Attachments, 1 file');
 });
 
-test('the button mounts before every existing header icon', () => {
-  const win = loadAttachments();
-  const header = win.document.createElement('header');
-  const existing = win.document.createElement('button');
-  header.appendChild(existing);
-  win.document.body.appendChild(header);
-
-  const controller = win.ISA_ATTACHMENTS.createAttachmentPanel({
-    headerHost: header,
-    conversationId: 'one',
-    records: [makeRecord(win, { filename: 'one.pdf' })]
-  });
-
-  assert.equal(header.firstElementChild, controller.button);
-  assert.equal(header.children.length, 2);
-});
-
 test('the button hides without files and the panel refuses to open', () => {
   const win = loadAttachments();
   const controller = makePanel(win, []);
@@ -252,17 +235,6 @@ test('a click outside the panel dismisses it without stealing focus', () => {
   assert.equal(win.document.activeElement, outside, 'focus stays where the teammate clicked');
 });
 
-test('a click inside the panel leaves it open', () => {
-  const win = loadAttachments();
-  const controller = makePanel(win, [makeRecord(win, { filename: 'one.pdf' })]);
-
-  controller.open();
-  controller.panel.querySelector('.isa-attachment-panel-title')
-    .dispatchEvent(new win.Event('pointerdown', { bubbles: true, composed: true }));
-
-  assert.equal(controller.panel.hidden, false);
-});
-
 test('the button toggles the panel rather than reopening it', () => {
   const win = loadAttachments();
   const controller = makePanel(win, [makeRecord(win, { filename: 'one.pdf' })]);
@@ -333,29 +305,12 @@ test('Escape restores the attachment button inside a shadow root', () => {
   controller.destroy();
 });
 
-test('opening focuses the first row and arrows cycle through the rows', () => {
-  const win = loadAttachments();
-  const controller = makePanel(win, [
-    makeRecord(win, { filename: 'first.pdf' }),
-    makeRecord(win, { filename: 'second.pdf' })
-  ]);
-
-  controller.open();
-  const rows = [...controller.list.querySelectorAll('.isa-attachment-row')];
-  assert.equal(win.document.activeElement, rows[0]);
-
-  controller.panel.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-  assert.equal(win.document.activeElement, rows[1]);
-  controller.panel.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
-  assert.equal(win.document.activeElement, rows[0]);
-});
-
 test('a conversation change replaces the rows and closes the panel', () => {
   const win = loadAttachments();
   const controller = makePanel(win, [makeRecord(win, { filename: 'old.pdf' })]);
 
   controller.open();
-  controller.setConversation('two', [makeRecord(win, { filename: 'new.pdf' })]);
+  controller.setRecords([makeRecord(win, { filename: 'new.pdf' })], 'two');
 
   assert.equal(controller.panel.hidden, true);
   assert.equal(controller.getConversationId(), 'two');

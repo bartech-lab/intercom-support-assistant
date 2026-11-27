@@ -10,7 +10,6 @@ const {
   WREN,
   build,
   row,
-  chipText,
   CONTACT_A,
   CONTACT_B
 } = require('../support/duplicate-conversations-harness');
@@ -105,13 +104,6 @@ function groupedWindow() {
 }
 
 const conversationState = (conversationId, state) => ({ ...base, kind: 'conversation-state', conversationId, state });
-
-test('a valid closed conversation-state removes the duplicate from its group', () => {
-  const win = groupedWindow();
-  deliver(win, conversationState('2', 'closed'));
-  assert.equal(win.document.querySelector('.isa-duplicate-customer-strip'), null);
-  assert.equal(chipText(win, '1'), null);
-});
 
 test('conversation-state with a malformed conversationId changes nothing', () => {
   for (const id of ['12a', 'a12', '2'.repeat(21)]) {

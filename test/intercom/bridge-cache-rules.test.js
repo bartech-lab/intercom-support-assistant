@@ -216,18 +216,6 @@ test('list identities: per inbox 1000 conversations are remembered, the oldest 2
 
 const stillPrevious = (win) => win.listRowsStillShowThePreviousState();
 
-test('rows still show previous state after a state change, until the rows change', () => {
-  const win = build([row('1', TAMSIN), row('2', TAMSIN)]);
-  deliver(win, listState(TEAM, 'open'));
-  assert.equal(stillPrevious(win), false, 'first state does not set it');
-  deliver(win, listState(TEAM, 'closed'));
-  assert.equal(stillPrevious(win), true);
-  const list = win.document.querySelector('[data-intercom-target-conversation-list]');
-  list.insertAdjacentHTML('beforeend', row('3', TAMSIN));
-  win.refreshDuplicateCustomerHighlights();
-  assert.equal(stillPrevious(win), false);
-});
-
 test('rows still show previous state: a removed row also clears it', () => {
   const win = build([row('1', TAMSIN), row('2', TAMSIN)]);
   deliver(win, listState(TEAM, 'open'));

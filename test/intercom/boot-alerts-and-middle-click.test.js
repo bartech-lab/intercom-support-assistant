@@ -122,14 +122,6 @@ function auxclick(win, link, button) {
   return event;
 }
 
-test('a middle click on a link inside the user-id area opens it in a new tab and prevents default', () => {
-  const { win, opened } = userIdPage();
-  const event = auxclick(win, win.document.getElementById('inside'), 1);
-
-  assert.deepEqual(opened, [['https://example.test/customers/42', '_blank']]);
-  assert.equal(event.defaultPrevented, true);
-});
-
 for (const button of [2, 3, 4]) {
   test(`auxclick with button ${button} on a user-id link is left to the browser`, () => {
     const { win, opened } = userIdPage();

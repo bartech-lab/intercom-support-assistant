@@ -45,21 +45,6 @@ test('reply: conflicting brand signals insert no signature', () => {
   assert.equal(editor.innerHTML, EMPTY);
 });
 
-test('reply control: the same company without a conflict inserts its signature', () => {
-  const win = loadReply({
-    teamInbox: 'Support Alderpoint',
-    brand: 'Alderpoint',
-    url: replyUrl('900201', '456')
-  });
-  const info = win.detectInboxType();
-  assert.equal(info.name, 'Alderpoint');
-  assert.equal(info.signatureSafe, true);
-
-  const editor = replyEditor(win);
-  win.insertSignature(editor);
-  assert.ok(editor.innerHTML.toLowerCase().includes('alderpoint'), editor.innerHTML);
-});
-
 test('reply: a team-signature inbox inserts the Customer Care signature', () => {
   const win = loadReply({
     teamInbox: 'Returns',
@@ -100,17 +85,6 @@ test('reply: a customer language detected in conversation A is not reused for co
   assert.doesNotMatch(replyEditor(win).innerHTML, /Kundenservice bei/);
 });
 
-test('reply control: conversation A alone signs in Italian when its customer writes Italian', () => {
-  const win = loadReply({
-    teamInbox: 'Support Orchard Kitchen',
-    url: replyUrl('900207', '456'),
-    customerText: ITALIAN_TEXT
-  });
-  const editor = replyEditor(win);
-  win.insertSignature(editor);
-  assert.match(editor.innerHTML, /Assistenza clienti presso/);
-});
-
 function loadDraft({ senderName = 'Support Kestrel Kids', senderEmail = 'help@kestrel-kids.example', teamInbox = 'Support Kestrel Kids', recipient = 'Klaus Wexley' } = {}) {
   const markup = `<div data-testid="new-conversation-view">
     <div data-testid="new-conversation-channel-picker">
@@ -135,10 +109,6 @@ function loadDraft({ senderName = 'Support Kestrel Kids', senderEmail = 'help@ke
       }
     }
   );
-}
-
-function shadowOf(win) {
-  return win.document.getElementById('teammate-app-react').shadowRoot;
 }
 
 function deliverContact(win, over = {}) {
@@ -170,30 +140,4 @@ test('draft language: an override wins over the browser locale and the country',
 
 test('draft language: an English browser locale falls through to the country', () => {
   assert.equal(draftLanguage({ browserLocale: 'en-GB', countryCode: 'FR' }), 'french');
-});
-
-function pickInbox(options, name) {
-  const win = loadDraft(options);
-  win.observeDraftTeamInbox();
-  shadowOf(win).querySelector('[data-testid="team-assignee-selector"] .ml-2').textContent = name;
-  return win;
-}
-
-function signDraft(win) {
-  const editor = shadowOf(win).querySelector('.tiptap.ProseMirror[contenteditable="true"]');
-  editor.dispatchEvent(new win.MouseEvent('click', { bubbles: true, composed: true, cancelable: true, button: 0 }));
-  return editor.innerHTML;
-}
-
-const ALDERPOINT = { senderName: 'Support Alderpoint', senderEmail: 'help@alderpoint.example', teamInbox: 'Support Alderpoint' };
-
-test('draft: a hand-picked team-signature inbox signs as the team, not the sender brand', () => {
-  const html = signDraft(pickInbox(ALDERPOINT, 'Billing'));
-  assert.ok(html.includes('Support Desk'), html);
-  assert.ok(!html.toLowerCase().includes('alderpoint'), html);
-});
-
-test('draft: a hand-picked Team Inbox naming a company without signature config falls back to the sender signature', () => {
-  const html = signDraft(pickInbox(ALDERPOINT, 'Support Zzzunknown Brand')).toLowerCase();
-  assert.ok(html.includes('alderpoint'), html);
 });

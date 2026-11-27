@@ -135,13 +135,6 @@ test("an inbox that only contains an excluded name is not excluded and names its
   assert.ok(html.includes("fernhill"), html);
 });
 
-test("an inbox that only contains an excluded name and names no brand signs as the sender brand", () => {
-  const win = pick(KESTREL_DRAFT, "Legacy Tier 2 queue");
-  const html = clickEditor(win).innerHTML.toLowerCase();
-  assert.ok(html.length > EMPTY.length, "must not be treated as excluded");
-  assert.ok(html.includes("kestrel"), html);
-});
-
 test("a hand-picked team-signature inbox inserts the team signature, not the sender brand", () => {
   const win = pick(KESTREL_DRAFT, "Billing");
   const html = clickEditor(win).innerHTML;

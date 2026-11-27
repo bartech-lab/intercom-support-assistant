@@ -484,10 +484,6 @@
       if (!panel.hidden) place();
     }
 
-    function setConversation(conversationId, records) {
-      setRecords(records || [], conversationId);
-    }
-
     function destroy() {
       if (state.destroyed) return;
       state.destroyed = true;
@@ -517,7 +513,6 @@
       open: openPanel,
       close: closePanel,
       setRecords,
-      setConversation,
       getRecords: () => state.records.slice(),
       getConversationId: () => state.conversationId,
       destroy,

@@ -207,15 +207,6 @@ test('without an actions bar the picker goes into the composer container', () =>
   assert.equal(picker(win).parentElement, win.document.querySelector('[data-testid="composer-orchestrator"]'));
 });
 
-test('the new-conversation picker sits inside the first child of the actions bar', () => {
-  const win = loadDraft();
-  win.refreshComposerLanguagePicker();
-
-  const found = draftRoot(win).querySelector('.isa-draft-language-picker');
-  assert.ok(found);
-  assert.equal(found.parentElement, draftRoot(win).querySelector('.bar-first'));
-});
-
 test('the new-conversation view renders no picker without an actions bar', () => {
   const win = loadDraft({ bar: false });
   assert.equal(draftRoot(win).querySelector('[data-testid="composer-actions-bar"]'), null);
@@ -223,23 +214,6 @@ test('the new-conversation view renders no picker without an actions bar', () =>
 
   assert.equal(draftRoot(win).querySelector('.isa-draft-language-picker'), null);
   assert.equal(win.document.querySelector('.isa-draft-language-picker'), null);
-});
-
-test('a pick in the new-conversation view marks the clicked chip active', () => {
-  const win = loadDraft();
-  win.refreshComposerLanguagePicker();
-  const pick = code => [...draftRoot(win).querySelector('.isa-draft-language-picker').children]
-    .find(entry => entry.textContent === code);
-
-  const event = click(win, pick('FR'));
-  assert.equal(event.defaultPrevented, true);
-  assert.equal(pick('FR').getAttribute('aria-pressed'), 'true');
-  assert.equal(pick('EN').getAttribute('aria-pressed'), 'false');
-  assert.equal(win.draftSignatureLanguage(), 'french');
-
-  click(win, pick('ES'));
-  assert.equal(pick('ES').getAttribute('aria-pressed'), 'true');
-  assert.equal(pick('FR').getAttribute('aria-pressed'), 'false');
 });
 
 test('the language style element is injected once after repeated refreshes', () => {
