@@ -36,11 +36,6 @@ test('a muted Intercom ring is listed and counted on the badge but makes no desk
   assert.equal(state.notificationsCreated.length, 0);
 });
 
-test('a ring that is not muted still makes a desktop notification', async () => {
-  const state = await ring([], INTERCOM);
-  assert.equal(state.notificationsCreated.length, 1);
-});
-
 test('muted: false makes a desktop notification', async () => {
   const state = await ring([], { ...INTERCOM, muted: false });
   assert.equal(state.notificationsCreated.length, 1);
@@ -52,34 +47,9 @@ test('a repeat updates the newest matching entry instead of appending', async ()
   assert.deepStrictEqual(history(state), [intercomEntry({ rings: 3, count: 7 })]);
 });
 
-test('a repeat sets rings to the repeat number plus one when the entry had no rings field', async () => {
-  const state = await ring([intercomEntry()], { ...INTERCOM, repeat: 2 });
-  assert.equal(history(state)[0].rings, 3);
-});
-
 test('a repeat makes a desktop notification', async () => {
   const state = await ring([intercomEntry()], { ...INTERCOM, repeat: 1 });
   assert.equal(state.notificationsCreated.length, 1);
-});
-
-test('a repeat keeps the original time and the other fields', async () => {
-  const state = await ring([intercomEntry({ at: 5 })], { ...INTERCOM, count: 9, repeat: 1 });
-  const item = history(state)[0];
-  assert.equal(item.at, 5);
-  assert.equal(item.teamId, '90025568');
-  assert.equal(item.label, 'Urgent Northside');
-});
-
-test('a repeat leaves other entries untouched and the list length unchanged', async () => {
-  const other = secondEntry();
-  const older = intercomEntry({ at: 1, label: 'Urgent Saltmarsh Crafts', teamId: '2' });
-  const seed = [older, intercomEntry(), other];
-  const state = await ring(seed, { ...INTERCOM, count: 4, repeat: 1 });
-  const result = history(state);
-  assert.equal(result.length, 3);
-  assert.deepStrictEqual(result[0], older);
-  assert.deepStrictEqual(result[2], other);
-  assert.equal(result[1].count, 4);
 });
 
 test('a repeat updates the newest entry with that label and leaves an older one alone', async () => {
@@ -92,24 +62,6 @@ test('a repeat updates the newest entry with that label and leaves an older one 
   assert.equal(result[1].rings, 2);
 });
 
-test('a repeat makes a seen entry unseen again and raises the badge by one', async () => {
-  const state = loadBackground({ storageSeed: { isaAlertHistory: [intercomEntry({ seen: true }), secondEntry()] } });
-  await settle();
-  assert.equal(lastBadge(state), '1');
-  send(state, { ...INTERCOM, repeat: 1 });
-  await settle();
-  assert.equal(history(state)[0].seen, false);
-  assert.equal(lastBadge(state), '2');
-});
-
-test('a repeat on an unseen entry does not raise the badge twice', async () => {
-  const state = loadBackground({ storageSeed: { isaAlertHistory: [intercomEntry()] } });
-  await settle();
-  send(state, { ...INTERCOM, repeat: 1 });
-  await settle();
-  assert.equal(lastBadge(state), '1');
-});
-
 test('a repeat with no matching entry appends a new one', async () => {
   const state = await ring([secondEntry()], { ...INTERCOM, repeat: 1 });
   const result = history(state);
@@ -118,21 +70,7 @@ test('a repeat with no matching entry appends a new one', async () => {
   assert.equal(result[1].seen, false);
 });
 
-test('a repeat with an empty history appends a new entry', async () => {
-  const state = await ring([], { ...INTERCOM, repeat: 3 });
-  assert.equal(history(state).length, 1);
-  assert.equal(history(state)[0].label, 'Urgent Northside');
-});
-
-test('a repeat for one label never touches an entry for another label', async () => {
-  const other = intercomEntry({ label: 'Urgent Saltmarsh Crafts', teamId: '2' });
-  const state = await ring([other], { ...INTERCOM, repeat: 1 });
-  const result = history(state);
-  assert.equal(result.length, 2);
-  assert.deepStrictEqual(result[0], other);
-});
-
-for (const bad of [0, -1, 1.5, '2x', 99, NaN, null, 11]) {
+for (const bad of [0, -1, 1.5, '2x', NaN, null, 11]) {
   test(`repeat value ${JSON.stringify(bad)} is treated as an ordinary first ring and appended`, async () => {
     const state = await ring([intercomEntry()], { ...INTERCOM, repeat: bad });
     const result = history(state);

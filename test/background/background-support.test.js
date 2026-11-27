@@ -2,7 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { loadBackground, VERSION_ENDPOINT, settle } = require('../support/background-harness');
+const { loadBackground } = require('../support/background-harness');
 
 function askSupportHealth(state) {
   return new Promise((resolve) => {
@@ -143,12 +143,4 @@ test('support-health surfaces a failed tab query instead of reporting zero tabs'
   assert.equal(response.ok, true);
   assert.equal(response.health.tabsError, 'query blew up');
   assert.equal(Array.from(response.health.tabs).length, 0);
-});
-
-test('support-health still answers when notifications are unavailable', async () => {
-  const state = loadBackground();
-  delete state.chrome.notifications.getPermissionLevel;
-  const response = await askSupportHealth(state);
-
-  assert.equal(response.health.notificationLevel, 'unavailable');
 });

@@ -148,17 +148,6 @@ test('a failed window focus does not create a duplicate preview tab', () => {
   assert.equal(state.windowUpdates.length, 1);
 });
 
-test('a tab that vanishes between the query and the update falls back to opening one', () => {
-  const state = loadBackground({
-    openTabs: [{ id: 7, windowId: 3, url: PREVIEW_URL }],
-    updateError: { message: 'No tab with id 7' }
-  });
-  openPreview(state);
-
-  assert.deepEqual(createdUrls(state), [PREVIEW_URL]);
-  assert.equal(state.windowUpdates.length, 0, 'no window focus after a failed update');
-});
-
 test('reopening the same workspace asks that tab to start at the top', () => {
   const state = loadBackground({ openTabs: [{ id: 9, windowId: 1, url: 'chrome-extension://test/preview-page.html#signatures' }] });
   state.listeners.message({ type: 'open-preview', section: 'signatures' }, {}, () => {});

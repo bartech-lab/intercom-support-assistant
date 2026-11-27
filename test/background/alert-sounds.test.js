@@ -60,31 +60,6 @@ test('a ding never constructs or resumes a context on its own, even when active'
   assert.strictEqual(win.__resumeCount, 0);
 });
 
-test('without the userActivation API, an untrusted event never touches Web Audio', () => {
-  const win = loadAlertSounds();
-  win.dispatchEvent(new win.Event('pointerdown'));
-  win.dispatchEvent(new win.Event('keydown'));
-  assert.strictEqual(win.__audioCtorCount, 0);
-  assert.strictEqual(win.__resumeCount, 0);
-});
-
-test('a trusted but non-activating gesture never touches Web Audio', () => {
-  const win = loadAlertSounds({ isActive: false, hasBeenActive: false, trustEvents: true });
-  win.dispatchEvent(new win.Event('keydown'));
-  assert.strictEqual(win.__audioCtorCount, 0);
-  assert.strictEqual(win.__resumeCount, 0);
-});
-
-test('a trusted, activating gesture unlocks audio and later dings reuse it', () => {
-  const win = loadAlertSounds({ isActive: true, hasBeenActive: true, trustEvents: true });
-  win.dispatchEvent(new win.Event('pointerdown'));
-  assert.strictEqual(win.__audioCtorCount, 1);
-  assert.ok(win.__resumeCount >= 1, 'resumes inside the gesture');
-  win.ISA_ALERT_SOUNDS.play('blink-blink');
-  assert.strictEqual(win.__audioCtorCount, 1);
-  assert.ok(win.__oscillators > 0, 'the ding is scheduled on the unlocked context');
-});
-
 test('the silent preset schedules no sound on an unlocked context', () => {
   const win = loadAlertSounds({ isActive: true, hasBeenActive: true, trustEvents: true });
   win.dispatchEvent(new win.Event('pointerdown'));

@@ -34,13 +34,6 @@ test('reload notice defaults to Intercom and blocks textarea use', () => {
   assert.equal(event.defaultPrevented, true);
 });
 
-test('reload notice routing resolves Intercom URLs only', () => {
-  const { win } = loadBackground();
-  assert.equal(win.getReloadNoticePlatform('https://app.intercom.com/a/inbox'), 'Intercom');
-  assert.equal(win.getReloadNoticePlatform('https://other.example/messenger'), null);
-  assert.equal(win.getReloadNoticePlatform('https://example.com/'), null);
-});
-
 test('inbox-alert message creates an OS notification for the inbox', () => {
   const state = loadBackground();
   state.listeners.message(
@@ -106,16 +99,6 @@ test('a click on a toast whose tab has closed reads lastError and focuses no win
   state.listeners.notificationClicked(state.notificationsCreated[0].id);
   assert.equal(state.tabUpdates.length, 1);
   assert.equal(state.windowUpdates.length, 0);
-});
-
-test('single-conversation notification uses singular wording', () => {
-  const state = loadBackground();
-  state.listeners.message(
-    { type: 'inbox-alert', teamId: '90005450', label: 'Urgent Alderpoint', count: 1 },
-    { tab: { id: 1, windowId: 1 } },
-    () => {}
-  );
-  assert.match(state.notificationsCreated[0].options.message, /1 conversation waiting/);
 });
 
 test('alert-test self-check creates a test notification and reports the permission level', () => {

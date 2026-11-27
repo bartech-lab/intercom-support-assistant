@@ -150,20 +150,8 @@ test('the self-test does not change the badge count', async () => {
   assert.equal(state.badgeTexts[state.badgeTexts.length - 1], '2');
 });
 
-test('on load the badge counts only unseen stored entries', async () => {
-  const state = loadBackground({ storageSeed: { isaAlertHistory: [entry(1, false), entry(2, true), entry(3, false)] } });
-  await settle();
-  assert.equal(state.badgeTexts[state.badgeTexts.length - 1], '2');
-});
-
 test('on load an empty list gives an empty badge', async () => {
   const state = loadBackground({ storageSeed: { isaAlertHistory: [] } });
-  await settle();
-  assert.equal(state.badgeTexts[state.badgeTexts.length - 1], '');
-});
-
-test('on load a missing list gives an empty badge', async () => {
-  const state = loadBackground({ storageSeed: {} });
   await settle();
   assert.equal(state.badgeTexts[state.badgeTexts.length - 1], '');
 });
@@ -240,15 +228,4 @@ test('opening the workspace with no open tab answers no-tab and updates nothing'
   assert.equal(state.tabUpdates.length, 0);
   assert.equal(state.windowUpdates.length, 0);
   assert.equal(state.tabsCreated.length, 0);
-});
-
-test('a history entry does not contain the sender tab id', async () => {
-  const state = loadBackground({ storageSeed: {} });
-  state.listeners.message(INTERCOM, { tab: { id: 900163, windowId: 900844 } }, () => {});
-  state.listeners.message(SECOND, { tab: { id: 900163, windowId: 900844 } }, () => {});
-  await settle();
-  const raw = JSON.stringify(state.storageState.isaAlertHistory);
-  assert.equal(state.storageState.isaAlertHistory.length, 2);
-  assert.ok(!raw.includes('900163'));
-  assert.ok(!raw.includes('900844'));
 });

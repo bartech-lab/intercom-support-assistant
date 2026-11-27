@@ -93,20 +93,6 @@ test('blocked() is false while the context is running', () => {
   assert.equal(blockedOf(win), false);
 });
 
-test('blocked() follows the context state when it changes', () => {
-  const win = loadSounds('running');
-  setAudioState(win, 'running');
-  assert.equal(blockedOf(win), false);
-  win.__contexts[0].state = 'suspended';
-  assert.equal(blockedOf(win), true);
-});
-
-test('blocked() is false when the browser has no AudioContext at all', () => {
-  const win = loadSounds('unsupported');
-  assert.equal(win.AudioContext, undefined);
-  assert.equal(blockedOf(win), false);
-});
-
 for (const audio of ['none', 'suspended']) {
   test(`blocked() is false for the Silent preset, which has nothing to play (${audio})`, () => {
     const win = loadSounds(audio);

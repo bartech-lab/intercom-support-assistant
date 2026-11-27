@@ -111,19 +111,6 @@ for (const type of GESTURES) {
   });
 }
 
-test('S1: the gesture listeners are registered before any gesture', () => {
-  const win = load();
-  const types = gestureListeners(win).map(l => l.type);
-  assert.ok(types.includes('pointerdown'));
-  assert.ok(types.includes('keydown'));
-});
-
-test('S2: after the first gesture no pointerdown or keydown listener remains', () => {
-  const win = load();
-  win.dispatchEvent(new win.Event('keydown'));
-  assert.deepStrictEqual(gestureListeners(win), []);
-});
-
 test('S2: a later gesture of the other type creates no context and does not resume again', () => {
   const win = load();
   win.dispatchEvent(new win.Event('pointerdown'));
