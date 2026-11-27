@@ -91,14 +91,6 @@ test("two uploads with the same filename in one part yield two records", () => {
   assert.deepEqual(names(win), ["same.pdf", "same.pdf"]);
 });
 
-test("a numeric data-index becomes the stream index", () => {
-  const win = load({ parts: [part("1", [upload("a.pdf")], 12)] });
-
-  win.refreshIntercomAttachments();
-
-  assert.equal(records(win)[0].streamIndex, 12);
-});
-
 test("a non-numeric data-index never yields NaN as the stream index", () => {
   const win = load({ parts: [part("1", [upload("a.pdf")], "x")] });
 

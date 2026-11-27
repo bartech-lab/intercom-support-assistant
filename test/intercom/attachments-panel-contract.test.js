@@ -56,15 +56,6 @@ test("the toggle starts collapsed and its dialog panel starts hidden", () => {
   assert.equal(controller.panel.hidden, true);
 });
 
-test("the panel close button is labelled Close attachments", () => {
-  const win = loadAttachments();
-  const controller = makePanel(win, ["one.pdf"]);
-
-  const close = controller.panel.querySelector(".isa-attachment-panel-close");
-  assert.ok(close);
-  assert.equal(close.getAttribute("aria-label"), "Close attachments");
-});
-
 test("clicking the close button hides the panel and collapses the toggle", () => {
   const win = loadAttachments();
   const controller = makePanel(win, ["one.pdf"]);

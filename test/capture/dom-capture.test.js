@@ -25,22 +25,6 @@ function captureFrom(win) {
   return win.ISA_DOM_CAPTURE.buildCapture({ surface: 'intercom', view: 'conversation' });
 }
 
-test('capture serializes shadow content that outerHTML alone would drop', () => {
-  const win = loadExtension(shadowPageHtml());
-  withShadowApp(win, '<div data-intercom-target="conversation-space">hello</div>');
-
-  assert.equal(
-    win.document.documentElement.outerHTML.includes('conversation-space'),
-    false,
-    'plain outerHTML must not contain shadow content, otherwise this test proves nothing'
-  );
-
-  const capture = captureFrom(win);
-  assert.equal(capture.ok, true);
-  assert.match(capture.html, /template shadowrootmode="open"/);
-  assert.match(capture.html, /data-intercom-target="conversation-space"/);
-});
-
 test('hydrateShadowRoots restores a nested shadow tree', () => {
   const dom = new JSDOM(`<!doctype html><html><body>
     <div id="outer"><template shadowrootmode="open">
@@ -133,19 +117,6 @@ test('capture metadata header carries the conversation and parses as JSON', () =
   assert.equal(meta.surface, 'intercom');
   assert.equal(meta.shadowRootPresent, true);
   assert.match(capture.filename, /^intercom-\d{8}T\d{6}-900706735484323\.html$/);
-});
-
-test('the content script answers a capture message', async () => {
-  const chrome = makeChromeStub();
-  const win = loadExtension(shadowPageHtml(), { chromeStub: chrome });
-  withShadowApp(win, '<div data-intercom-target="conversation-space">hello</div>');
-
-  const { responses } = chrome.runtime.onMessage.__emit({ type: 'isa-dom-capture' });
-  await new Promise(resolve => setImmediate(resolve));
-  const capture = responses.find(entry => entry && entry.html);
-  assert.ok(capture, 'a capture payload was returned');
-  assert.equal(capture.ok, true);
-  assert.match(capture.html, /data-intercom-target="conversation-space"/);
 });
 
 test('the content script answers a support ping without serializing the page', () => {

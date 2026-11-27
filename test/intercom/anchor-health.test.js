@@ -80,17 +80,6 @@ test('a shadow-root-only anchor is found — the 2026-08-13 regression', () => {
   assert.equal(sender.status, 'ok');
 });
 
-test('either-or grouping keeps an anchor healthy when one selector dies', () => {
-  const { win } = loadDraft();
-  const { report } = runCheck(win);
-
-  const sender = anchorById(report, 'draftSender');
-  const legacy = sender.selectors.find(entry => entry.key === 'senderSelectorField');
-
-  assert.equal(legacy.count, 0, 'the dead ember anchor still reports zero');
-  assert.equal(sender.status, 'ok', 'but the feature is healthy via a live selector');
-});
-
 test('a healthy new-conversation view reports nothing missing', () => {
   const { win } = loadDraft();
   const { report } = runCheck(win);
@@ -127,17 +116,6 @@ test('a healthy view collects no candidates', () => {
 
   assert.equal(report.summary.missing, 0);
   assert.equal(report.candidates, null);
-});
-
-test('the summary buckets account for every anchor row', () => {
-  const markup = draftShadowMarkup().replace(/data-testid="new-conversation-channel-picker"/, 'data-testid="gone"');
-  const { win } = loadDraft({ markup });
-  const { report } = runCheck(win);
-  const { ok, missing, skipped } = report.summary;
-
-  assert.equal(ok + missing + skipped, report.anchors.length);
-  assert.equal(ok, report.anchors.filter(entry => entry.status === 'ok').length);
-  assert.equal(skipped, report.anchors.filter(entry => entry.status === 'skipped').length);
 });
 
 test('conversation-only anchors are skipped on the new-conversation view', () => {

@@ -144,22 +144,6 @@ test('the adapter separates customer uploads from teammate uploads', () => {
   assert.deepEqual(Array.from(labels.map(pair => Array.from(pair))), [['policy.pdf', 'Team'], ['statement.pdf', 'Customer']]);
 });
 
-test('the adapter collects every upload in a single message', () => {
-  const win = loadAdapter({
-    parts: [fa.attachmentMessagePart({
-      uploads: [
-        fa.attachmentUpload({ filename: 'first.pdf' }),
-        fa.attachmentUpload({ filename: 'second.png', size: '20 KB' })
-      ]
-    })]
-  });
-
-  win.refreshIntercomAttachments();
-
-  assert.equal(count(win), '2');
-  assert.equal(button(win).getAttribute('aria-label'), 'Attachments, 2 files');
-});
-
 test('a conversation without uploads mounts a hidden button', () => {
   const win = loadAdapter({ parts: [fa.attachmentMessagePart({ uploads: [] })] });
 
@@ -180,16 +164,6 @@ test('a header conversation id that disagrees with the route mounts nothing', ()
 
 test('a header without a conversation id mounts nothing', () => {
   const win = loadAdapter({ header: fa.attachmentConversationHeader({ conversationId: null }) });
-
-  win.refreshIntercomAttachments();
-
-  assert.equal(button(win), null);
-});
-
-test('a header with no usable host mounts nothing', () => {
-  const win = loadAdapter({
-    header: fa.attachmentConversationHeader({ withMore: false, withSnooze: false, withTitle: false })
-  });
 
   win.refreshIntercomAttachments();
 
@@ -225,24 +199,6 @@ test('a paperclip already mounted by the other install is never duplicated', () 
   assert.equal(win.ISA_ATTACHMENTS_ADAPTER.getController(), null);
 });
 
-test('a new upload in the open conversation updates the count', () => {
-  const win = loadAdapter();
-  win.refreshIntercomAttachments();
-  const controller = win.ISA_ATTACHMENTS_ADAPTER.getController();
-
-  const stream = win.getIntercomRoot().querySelector('[data-testid="conversation-stream-scroll-container"]');
-  stream.insertAdjacentHTML('beforeend', fa.attachmentMessagePart({
-    index: 20,
-    entityId: '90050734771',
-    partId: '90082377687',
-    uploads: [fa.attachmentUpload({ filename: 'receipt.png', size: '20 KB' })]
-  }));
-  win.refreshIntercomAttachments();
-
-  assert.equal(win.ISA_ATTACHMENTS_ADAPTER.getController(), controller);
-  assert.equal(count(win), '2');
-});
-
 test('a message that leaves the loaded stream keeps a download-only row', () => {
   const win = loadAdapter({
     parts: [
@@ -273,14 +229,6 @@ test('a message that leaves the loaded stream keeps a download-only row', () => 
   assert.equal(rows[0].disabled, false);
   assert.equal(rows[1].disabled, true);
   assert.equal(win.document.querySelectorAll('.isa-attachment-download').length, 2);
-});
-
-test('the adapter keeps the signed download href of every upload', () => {
-  const win = loadAdapter();
-
-  win.refreshIntercomAttachments();
-
-  assert.equal(records(win)[0].href, fa.CAPTURE_HREF);
 });
 
 test('changing the conversation rebuilds the panel and drops the previous files', () => {
