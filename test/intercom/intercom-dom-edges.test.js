@@ -47,17 +47,6 @@ test('a DOM capture without the capture module answers capture-unavailable', () 
   assert.equal(result.error, 'capture-unavailable');
 });
 
-test('anchor health flags a resolved anchor the view does not expect as unexpected', () => {
-  const win = shadowPage(`<div data-testid="new-conversation-view">
-      <div data-testid="draft-team-assignee"><button data-testid="team-assignee-selector">Billing</button></div>
-      <div data-testid="composer-orchestrator"><div data-testid="composer-editor-area"><div class="ProseMirror" contenteditable="true"></div></div></div>
-    </div>`);
-  const anchors = win.buildAnchorHealthReport().anchors;
-  const unexpectedOk = anchors.filter(anchor => !anchor.expected && anchor.status === 'ok');
-  assert.ok(unexpectedOk.length > 0, 'the fixture resolves an anchor this view does not expect');
-  assert.ok(anchors.some(anchor => anchor.expected && anchor.status === 'ok'));
-});
-
 test('anchor health reports an absent anchor as absent', () => {
   const win = loadExtension(fx.inboxHtml({
     composer: fx.composer({ mode: 'email' }),

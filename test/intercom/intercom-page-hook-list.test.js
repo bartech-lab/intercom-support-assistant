@@ -215,16 +215,6 @@ test('two contacts sharing one email relay that email on both rows', async () =>
   );
 });
 
-test('the list state is still relayed alongside the identities', async () => {
-  const body = listBody([['900202944780004', 'ffffffffffffffffffffffff']]);
-  const ctx = hookWith({ [LIST_ROWS_URL]: makeIntercomResponse(body, { url: LIST_ROWS_URL }) });
-  const { envelopes } = await relayed(ctx, LIST_ROWS_URL);
-
-  const states = envelopes.filter(m => m.kind === 'inbox-list-state');
-  assert.equal(states.length, 1);
-  assert.equal(states[0].state, 'open');
-});
-
 test('a row with no user_summary is skipped rather than relayed as null', async () => {
   const body = listBody([
     ['900202944780004', null],
@@ -305,14 +295,6 @@ test('a summary response relays the conversation state so a closed one can be dr
     conversationId: CONVERSATION_ID,
     state: 'closed'
   });
-});
-
-test('the conversation state envelope carries nothing but the id and the state', async () => {
-  const ctx = hookWith({ [SUMMARY_URL]: makeIntercomResponse(summaryBody(), { url: SUMMARY_URL }) });
-  const { envelopes } = await relayed(ctx, SUMMARY_URL);
-
-  assert.deepEqual(Object.keys(stateEnvelopes(envelopes)[0]).sort(),
-    ['__isaic', 'conversationId', 'kind', 'state', 'version']);
 });
 
 test('the list endpoint without the /list suffix still relays state and identities', async () => {

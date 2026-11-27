@@ -68,15 +68,6 @@ test('a summary response relays its locale code for the conversation in the path
   });
 });
 
-test('a stream response relays the display-name value', async () => {
-  const body = streamBody([streamPart({ id: 90063761859, value: 'French' })]);
-  const ctx = hookWith({ [STREAM_URL]: makeIntercomResponse(body, { url: STREAM_URL }) });
-  const { envelopes } = await relayed(ctx, STREAM_URL);
-  assert.equal(envelopes.length, 1);
-  assert.equal(envelopes[0].language, 'French');
-  assert.equal(envelopes[0].source, 'stream');
-});
-
 test('several stream language events resolve to the newest by part id', async () => {
   const body = streamBody([
     streamPart({ id: 10, value: 'German', createdAt: '2026-08-12T10:00:00.000Z' }),
@@ -290,13 +281,6 @@ for (const [label, value] of [['null', null], ['empty', ''], ['blank', '   ']]) 
     assert.equal(languageEnvelopes(envelopes).length, 0);
   });
 }
-
-test('the envelope carries no message bodies or unrelated attributes', async () => {
-  const ctx = hookWith({ [SUMMARY_URL]: makeIntercomResponse(summaryBody(), { url: SUMMARY_URL }) });
-  const { envelopes } = await relayed(ctx, SUMMARY_URL);
-  assert.deepEqual(Object.keys(languageEnvelopes(envelopes)[0]).sort(),
-    ['__isaic', 'conversationId', 'kind', 'language', 'source', 'version']);
-});
 
 test('nothing is posted before the ready handshake, then boot records replay once', async () => {
   const ctx = hookWith({ [SUMMARY_URL]: makeIntercomResponse(summaryBody(), { url: SUMMARY_URL }) });

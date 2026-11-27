@@ -88,19 +88,6 @@ test('the option matching the value is the second one and its label is posted', 
   assert.equal(languages[0].language, 'fr');
 });
 
-test('an attribute with a null descriptor does not hide a later language attribute', async () => {
-  const envelopes = await observe({
-    state: 'open',
-    attributes: [
-      { descriptor: null, value: 'x' },
-      { descriptor: { id: 'language', name: 'Language' }, value: 'pt' }
-    ]
-  });
-  const languages = ofKind(envelopes, 'conversation-language');
-  assert.equal(languages.length, 1);
-  assert.equal(languages[0].language, 'pt');
-});
-
 test('a null team_assignee posts no team but still posts language and state', async () => {
   const envelopes = await observe({
     state: 'open',

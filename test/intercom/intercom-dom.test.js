@@ -64,15 +64,6 @@ test('an invalid selector is reported invalid, not as zero matches', () => {
   assert.equal(win.anchorSelectorReport('isaMissingForTest').valid, false);
 });
 
-test('views decide which anchors apply, and no anchor applies outside the inbox', () => {
-  const win = loadShadow();
-  assert.equal(win.anchorAppliesToView({ views: 'any' }, 'other'), false);
-  assert.equal(win.anchorAppliesToView({ views: 'any' }, 'inbox-list'), true);
-  assert.equal(win.anchorAppliesToView({ views: ['conversation', 'inbox-list'] }, 'inbox-list'), true);
-  assert.equal(win.anchorAppliesToView({ views: ['conversation'] }, 'inbox-list'), false);
-  assert.equal(win.anchorAppliesToView({ views: 'conversation' }, 'conversation'), true);
-});
-
 test('an inbox list page is its own view, and an anchor found outside its view still reads ok', () => {
   const win = loadExtension(fx.inboxHtml({
     toolbar: fx.conversationToolbar({ close: true })

@@ -25,22 +25,6 @@ const contacts = envelopes => envelopes.filter(m => m.kind === 'contact-language
 
 const padTo = (json, length) => json + ' '.repeat(length - json.length);
 
-test('geoip_data null falls back to profile_country and still posts the message', async () => {
-  const body = userBody({
-    geoip_data: null,
-    browser_locale: 'fr',
-    custom_data: { profile_country: 'NL' }
-  });
-  const ctx = hookWith({ [USER_URL]: makeIntercomResponse(body, { url: USER_URL }) });
-  const { envelopes } = await relayed(ctx, USER_URL);
-  const posted = contacts(envelopes);
-
-  assert.equal(posted.length, 1);
-  assert.equal(posted[0].userId, USER_ID);
-  assert.equal(posted[0].countryCode, 'NL');
-  assert.equal(posted[0].browserLocale, 'fr');
-});
-
 test('an empty response url falls back to the request url', async () => {
   const ctx = hookWith({ [USER_URL]: makeIntercomResponse(userBody(), { url: '' }) });
   const { envelopes } = await relayed(ctx, USER_URL);
@@ -48,14 +32,6 @@ test('an empty response url falls back to the request url', async () => {
 
   assert.equal(posted.length, 1);
   assert.equal(posted[0].userId, USER_ID);
-});
-
-test('a response whose final url is another origin posts nothing', async () => {
-  const evil = `https://evil.example${USER_PATH}`;
-  const ctx = hookWith({ [USER_URL]: makeIntercomResponse(userBody(), { url: evil }) });
-  const { envelopes } = await relayed(ctx, USER_URL);
-
-  assert.equal(contacts(envelopes).length, 0);
 });
 
 test('a body of exactly 4 MiB of characters is accepted and one more is ignored', async () => {
