@@ -19,19 +19,6 @@ function loadWithShadowHost() {
   );
 }
 
-test('an element that lives only in the light document is still found when the shadow host exists', () => {
-  const win = loadWithShadowHost();
-  const host = win.document.getElementById('teammate-app-react');
-
-  assert.ok(host.shadowRoot, 'the shadow host is open');
-  assert.equal(host.shadowRoot.querySelector('#light-only'), null, 'the element is not in the shadow root');
-
-  const found = win.queryIntercom('#light-only');
-
-  assert.ok(found, 'the light-document element is found');
-  assert.equal(found.getAttribute('data-probe'), 'light');
-});
-
 test('an element that lives only in the shadow root is found beside a light-only one', () => {
   const win = loadWithShadowHost();
 

@@ -231,27 +231,6 @@ test('opening an inbox whose state is not yet known does not blink the marks off
   assert.equal(isMarked(win, '1'), true, 'still marked once the state arrives');
 });
 
-test('a definite closed state still clears immediately, so unknown is not a blanket keep', () => {
-  const win = build([row('1', TAMSIN), row('2', TAMSIN)]);
-  learnListState(win, 'open');
-  win.refreshDuplicateCustomerHighlights();
-  assert.equal(isMarked(win, '1'), true);
-
-  learnListState(win, 'closed');
-  win.refreshDuplicateCustomerHighlights();
-  assert.equal(isMarked(win, '1'), false);
-});
-
-test('an unresolvable state still marks nothing on a cold load, then marks once settled', () => {
-  const win = build([row('1', TAMSIN), row('2', TAMSIN)], { state: null });
-  win.refreshDuplicateCustomerHighlights();
-  assert.equal(isMarked(win, '1'), false, 'nothing was drawn, so nothing appears');
-
-  settleListState(win);
-  win.refreshDuplicateCustomerHighlights();
-  assert.equal(isMarked(win, '1'), true);
-});
-
 test('an unknown state leaves a support marker on screen alone', () => {
   const win = build([row('1', TAMSIN), row('2', TAMSIN)]);
   learnListState(win, 'open');

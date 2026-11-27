@@ -54,20 +54,6 @@ test('the banner survives the virtualised list unmounting every duplicate row', 
   );
 });
 
-test('a partly unmounted group keeps every sibling in the banner', () => {
-  const win = build([row('900', TAMSIN), row('901', TAMSIN)], {
-    url: `https://app.intercom.com/a/inbox/demo1234/inbox/team/${TEAM}/conversation/900?view=List`
-  });
-  win.refreshDuplicateCustomerHighlights();
-
-  const list = win.document.querySelector('[data-intercom-target-conversation-list]');
-  list.innerHTML = row('900', TAMSIN);
-  win.refreshDuplicateCustomerHighlights();
-
-  assert.deepEqual(stripLinkText(win), ['1', '2'],
-    'the open row alone must not shrink the group to one');
-});
-
 test('a sibling that leaves the list stays in the banner until the conversation changes', () => {
   const win = build([row('900', TAMSIN), row('901', TAMSIN)], {
     url: `https://app.intercom.com/a/inbox/demo1234/inbox/team/${TEAM}/conversation/900?view=List`

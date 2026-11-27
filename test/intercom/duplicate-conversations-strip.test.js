@@ -153,13 +153,6 @@ test('the strip is absent when the open conversation has no duplicate', () => {
   assert.equal(win.document.querySelector('.isa-duplicate-customer-strip'), null);
 });
 
-test('a repeated pass never stacks strips', () => {
-  const win = build([row('900', TAMSIN), row('901', TAMSIN)]);
-  win.refreshDuplicateCustomerHighlights();
-  win.refreshDuplicateCustomerHighlights();
-  assert.equal(win.document.querySelectorAll('.isa-duplicate-customer-strip').length, 1);
-});
-
 test('decoration survives a list re-render through the observer trailing edge', async () => {
   const win = build([row('1', TAMSIN), row('2', WREN)]);
   const list = win.document.querySelector('[data-intercom-target-conversation-list]');

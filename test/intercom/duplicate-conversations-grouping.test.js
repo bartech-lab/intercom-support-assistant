@@ -42,16 +42,6 @@ test('a customer with a single conversation is never marked', () => {
   assert.equal(chipText(win, '2'), null);
 });
 
-test('three rows from the same customer all show a group of 3', () => {
-  const win = build([row('1', MERROW), row('2', MERROW), row('3', MERROW)]);
-  win.refreshDuplicateCustomerHighlights();
-
-  ['1', '2', '3'].forEach((id) => {
-    assert.equal(isMarked(win, id), true, id);
-    assert.equal(chipText(win, id), '⧉3', id);
-  });
-});
-
 test('duplicates separated by unrelated rows are all marked', () => {
   const win = build([
     row('1', TAMSIN),

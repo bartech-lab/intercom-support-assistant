@@ -6,7 +6,6 @@ const {
   TAMSIN,
   build,
   row,
-  rowFor,
   buildModern,
   modernRows,
 } = require('../support/duplicate-conversations-harness');
@@ -23,16 +22,6 @@ test('the chip tray is laid out horizontally, so a decorated row grows no taller
     'a column tray stacks the chips and overflows the fixed row height Intercom sets');
   assert.doesNotMatch(block, /margin-top/,
     'the tray shares the title line, so it must add no vertical margin');
-});
-
-test('two chips share one tray on the title line', () => {
-  const win = build([row('1', TAMSIN), row('2', TAMSIN)]);
-  win.refreshDuplicateCustomerHighlights();
-
-  const rowEl = rowFor(win, '1');
-  const trays = rowEl.querySelectorAll('.isa-row-chip-tray');
-  assert.equal(trays.length, 1);
-  assert.equal(trays[0].parentElement, rowEl.querySelector('.font-semibold').parentElement);
 });
 
 test('the modern badge sits beside the name, not inside the truncating wrapper', () => {

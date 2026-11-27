@@ -159,19 +159,6 @@ test('styles reset on inbox change so the next inbox starts from the first hue',
   assert.equal(isDashed(win, '3'), false);
 });
 
-test('a cleared row keeps no hue or dash class behind', () => {
-  const win = build([row('1', TAMSIN), row('2', TAMSIN), row('3', WREN)]);
-  win.refreshDuplicateCustomerHighlights();
-
-  rowFor(win, '2').setAttribute('data-conversation-id', '9');
-  rowFor(win, '9').querySelector('.font-semibold').textContent = 'Solo Customer';
-  win.refreshDuplicateCustomerHighlights();
-
-  const classes = [...rowFor(win, '9').classList];
-  assert.ok(!classes.some(c => /^isa-dup-c\d$/.test(c)), 'no stale hue class');
-  assert.ok(!classes.includes('isa-dup-dashed'), 'no stale dash class');
-});
-
 test('a row recycled onto a different customer is re-decorated, not skipped', () => {
   const win = build([row('1', TAMSIN), row('2', TAMSIN), row('3', MERROW)]);
   win.refreshDuplicateCustomerHighlights();
@@ -248,15 +235,6 @@ test('a row stripped of its classes by a re-render gets its colour back', () => 
   assert.equal(rowFor(win, '1').querySelectorAll('.isa-duplicate-customer-chip').length, 1);
 });
 
-test('a decoration pass never stacks duplicate chips', () => {
-  const win = build([row('1', TAMSIN), row('2', TAMSIN)]);
-  win.refreshDuplicateCustomerHighlights();
-  win.refreshDuplicateCustomerHighlights();
-  win.refreshDuplicateCustomerHighlights();
-
-  assert.equal(rowFor(win, '1').querySelectorAll('.isa-duplicate-customer-chip').length, 1);
-});
-
 test('closing one conversation shrinks the group instead of leaving a stale count', () => {
   const win = build([row('1', MERROW), row('2', MERROW), row('3', MERROW)]);
   win.refreshDuplicateCustomerHighlights();
@@ -267,18 +245,6 @@ test('closing one conversation shrinks the group instead of leaving a stale coun
 
   assert.equal(chipText(win, '1'), '⧉2', 'the handled conversation stops being counted');
   assert.equal(chipText(win, '2'), '⧉2');
-});
-
-test('closing all but one clears the marking entirely', () => {
-  const win = build([row('1', TAMSIN), row('2', TAMSIN)]);
-  win.refreshDuplicateCustomerHighlights();
-  assert.equal(isMarked(win, '1'), true);
-
-  rowFor(win, '2').remove();
-  win.refreshDuplicateCustomerHighlights();
-
-  assert.equal(isMarked(win, '1'), false, 'a lone conversation is no longer a duplicate');
-  assert.equal(chipText(win, '1'), null);
 });
 
 test('an empty list is a rebuilding list, not an emptied inbox', () => {

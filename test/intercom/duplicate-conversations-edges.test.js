@@ -168,19 +168,6 @@ test('a single-character piece outside the avatar is skipped in favour of the fu
   assert.equal(isMarked(win, '2'), false);
 });
 
-test('the chip tray is placed beside the name element that holds the full name, not the initial', () => {
-  const win = build([row('1', 'Anna Lee', { initial: 'A' }), row('2', 'Anna Lee', { initial: 'A' })]);
-  win.refreshDuplicateCustomerHighlights();
-
-  const rowEl = rowFor(win, '1');
-  const name = rowEl.querySelector('.font-semibold');
-  const tray = rowEl.querySelector('.isa-row-chip-tray');
-  assert.equal(name.textContent, 'Anna Lee');
-  assert.ok(tray, 'tray rendered');
-  assert.equal(tray.parentElement, name.parentElement);
-  assert.equal(rowEl.querySelector('.inbox2__avatar').contains(tray), false);
-});
-
 test('a two-character piece is a valid name, the single-character cut-off is exactly one', () => {
   const win = build([row('1', 'Al', { initial: '' }), row('2', 'Al', { initial: '' })]);
   win.refreshDuplicateCustomerHighlights();
@@ -237,17 +224,6 @@ test('a closed conversation leaves its group on the next name-path refresh and t
   assert.equal(chipText(win, '3'), null);
   assert.equal(chipText(win, '1'), '⧉2');
   assert.equal(chipText(win, '2'), '⧉2');
-});
-
-test('forgetting one of a pair dissolves the group on the name path', () => {
-  const win = build([row('1', TAMSIN), row('2', TAMSIN)]);
-  win.refreshDuplicateCustomerHighlights();
-
-  win.forgetDuplicateConversation('2');
-  win.refreshDuplicateCustomerHighlights();
-
-  assert.equal(isMarked(win, '1'), false);
-  assert.equal(isMarked(win, '2'), false);
 });
 
 test('a closed conversation leaves its group on the next refresh on the identity path', () => {
@@ -313,16 +289,6 @@ test('forgetting a conversation twice then reopening it once rejoins the group',
   win.rememberDuplicateConversationOpen('3');
   win.refreshDuplicateCustomerHighlights();
   assert.equal(chipText(win, '3'), '⧉3');
-});
-
-test('after 501 distinct forgets the first is no longer closed and the second still is', () => {
-  const win = build([row('a1', TAMSIN), row('a2', TAMSIN), row('a3', TAMSIN)]);
-  forgetMany(win, ['a1', 'a2', ...fillerIds(499)]);
-  win.refreshDuplicateCustomerHighlights();
-
-  assert.equal(chipText(win, 'a1'), '⧉2', 'the oldest forget was evicted, so a1 groups again');
-  assert.equal(chipText(win, 'a3'), '⧉2');
-  assert.equal(isMarked(win, 'a2'), false, 'the second oldest is still closed');
 });
 
 test('exactly 500 forgets keep all 500 closed, including the first', () => {

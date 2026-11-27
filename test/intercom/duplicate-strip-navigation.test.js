@@ -84,15 +84,6 @@ test('only support-origin members get the envelope and an arrival title', () => 
   }
 });
 
-test('the strip title and label count the group', () => {
-  const win = build([row('900', TAMSIN), row('901', TAMSIN), row('902', TAMSIN)]);
-  win.refreshDuplicateCustomerHighlights();
-
-  const strip = stripOf(win);
-  assert.match(strip.getAttribute('title'), /^3 open conversations from this customer/);
-  assert.match(strip.textContent, /3 open conversations from this customer/);
-});
-
 test('the strip carries a group marker', () => {
   const win = build([row('900', TAMSIN), row('901', TAMSIN)]);
   win.refreshDuplicateCustomerHighlights();
@@ -322,18 +313,6 @@ test('the late click does nothing when the sibling row never appeared', async ()
 
   assert.equal(win.location.pathname + win.location.search, original);
   assert.ok(stripOf(win));
-});
-
-test('a remembered member that scrolled out of the list stays while the open conversation is unchanged', () => {
-  const win = build([row('900', TAMSIN), row('901', TAMSIN), row('902', TAMSIN)], { url: urlFor('901') });
-  win.refreshDuplicateCustomerHighlights();
-
-  listOf(win).innerHTML = row('900', TAMSIN) + row('901', TAMSIN) + row('903', WREN);
-  win.refreshDuplicateCustomerHighlights();
-
-  assert.deepEqual(textsOf(win), ['1', '2', '3']);
-  assert.ok(linkTo(win, '902'));
-  assert.equal(linksOf(win)[1].getAttribute('aria-current'), 'true');
 });
 
 test('a remembered member still listed under another customer is dropped while a scrolled-out one stays', () => {

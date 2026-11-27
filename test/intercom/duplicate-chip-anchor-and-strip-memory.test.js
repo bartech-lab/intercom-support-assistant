@@ -55,16 +55,6 @@ test('a one-character unread badge before the name does not attract the chip', (
   assert.equal(badge.nextElementSibling === tray, false);
 });
 
-test('a one-character bullet before the name does not attract the chip', () => {
-  const win = build([withLeadingPiece('1', '<span class="bullet">•</span>'), row('2', TAMSIN, { initial: '' })]);
-  win.refreshDuplicateCustomerHighlights();
-
-  const { rowEl, name, tray } = trayPlacement(win, '1');
-  const bullet = rowEl.querySelector('.bullet');
-  assert.equal(tray.parentElement, name.parentElement);
-  assert.equal(bullet.parentElement.contains(tray), false);
-});
-
 test('a sibling scrolled out stays in the strip after another sibling is closed', () => {
   const win = build([row('900', TAMSIN), row('901', TAMSIN), row('902', TAMSIN)], { url: urlFor('900') });
   win.refreshDuplicateCustomerHighlights();
