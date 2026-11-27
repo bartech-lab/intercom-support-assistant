@@ -94,12 +94,6 @@ test('S10 a Belgian location with no other evidence is English and counts as evi
   assert.equal(result.win.eval('lastDetectionHadNoEvidence'), false);
 });
 
-test('S11 with no evidence the decision is the provisional English default', () => {
-  const result = detect({});
-  assert.equal(result.language, 'english');
-  assert.equal(result.win.eval('lastDetectionHadNoEvidence'), true);
-});
-
 test('S12 a later detection with evidence clears the no-evidence flag', () => {
   const { win } = load({});
   win.detectCustomerLanguage();

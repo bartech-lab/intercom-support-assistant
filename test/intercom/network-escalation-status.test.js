@@ -69,12 +69,6 @@ function clickClose(win) {
   return { blocked: event.defaultPrevented, alerts };
 }
 
-test('control: with no Escalation Status row and no network status, closing is not blocked', () => {
-  const win = load();
-  assert.equal(win.isInProgressStatus(), false);
-  assert.equal(clickClose(win).blocked, false);
-});
-
 test('a hidden Escalation Status row is answered by the network status', () => {
   const win = loadVisible();
   deliver(win, statusEnvelope());

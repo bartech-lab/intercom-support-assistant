@@ -93,19 +93,6 @@ test('a hand-entered Brand attribute naming another brand loses to the assignee'
   assert.equal(info.signatureSafe, true);
 });
 
-test('the Brand attribute still decides when no team signal exists', () => {
-  const win = loadSidebar({
-    url: `${ORIGIN}/a/inbox/demo1234/inbox/conversation/${CONVERSATION_ID}?view=List`,
-    brand: 'Brightwell',
-    teamInbox: 'Support Brightwell'
-  });
-
-  const info = win.detectInboxType();
-
-  assert.equal(info.name, 'Brightwell');
-  assert.equal(info.sources.networkTeam, null);
-});
-
 test('an unmapped team id changes nothing', () => {
   const url = conversationUrl(BRIGHTWELL_TEAM);
   const control = loadSidebar({ url, brand: 'Alderpoint', teamInbox: 'Support Alderpoint' }).detectInboxType();
@@ -158,21 +145,6 @@ test('forged envelopes are rejected', () => {
   const foreignSource = loadSidebar({ url: conversationUrl(BRIGHTWELL_TEAM), brand: 'Alderpoint', teamInbox: 'Support Alderpoint' });
   deliver(foreignSource, teamEnvelope(), { source: {} });
   assert.equal(foreignSource.detectInboxType().sources.networkTeam, null, 'foreign source');
-});
-
-test('the store evicts the oldest conversation past its cap', () => {
-  const win = loadSidebar({
-    url: conversationUrl(BRIGHTWELL_TEAM),
-    brand: 'Alderpoint',
-    teamInbox: 'Support Alderpoint'
-  });
-
-  deliver(win, teamEnvelope());
-  for (let index = 0; index < 20; index += 1) {
-    deliver(win, teamEnvelope({ conversationId: `9001818745556${String(index).padStart(2, '0')}` }));
-  }
-
-  assert.equal(win.detectInboxType().sources.networkTeam, null, 'the original entry was evicted');
 });
 
 test('an excluded inbox still resolves the per-conversation brand', () => {

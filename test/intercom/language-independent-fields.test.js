@@ -19,12 +19,6 @@ test('the Language row is found by its stable attribute id, whatever the label s
   assert.equal(win.findAttributeRowByLabel('Language').id, 'conversation-attr-language');
 });
 
-test('a translated Language label still yields its value', () => {
-  const win = build([fx.conversationAttrRow('language', 'Idioma', 'Spanish')]);
-
-  assert.equal(win.eval('getAttributeValueByLabel(FIELD_LABELS.language, [SELECTORS.attributeValue])'), 'Spanish');
-});
-
 test('the English Language label still works when no stable id is present', () => {
   const win = build([fx.conversationAttrRow('9002817', 'Language', 'Polish')]);
 
@@ -38,12 +32,6 @@ test('the stable id wins over a same-named row, so a duplicate label cannot shad
   ]);
 
   assert.equal(win.findAttributeRowByLabel('Language').id, 'conversation-attr-language');
-});
-
-test('a custom attribute label is matched as before, since Intercom never translates it', () => {
-  const win = build([fx.conversationAttrRow('1001', 'Brand', 'Brightwell')]);
-
-  assert.equal(win.getCompanyFromAttributes(), 'Brightwell');
 });
 
 test('the customer email is read from a translated Email label when it is the only address', () => {

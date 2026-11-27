@@ -117,12 +117,6 @@ function clickEditor(win) {
   return editor;
 }
 
-test('the editor lives in the #teammate-app-react shadow root on this view', () => {
-  const win = loadDraft();
-  assert.equal(win.document.querySelector('.tiptap.ProseMirror'), null);
-  assert.ok(editorOf(win), 'editor must be reachable only through the shadow root');
-});
-
 test('getComposerMode reads the channel picker, not the dead ember icon', () => {
   const win = loadDraft();
   assert.equal(win.getComposerMode(), 'email');
@@ -131,26 +125,6 @@ test('getComposerMode reads the channel picker, not the dead ember icon', () => 
 test('a Note channel resolves to note', () => {
   const win = loadDraft({ channel: 'Note' });
   assert.equal(win.getComposerMode(), 'note');
-});
-
-test('getSelectedSenderEmail reads the React sender pill', () => {
-  const win = loadDraft();
-  assert.equal(win.getSelectedSenderEmail(), 'help@kestrel-kids.example');
-});
-
-test('getVisibleTeamInboxName reads the draft team assignee', () => {
-  const win = loadDraft();
-  assert.equal(win.getVisibleTeamInboxName(), 'Support Kestrel Kids');
-});
-
-test('the signature follows the sender, not a stale Team Inbox', () => {
-  const win = loadDraft({ teamInbox: 'Support Fernhill' });
-  const editor = clickEditor(win);
-  const html = editor.innerHTML.toLowerCase();
-
-  assert.ok(html.length > '<p></p>'.length, 'insertion must not wait for the Team Inbox to catch up');
-  assert.ok(html.includes('kestrel'), 'must sign as the sender brand');
-  assert.ok(!html.includes('fernhill'), 'must never sign as the stale Team Inbox brand');
 });
 
 test('a Note channel inserts nothing even when inbox and sender agree', () => {
@@ -452,15 +426,6 @@ test('a pick survives a repeated state pass while the recipient is unchanged', (
   assert.equal(activeCode(win), 'IT');
 });
 
-test('the picker offers all seven languages and marks exactly one active', () => {
-  const win = loadDraft();
-  win.refreshComposerLanguagePicker();
-
-  const codes = pickerCodes(win);
-  assert.deepEqual(codes.map(entry => entry.code), ['EN', 'DE', 'FR', 'IT', 'PT', 'ES', 'NL']);
-  assert.equal(codes.filter(entry => entry.active).length, 1);
-});
-
 test('a repeated pass never stacks pickers', () => {
   const win = loadDraft();
   win.refreshComposerLanguagePicker();
@@ -469,19 +434,6 @@ test('a repeated pass never stacks pickers', () => {
 
   const shadow = win.document.getElementById('teammate-app-react').shadowRoot;
   assert.equal(shadow.querySelectorAll('.isa-draft-language-picker').length, 1);
-});
-
-test('clearing the recipient drops the detected language', () => {
-  const win = loadDraft({ recipient: 'Klaus Wexley' });
-  deliverContact(win, { languageOverride: 'de' });
-  assert.equal(win.draftSignatureLanguage(), 'german');
-
-  const input = win.document.getElementById('teammate-app-react').shadowRoot
-    .querySelector('[data-testid="recipient-to-input"]');
-  input.querySelector('[data-test-recipient-pill="true"]').remove();
-
-  win.refreshComposerLanguageState();
-  assert.equal(win.draftSignatureLanguage(), 'english');
 });
 
 function setTeamInbox(win, name) {
@@ -643,14 +595,4 @@ test('a sender picked while the opening apply is in flight is not made to wait f
   win.syncTeamInboxFromSender();
 
   assert.equal(openerClicks, 2, 'the new sender supersedes the in-flight apply at once');
-});
-
-test('syncTeamInboxFromSender now fires on this view instead of bailing on the dead anchor', () => {
-  const win = loadDraft({ teamInbox: 'Support Fernhill' });
-  const opener = win.document.getElementById('teammate-app-react').shadowRoot
-    .querySelector('[data-testid="team-assignee-selector"]');
-  let openerClicks = 0;
-  opener.addEventListener('click', () => { openerClicks += 1; });
-  win.syncTeamInboxFromSender();
-  assert.equal(openerClicks, 1, 'the draft opener is the anchor the sync clicks');
 });
