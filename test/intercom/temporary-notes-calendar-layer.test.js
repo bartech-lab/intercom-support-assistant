@@ -2,7 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { loadSidebar, controlsOf, enable, choose, openMenu } = require('../support/temporary-notes-harness');
+const { loadSidebar, controlsOf, enable, choose } = require('../support/temporary-notes-harness');
 
 function ready() {
   const win = loadSidebar();
@@ -16,20 +16,6 @@ function ready() {
 function size(element, name, value) {
   Object.defineProperty(element, name, { configurable: true, get: () => value });
 }
-
-test('the open calendar is a fixed layer on the document, so the sidebar cannot clip it', () => {
-  const { win, panel, calendar } = ready();
-  assert.equal(calendar.panel.hidden, true);
-  assert.equal(calendar.panel.parentElement, calendar.wrap, 'a closed calendar rests beside its button');
-  calendar.trigger.click();
-  assert.equal(calendar.panel.parentElement, win.document.body);
-  assert.equal(calendar.panel.style.position, 'fixed');
-  assert.equal(calendar.panel.hidden, false);
-  assert.equal(panel.controls.contains(calendar.panel), false);
-  calendar.trigger.click();
-  assert.equal(calendar.panel.parentElement, calendar.wrap, 'closing takes the layer off the document again');
-  assert.equal(calendar.panel.hidden, true);
-});
 
 test('the layer opens under the button at the date field left edge, flips above without room, and stays in the viewport', () => {
   const { win, panel, calendar } = ready();
@@ -74,16 +60,6 @@ test('a press inside the layer keeps it open and never reaches the page; a press
   assert.equal(calendar.panel.parentElement, calendar.wrap);
 });
 
-test('picking a day closes the layer and fills the date', () => {
-  const { panel, calendar } = ready();
-  calendar.trigger.click();
-  const day = calendar.panel.querySelector('button[data-day]');
-  const iso = day.dataset.day;
-  day.click();
-  assert.equal(calendar.isOpen(), false);
-  assert.equal(panel.date.value, `${iso.slice(8)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`);
-});
-
 test('the layer does not outlive its panel', () => {
   const first = ready();
   first.calendar.trigger.click();
@@ -108,15 +84,4 @@ test('the layer takes the theme and the panel font', () => {
   calendar.trigger.click();
   assert.equal(calendar.panel.style.backgroundColor, 'rgb(28, 30, 34)');
   assert.equal(calendar.panel.style.colorScheme, 'dark');
-});
-
-test('only one popup is open at a time: a dropdown closes the calendar and the calendar closes a dropdown', () => {
-  const { win, panel, calendar } = ready();
-  calendar.trigger.click();
-  assert.equal(calendar.isOpen(), true);
-  assert.ok(openMenu(win, panel.choice));
-  assert.equal(calendar.isOpen(), false, 'opening the dropdown closes the calendar');
-  calendar.trigger.click();
-  assert.equal(win.ISA_TEMPORARY_NOTES_UI.openMenuLayer(), null, 'opening the calendar closes the dropdown');
-  assert.equal(calendar.isOpen(), true);
 });

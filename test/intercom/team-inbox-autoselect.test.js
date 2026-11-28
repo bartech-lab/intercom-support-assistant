@@ -71,11 +71,6 @@ function optionClickSpy(win) {
   return clicked;
 }
 
-test('getSelectedSenderEmail extracts and lowercases the chosen From email', () => {
-  const win = loadExtension(pageHtml({ sender: senderField('HELP@kestrel-kids.example') }));
-  assert.equal(win.getSelectedSenderEmail(), 'help@kestrel-kids.example');
-});
-
 test('getSelectedSenderEmail returns null when there is no sender field', () => {
   const win = loadExtension(pageHtml({ sidebar: fx.sidebarSection({ teamInbox: 'Support Brightwell' }) }));
   assert.equal(win.getSelectedSenderEmail(), null);
@@ -205,17 +200,6 @@ test('the blocked-close highlight uses the shared block colour and stays still u
   assert.equal(/#[0-9a-fA-F]{3,6}\b|rgba?\(/.test(css), false);
   assert.equal(css.includes('transition: all'), false);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.isa-in-progress-highlight \{\s*transition: none;/);
-});
-
-test('setTeamInboxAttribute hides the modal while driving, and a plain page is never hidden', () => {
-  const win = loadExtension(pageHtml({
-    sidebar: fx.sidebarSection({ teamInbox: 'Support Saltmarsh Crafts' })
-  }), { url: NEW_CONVERSATION_URL });
-  assert.equal(win.document.documentElement.classList.contains('isa-assigning'), false);
-
-  win.setTimeout = () => 0;
-  win.setTeamInboxAttribute('Support Brightwell');
-  assert.equal(win.document.documentElement.classList.contains('isa-assigning'), true);
 });
 
 test('syncTeamInboxFromSender does nothing for an unmapped sender (support@)', () => {

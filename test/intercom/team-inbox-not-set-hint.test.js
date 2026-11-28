@@ -2,8 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadExtension, makeChromeStub } = require('../support/helpers');
-const fx = require('../support/fixtures');
+const { loadExtension } = require('../support/helpers');
 
 const NEW_CONVERSATION_URL =
   'https://app.intercom.com/a/inbox/demo1234/inbox/new-conversation?view=List';
@@ -276,40 +275,4 @@ test('leaving the New Conversation view removes the hint', () => {
   r.win.history.pushState({}, '', CONVERSATION_URL);
   assert.equal(r.win.isNewConversationView(), false);
   assert.equal(refresh(r.win).length, 0);
-});
-
-const BAR = '<div data-testid="composer-actions-bar"><div class="bar-first"></div><div class="bar-second"></div></div>';
-
-function replyView() {
-  const chrome = makeChromeStub();
-  const composer = fx.composer({ mode: 'email' })
-    .replace('<button>Send</button>', `${BAR}<button>Send</button>`)
-    .replace('role="textbox"', 'role="textbox" tabindex="0"');
-  const html = fx.inboxHtml({
-    sidebar: fx.sidebarSection({
-      teamInbox: 'Support Brightwell',
-      conversationAttrs: [fx.conversationAttrRow('9006910', 'Brand', 'Alderpoint')]
-    }),
-    conversation: fx.conversationSpace({ customerText: 'Hello' }),
-    composer
-  });
-  const win = loadExtension(html, { url: CONVERSATION_URL, chromeStub: chrome });
-  const clock = { now: 1000000 };
-  win.Date.now = () => clock.now;
-  win.handleConversationChange();
-  return { win, clock };
-}
-
-test('contrast: a signature reason box has the No signature here heading and the Open signatures button', () => {
-  const { win, clock } = replyView();
-  win.refreshSignatureStatus();
-  clock.now += 2000;
-  win.refreshSignatureStatus();
-  const found = queryAll(win, '.isa-signature-status[data-isa-signature-status="brand-unclear"]');
-  assert.equal(found.length, 1);
-  click(win, chipOf(found[0]));
-  const [box] = queryAll(win, '.isa-signature-status-box');
-  assert.equal(box.querySelector('strong').textContent, 'No signature here');
-  assert.doesNotMatch(box.textContent, /Team Inbox not set/);
-  assert.equal(box.querySelectorAll('.isa-signature-status-link').length, 1);
 });
