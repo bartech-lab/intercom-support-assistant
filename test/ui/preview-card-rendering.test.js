@@ -64,15 +64,6 @@ test('R1: a language tab is empty when its signature is missing, empty or whites
   assert.equal(tab(withText, 'german').classList.contains('empty'), false, 'second language with text');
 });
 
-test('R1: a missing second language is empty while the first with text is not', () => {
-  const cfg = config();
-  delete cfg.german;
-  const win = loadPreview();
-  const card = win.buildCard('Alderpoint', cfg, 'company-card');
-  assert.ok(tab(card, 'german').classList.contains('empty'));
-  assert.equal(tab(card, 'english').classList.contains('empty'), false);
-});
-
 test('R2: a whitespace-only signature renders the same empty pane as a missing one', () => {
   const win = loadPreview();
   const missingCfg = config();

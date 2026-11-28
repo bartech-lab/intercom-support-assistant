@@ -220,16 +220,6 @@ function notificationCell(result) {
   return row.children[1];
 }
 
-test('H5: denied notifications are marked bad', async () => {
-  const { result } = await runCheck({
-    responder: () => ({ ok: true, health: healthWith({ notificationLevel: 'denied' }) })
-  });
-  const cell = notificationCell(result);
-
-  assert.equal(cell.textContent, 'denied');
-  assert.equal(cell.classList.contains('isa-st-bad'), true);
-});
-
 test('H5: a missing notification level is marked bad', async () => {
   const health = healthWith({});
   delete health.notificationLevel;

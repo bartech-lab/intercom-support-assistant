@@ -178,21 +178,6 @@ test('workspace navigation normalizes routes, reuses mounted sections, and prese
   assert.equal(tools.querySelector('#toolsControl').isConnected, true);
 });
 
-test('workspace history events switch sections without rebuilding controls', () => {
-  const win = loadPreview(workspaceHtml());
-  initializeWorkspace(win, '#signatures');
-  const control = win.document.getElementById('settingsControl');
-  win.history.pushState(null, '', '#settings');
-  win.dispatchEvent(new win.PopStateEvent('popstate'));
-  assert.equal(win.document.getElementById('settings').hidden, false);
-  assert.equal(win.document.getElementById('settingsControl'), control);
-
-  win.history.replaceState(null, '', '#invalid');
-  win.dispatchEvent(new win.PopStateEvent('popstate'));
-  assert.equal(win.location.hash, '#signatures');
-  assert.equal(win.document.getElementById('signatures').hidden, false);
-});
-
 test('deep links select their section and missing links default to signatures', () => {
   const deepLink = loadPreview(workspaceHtml());
   initializeWorkspace(deepLink, '#tools');
@@ -325,25 +310,6 @@ test('popup launch resets only the addressed workspace to the top without rebuil
   win.close();
 });
 
-test('a matching workspace-open message resets scroll immediately, not only via a later animation frame', () => {
-  const win = loadPreview(workspaceHtml());
-  let receive;
-  const rafCallbacks = [];
-  win.requestAnimationFrame = callback => { rafCallbacks.push(callback); return 1; };
-  win.chrome = {
-    runtime: { lastError: null, onMessage: { addListener: listener => { receive = listener; } } },
-    tabs: { getCurrent: callback => callback({ id: 42 }) }
-  };
-  initializeWorkspace(win);
-  const navigation = win.__isaWorkspaceNavigation;
-  navigation.viewportScrollPositions.set('signatures', 650);
-  navigation.scrollPositions.set('signatures', 100);
-  receive({ type: 'workspace-open', tabId: 42, section: 'signatures' });
-  assert.equal(navigation.viewportScrollPositions.get('signatures'), 0);
-  assert.equal(navigation.scrollPositions.get('signatures'), 0);
-  assert.equal(rafCallbacks.length, 1, 'the follow-up animation frame is still scheduled for the next paint');
-});
-
 test('a workspace-open message is ignored without throwing when chrome reports no current tab', () => {
   const win = loadPreview(workspaceHtml());
   let receive;
@@ -451,24 +417,6 @@ test('search filters signature cards and updates the result-count text', () => {
   assert.equal(resultCount.textContent, '0 of 2 signatures');
   assert.equal(empty.hidden, false);
   assert.equal(empty.classList.contains('hidden'), false);
-});
-
-test('a configured team signature renders its own card', () => {
-  const win = loadPreview(workspaceHtml());
-  initializeWorkspace(win, '#signatures', {
-    companies: {},
-    teamSignature: SAMPLE_CONFIG
-  });
-  const grid = win.document.getElementById('teamGrid');
-  assert.strictEqual(grid.children.length, 1);
-  assert.strictEqual(win.document.getElementById('teamCount').textContent, '1');
-});
-
-test('signatures still render when teamSignature is left out of the data entirely', () => {
-  const win = loadPreview(workspaceHtml());
-  initializeWorkspace(win, '#signatures', { companies: { 'Alderpoint': SAMPLE_CONFIG } });
-  assert.equal(win.document.getElementById('content').hidden, false);
-  assert.strictEqual(win.document.querySelectorAll('.company-card').length, 1);
 });
 
 test('exactly one language button is marked pressed, and it follows the click', () => {

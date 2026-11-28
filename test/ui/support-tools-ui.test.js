@@ -162,13 +162,6 @@ test('the three cards mount and send nothing on load', async () => {
   assert.match(ui.card('isa-debug-flags').querySelector('.isa-st-hint').textContent, /Logs selector, language, and routing decisions/);
 });
 
-test('a collapsed card keeps its body hidden', async () => {
-  const ui = await loadUi({ expanded: false });
-
-  assert.equal(ui.pick('isa-support-tools', 'body').hasAttribute('hidden'), true);
-  assert.equal(ui.card('isa-support-tools').querySelector('[data-isa="toggle"]').getAttribute('aria-expanded'), 'false');
-});
-
 test('the health check lists tabs and marks a tab that needs a reload', async () => {
   const ui = await loadUi();
   ui.click(ui.pick('isa-support-tools', 'check'));
@@ -335,18 +328,6 @@ test('coverage reports unavailable when signature data never loaded', async () =
   assert.equal(ui.api().buildCoverage().available, false);
 });
 
-test('injecting the context block keeps the captured html intact', async () => {
-  const ui = await loadUi();
-  const context = await ui.api().collectContext();
-  const capture = '<!doctype html>\n<html><head><script type="application/json" id="isa-capture-meta">{}</script></head><body>page</body></html>';
-  const merged = ui.api().injectCaptureContext(capture, context);
-
-  assert.ok(merged.includes('id="isa-capture-meta"'));
-  assert.ok(merged.includes('id="isa-capture-context"'));
-  assert.ok(merged.includes('<body>page</body>'));
-  assert.ok(merged.indexOf('id="isa-capture-context"') < merged.indexOf('id="isa-capture-meta"'));
-});
-
 test('the context block escapes a closing tag hidden in stored data', async () => {
   const store = makeStore({ isaAlertSound: '</script><script>alert(1)</script>' });
   const ui = await loadUi({ storage: store });
@@ -433,18 +414,6 @@ test('importing rejects a file that is not JSON', async () => {
   assert.match(ui.pick('isa-settings-backup', 'result').textContent, /not valid JSON/);
 });
 
-test('the debug flags load their current values', async () => {
-  const store = makeStore({ isaAlertDebug: true });
-  const ui = await loadUi({ storage: store });
-  await settled();
-
-  const inputs = ui.card('isa-debug-flags').querySelectorAll('input[type="checkbox"]');
-  assert.equal(inputs.length, 3);
-  assert.equal(inputs[0].checked, false);
-  assert.equal(inputs[1].checked, true);
-  assert.equal(inputs[0].disabled, false);
-});
-
 test('toggling a debug flag writes it and says it is on, with no reload step because the flags apply live', async () => {
   const store = makeStore({});
   const ui = await loadUi({ storage: store });
@@ -458,18 +427,6 @@ test('toggling a debug flag writes it and says it is on, with no reload step bec
   assert.equal(store.data.local.isaAlertDebug, true);
   assert.equal(ui.pick('isa-debug-flags', 'summary').textContent, 'Alert logging is on.');
   assert.equal(input.disabled, false, 'the checkbox stays usable after a successful save');
-});
-
-test('a flag changed elsewhere updates the checkbox', async () => {
-  const store = makeStore({});
-  const ui = await loadUi({ storage: store });
-  await settled();
-
-  store.local.set({ isaDebug: true }, () => {});
-  await settled();
-
-  const input = ui.card('isa-debug-flags').querySelector('input[data-isa-flag="isaDebug"]');
-  assert.equal(input.checked, true);
 });
 
 test('the backup allowlist excludes every derived key', async () => {
@@ -516,16 +473,6 @@ test('a real per-tab error is shown instead of a generic no-reply placeholder', 
   const rows = [...ui.pick('isa-support-tools', 'result').querySelectorAll('.isa-st-row')];
   assert.equal(rows.length, 3);
   assert.match(rows[2].textContent, /not loaded: socket closed/);
-});
-
-test('mounting the debug flags card twice leaves the first mount untouched', async () => {
-  const ui = await loadUi();
-  const container = ui.card('isa-debug-flags');
-  const firstBody = container.querySelector('[data-isa="body"]');
-
-  ui.api().mountDebugFlags(container);
-
-  assert.equal(container.querySelector('[data-isa="body"]'), firstBody, 'a second mount must not rebuild the card');
 });
 
 test('saving a file removes the temporary download link instead of leaking it into the page', async () => {

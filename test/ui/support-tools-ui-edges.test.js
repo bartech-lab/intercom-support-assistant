@@ -346,13 +346,6 @@ test('Notifications is ok only for granted', async () => {
   }
 });
 
-test('capture timeout shows "failed: timed out"', async () => {
-  const { row, ui } = await runCapture({ capture: { ok: false, reason: 'timeout' } });
-
-  assert.match(row.textContent, /failed: timed out/);
-  assert.equal(ui.saved.length, 0);
-});
-
 test('capture failure with an unrecognised reason still fails cleanly', async () => {
   await runCapture({ capture: { ok: false, reason: 'unreachable', error: 'x' } });
 

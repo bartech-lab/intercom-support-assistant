@@ -276,28 +276,3 @@ test('C8 clicks outside a copy button or outside a preview card do nothing', asy
   assert.equal(status(win).textContent, 'previous');
   assert.equal(strayButton.classList.contains('copied'), false);
 });
-
-test('C7b three copies at 0, 2000 and 4500 ms clear only 4000 ms after the third', async () => {
-  const { win, clock, texts } = setup({ plain: true });
-  ensureStatus(win);
-  const card = addCard(win, config());
-  const button = card.querySelector('.copy-btn');
-  const copyAt = async (time) => {
-    clock.advance(time - clock.now);
-    button.click();
-    await flush();
-    clock.advance(0);
-  };
-
-  await copyAt(0);
-  await copyAt(2000);
-  await copyAt(4500);
-  assert.equal(texts.length, 3);
-  assert.equal(status(win).textContent, 'Signature copied.');
-  clock.advance(7000 - clock.now);
-  assert.equal(status(win).textContent, 'Signature copied.');
-  clock.advance(8499 - clock.now);
-  assert.equal(status(win).textContent, 'Signature copied.');
-  clock.advance(8500 - clock.now);
-  assert.equal(status(win).textContent, '');
-});

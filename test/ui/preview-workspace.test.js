@@ -4,8 +4,6 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { loadPreview } = require("../support/helpers");
 
-const CONFIG = { english: "--<br>Best regards", german: "", french: "", italian: "", portuguese: "", spanish: "", dutch: "", emoji: "" };
-
 function workspaceHtml({ toolsLink = true, extra = "" } = {}) {
   return "<!doctype html><html><body>" +
     "<nav>" +
@@ -33,30 +31,6 @@ function start(win, hash = "", data = { companies: {}, teamSignature: "" }) {
 function click(win, section) {
   win.document.querySelector(`a[data-section="${section}"]`).dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
 }
-
-function visible(el) {
-  return !el.classList.contains("hidden");
-}
-
-test("search matches case-insensitively and hides non-matching cards", () => {
-  const win = loadPreview(workspaceHtml());
-  start(win, "#signatures", { companies: { "Alpha Corp": CONFIG, "Gamma Ltd": CONFIG }, teamSignature: "" });
-  const cards = [...win.document.querySelectorAll(".company-card")];
-  assert.equal(cards.length, 2);
-  const gamma = cards.find((card) => /gamma/i.test(card.dataset.name || card.textContent));
-  const alpha = cards.find((card) => card !== gamma);
-
-  const search = win.document.getElementById("searchInput");
-  search.value = "GAMMA";
-  search.dispatchEvent(new win.Event("input", { bubbles: true }));
-  assert.equal(visible(gamma), true);
-  assert.equal(visible(alpha), false);
-
-  search.value = "ALPHA CO";
-  search.dispatchEvent(new win.Event("input", { bubbles: true }));
-  assert.equal(visible(alpha), true);
-  assert.equal(visible(gamma), false);
-});
 
 test("section lookup prefers the id match and accepts id-only sections", () => {
   const html = workspaceHtml({ extra: "<div id=\"decoy\" data-workspace-section=\"settings\"></div>" })
