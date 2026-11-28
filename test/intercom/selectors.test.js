@@ -15,6 +15,13 @@ function loadMultiRecipientInbox({ teamInbox = 'Support Brightwell', brand = 'Br
   }));
 }
 
+test('getVisibleTeamInboxName reads the Team Inbox sidebar row', () => {
+  const win = loadExtension(fx.inboxHtml({
+    sidebar: fx.sidebarSection({ teamInbox: 'Support Sample' })
+  }));
+  assert.equal(win.getVisibleTeamInboxName().trim(), 'Support Sample');
+});
+
 test('highlights a multi-recipient email metadata container when context is resolved', () => {
   const win = loadMultiRecipientInbox({
     metadata: [fx.emailMetadataContainer('To: help@brightwell.example; Cc: bram@example.org')]
@@ -130,6 +137,11 @@ test('getCompanyFromAttributes resolves a configured alias to its brand', () => 
     })
   }));
   assert.equal(win.getCompanyFromAttributes(), 'Kestrel Kids');
+});
+
+test('getComposerMode returns note for the note composer', () => {
+  const win = loadExtension(fx.inboxHtml({ composer: fx.composer({ mode: 'note' }) }));
+  assert.equal(win.getComposerMode(), 'note');
 });
 
 test('getComposerMode reads the Messenger Reply pane as chat without a warning', () => {

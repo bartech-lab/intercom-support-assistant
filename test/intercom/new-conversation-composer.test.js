@@ -127,6 +127,16 @@ test('a Note channel resolves to note', () => {
   assert.equal(win.getComposerMode(), 'note');
 });
 
+test('getSelectedSenderEmail reads the React sender pill', () => {
+  const win = loadDraft();
+  assert.equal(win.getSelectedSenderEmail(), 'help@kestrel-kids.example');
+});
+
+test('getVisibleTeamInboxName reads the draft team assignee', () => {
+  const win = loadDraft();
+  assert.equal(win.getVisibleTeamInboxName(), 'Support Kestrel Kids');
+});
+
 test('a Note channel inserts nothing even when inbox and sender agree', () => {
   const win = loadDraft({ channel: 'Note' });
   const editor = clickEditor(win);
@@ -595,4 +605,14 @@ test('a sender picked while the opening apply is in flight is not made to wait f
   win.syncTeamInboxFromSender();
 
   assert.equal(openerClicks, 2, 'the new sender supersedes the in-flight apply at once');
+});
+
+test('syncTeamInboxFromSender now fires on this view instead of bailing on the dead anchor', () => {
+  const win = loadDraft({ teamInbox: 'Support Fernhill' });
+  const opener = win.document.getElementById('teammate-app-react').shadowRoot
+    .querySelector('[data-testid="team-assignee-selector"]');
+  let openerClicks = 0;
+  opener.addEventListener('click', () => { openerClicks += 1; });
+  win.syncTeamInboxFromSender();
+  assert.equal(openerClicks, 1, 'the draft opener is the anchor the sync clicks');
 });
