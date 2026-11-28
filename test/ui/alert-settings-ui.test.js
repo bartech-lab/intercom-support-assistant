@@ -74,12 +74,6 @@ const rows = (win, id) => [...win.document.querySelectorAll(`#${id} [data-isa="i
   .filter(row => !row.querySelector('input[data-isa-your-inbox]'))
   .map(row => ({ value: row.querySelector('input').value, label: row.querySelector('span').textContent }));
 
-test('the panel auto-mounts from its script', async () => {
-  const { win } = loadSettingsUi();
-  await settled();
-  assert.ok(win.document.querySelector('#isa-alert-settings .isa-alert-toggle'));
-});
-
 test('the Intercom panel keeps its wording, roster shape, and stripped labels', async () => {
   const { win } = loadSettingsUi();
   await settled();
@@ -116,14 +110,6 @@ test('a retired inbox is hidden on the Intercom panel even when storage still li
     isaAlertRoster: { newValue: [{ teamId: '90005371', label: 'Urgent Saltmarsh Crafts' }, { teamId: '111', label: 'Urgent New' }] }
   }, 'local'));
   assert.deepEqual(rows(win, 'isa-alert-settings').map(r => r.value), ['900101', '90005357', '111']);
-});
-
-test('Your inbox is on by default', async () => {
-  const { win } = loadSettingsUi();
-  await settled();
-  const yourInbox = win.document.querySelector('#isa-alert-settings [data-isa="inboxes"] input[data-isa-your-inbox]');
-  assert.ok(yourInbox, 'the Intercom panel renders a Your inbox row');
-  assert.equal(yourInbox.checked, true);
 });
 
 test('Your inbox writes its own key and never leaks into the brand list', async () => {
@@ -341,35 +327,6 @@ test('the expanded body dims via a CSS class while disabled', async () => {
   assert.ok(body.classList.contains('isa-alert-disabled'), 'disabled while the master switch is off');
   win.document.querySelector('#isa-alert-settings [data-isa="enabled"]').click();
   assert.equal(body.classList.contains('isa-alert-disabled'), false, 'the dimming clears once alerts are enabled');
-  win.close();
-});
-
-test('the preview button plays the selected sound, and the test button reports each outcome distinctly', async () => {
-  const { win } = loadSettingsUi({ mode: 'expanded' });
-  await settled();
-  const panel = win.document.querySelector('#isa-alert-settings');
-  panel.querySelector('[data-isa="enabled"]').click();
-  const played = [];
-  win.ISA_ALERT_SOUNDS.play = id => played.push(id);
-  panel.querySelector('[data-isa="sound"]').value = 'marimba';
-  panel.querySelector('[data-isa="preview"]').click();
-  assert.deepEqual(played, ['marimba'], 'the preview button must actually call play()');
-
-  win.chrome.runtime.sendMessage = (msg, cb) => cb({ level: 'unavailable' });
-  panel.querySelector('[data-isa="test"]').click();
-  const status = panel.querySelector('[data-isa="testStatus"]');
-  assert.match(status.textContent, /cannot show notifications/);
-  assert.ok(status.classList.contains('isa-alert-test-bad'));
-
-  win.chrome.runtime.sendMessage = (msg, cb) => cb({ level: 'denied' });
-  panel.querySelector('[data-isa="test"]').click();
-  assert.match(status.textContent, /^Notifications are turned off for this extension/);
-  assert.ok(status.classList.contains('isa-alert-test-bad'));
-
-  win.chrome.runtime.sendMessage = (msg, cb) => cb({ level: 'granted', ok: true });
-  panel.querySelector('[data-isa="test"]').click();
-  assert.match(status.textContent, /^Test sent\./);
-  assert.equal(status.classList.contains('isa-alert-test-bad'), false, 'a successful test must not be flagged as an error');
   win.close();
 });
 

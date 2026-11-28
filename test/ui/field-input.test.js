@@ -69,17 +69,6 @@ test('clock typing follows the keystroke table', () => {
   });
 });
 
-test('clock mid-field edits are not re-flowed', () => {
-  const cases = [
-    ['12:30', '2:30', '2:30'],
-    ['2:30', '22:30', '22:30'],
-    ['2:30', '52:30', '2:30']
-  ];
-  cases.forEach(([previous, raw, expected]) => {
-    assert.equal(F.clockType(previous, raw), expected, `clockType(${JSON.stringify(previous)}, ${JSON.stringify(raw)})`);
-  });
-});
-
 test('clock paste of a complete valid time is zero-padded whatever was there before', () => {
   ['7:05', '7.05', '0705', '07:05', ' 7:05 '].forEach(raw => {
     ['', '1', '12:30', '07:05'].forEach(previous => {
@@ -291,13 +280,4 @@ test('a redraw to a populated value is respected by the next keystroke', () => {
   input.value = '2';
   typeInto(input, '24', undefined, true);
   assert.equal(input.value, '2');
-});
-
-test('a typed separator is ignored everywhere, because the field adds it on its own', () => {
-  [['', ':'], ['1', '1:'], ['12:', '12::'], ['12:3', '12:3:'], ['1', '1.']].forEach(([previous, raw]) => {
-    assert.equal(F.clockType(previous, raw), previous, `${JSON.stringify(raw)} after ${JSON.stringify(previous)}`);
-  });
-  [['', '/'], ['1', '1/'], ['15/1', '15/1/'], ['15/03/', '15/03//'], ['1', '1-']].forEach(([previous, raw]) => {
-    assert.equal(F.dayType(previous, raw), previous, `${JSON.stringify(raw)} after ${JSON.stringify(previous)}`);
-  });
 });

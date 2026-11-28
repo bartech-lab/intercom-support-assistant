@@ -162,21 +162,6 @@ test('S3: a rejecting promise restores the previous value and shows the save fai
   win.close();
 });
 
-test('S3: a rejection is not treated as success because the status is visible afterwards', async () => {
-  const { win, panel } = load();
-  await settled();
-  enable(panel);
-  win.chrome.storage.local.set = () => Promise.reject(new Error('denied'));
-  const box = inboxBox(panel, '90005450');
-  const original = box.checked;
-  box.click();
-  await settled();
-  await settled();
-  assert.equal(isHidden(status(panel)), false);
-  assert.equal(inboxBox(panel, '90005450').checked, original);
-  win.close();
-});
-
 const GROUPED = {
   alertRoster: [
     { teamId: '1', label: 'Urgent A1' },

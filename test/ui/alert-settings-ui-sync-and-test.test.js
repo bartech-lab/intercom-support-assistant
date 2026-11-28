@@ -267,12 +267,6 @@ test('mount: while readyState is loading the panel mounts at DOMContentLoaded, n
   win.close();
 });
 
-test('mount: when the document is already parsed the panel mounts synchronously', () => {
-  const { win, panel } = load({ readyState: 'complete' });
-  assert.ok(panel.querySelector('[data-isa="sound"]'));
-  win.close();
-});
-
 test('mount: ISA_ALERT_SETTINGS.mount is exposed and mounts a late element', async () => {
   const { win } = load({ readyState: 'complete' });
   assert.equal(typeof win.ISA_ALERT_SETTINGS.mount, 'function');

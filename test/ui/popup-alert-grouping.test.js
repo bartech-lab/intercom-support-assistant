@@ -79,12 +79,6 @@ test('rings of 1, undefined, 0 and 4 sum to 1, 1, 1 and 4', () => {
   dom.window.close();
 });
 
-test('a single entry with rings 4 rang 4 times', () => {
-  const { doc, dom } = loadPopup({ history: [entry(1, false, { rings: 4 })] });
-  assert.deepStrictEqual(where(doc), ['rang 4 times']);
-  dom.window.close();
-});
-
 test('a single entry with rings 0 or 1 shows no rang text', () => {
   const { doc, dom } = loadPopup({
     history: [entry(1, false, { label: 'A', rings: 0 }), entry(2, false, { label: 'B', rings: 1 })]

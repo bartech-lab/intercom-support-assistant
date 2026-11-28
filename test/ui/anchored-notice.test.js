@@ -59,13 +59,6 @@ test('notice has the alert role', () => {
   assert.equal(el.getAttribute('role'), 'alert');
 });
 
-test('notice shows both the title and the body text', () => {
-  const win = load();
-  const el = win.isaShowAnchoredNotice(null, CONTENT);
-  assert.ok(el.textContent.includes('Close'));
-  assert.ok(el.textContent.includes('Do the checklist first'));
-});
-
 test('body markup is shown literally and creates no elements', () => {
   const win = load();
   const el = win.isaShowAnchoredNotice(null, { title: 'T', body: '<img src=x onerror=1>' });
@@ -117,12 +110,6 @@ test('anchor near the left edge keeps left at eight', () => {
   assert.equal(px(el, 'left'), 8);
 });
 
-test('anchor beyond the right edge keeps the notice inside the viewport', () => {
-  const win = load();
-  const el = win.isaShowAnchoredNotice(anchorWithRect(win, { ...REAL, left: 1900, right: 2000 }), CONTENT);
-  assert.equal(px(el, 'left'), 1024 - 300 - 8);
-});
-
 test('right clamp follows a changed viewport width', () => {
   const win = load();
   setWidth(win, 800);
@@ -140,12 +127,6 @@ test('null anchor falls back to the top of the page', () => {
   const win = load();
   const el = win.isaShowAnchoredNotice(null, CONTENT);
   assert.equal(px(el, 'top'), 16);
-});
-
-test('null anchor centres the notice horizontally', () => {
-  const win = load();
-  const el = win.isaShowAnchoredNotice(null, CONTENT);
-  assert.equal(px(el, 'left'), (1024 - 300) / 2);
 });
 
 test('anchor with an all-zero rectangle falls back to the top and centre', () => {

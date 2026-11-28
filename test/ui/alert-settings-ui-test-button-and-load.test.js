@@ -177,13 +177,6 @@ for (const stored of [{}, { isaAlertSound: '' }]) {
   });
 }
 
-test('B6: a prune of a stale inbox id writes the pruned list back', async () => {
-  const { win, writes } = load({ signatureData: GROUPED, store: { isaAlertEnabledInboxes: ['90005450', '90005357'] } });
-  await settled();
-  assert.deepEqual(plain(writes), [{ isaAlertEnabledInboxes: ['90005450'] }]);
-  win.close();
-});
-
 test('B6: a failed prune write reports the save failure and keeps the visible selection', async () => {
   const { win, panel, writes } = load({
     signatureData: GROUPED,

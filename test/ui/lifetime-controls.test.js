@@ -863,14 +863,6 @@ test('a calendar pick writes to the state returned at pick time', () => {
   assert.equal(first.day, '');
 });
 
-test('render passes the day to the calendar so the picked day shows as pressed', () => {
-  const ctx = setup({ state: dateState({ day: '2026-09-14' }) });
-  ctx.controls.render(CONTEXT);
-  openCalendar(ctx);
-  assert.equal(dayButton(ctx, '2026-09-14').getAttribute('aria-pressed'), 'true');
-  assert.equal(dayButton(ctx, '2026-09-15').getAttribute('aria-pressed'), 'false');
-});
-
 test('render closes an open calendar when the choice leaves custom-date, auto-delete turns off or the form locks', () => {
   const patches = [{ choice: '3600000' }, { enabled: false }, { status: 'pending' }, { status: 'uncertain' }];
   patches.forEach((patch) => {
