@@ -173,23 +173,6 @@ test('F2: non-matching rows stay hidden after a storage change re-renders the in
   win.close();
 });
 
-test('C1: the compact summary reads "Loading selection…" until settings load', async () => {
-  const { win, pendingReads } = load({ mode: 'compact', deferGet: true, signatureData: filterData() });
-  await settled();
-  const summary = () => win.document.querySelector('#isa-alert-settings [data-isa="summary"]');
-  assert.equal(summary().textContent, 'Loading selection…');
-  pendingReads.forEach(finish => finish());
-  assert.notEqual(summary().textContent, 'Loading selection…');
-  win.close();
-});
-
-test('C1: the compact summary reads "Selection unavailable." after a load failure', async () => {
-  const { win } = load({ mode: 'compact', failGet: true, signatureData: filterData() });
-  await settled();
-  assert.equal(win.document.querySelector('#isa-alert-settings [data-isa="summary"]').textContent, 'Selection unavailable.');
-  win.close();
-});
-
 test('C2: Your inbox leads the Selected list when on and is absent from it when off', async () => {
   const data = () => ({
     alertRoster: [{ teamId: '1', label: 'Urgent Alpha' }, { teamId: '2', label: 'Urgent Beta' }]

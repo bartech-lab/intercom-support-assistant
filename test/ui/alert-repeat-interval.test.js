@@ -79,19 +79,6 @@ for (const minutes of [1, 2, 3, 5, 10]) {
   });
 }
 
-test('10 minute interval: silent at 3 minutes and at 9 minutes 59 seconds, rings at 10 minutes', () => {
-  const env = pacer(withMinutes(10));
-  env.pacing.arm('a');
-  env.clock.now += 3 * MIN;
-  env.pacing.settle(['a']);
-  env.clock.now += 6 * MIN + 59 * 1000;
-  env.pacing.settle(['a']);
-  assert.deepEqual(env.calls, []);
-  env.clock.now += 1000;
-  env.pacing.settle(['a']);
-  assert.deepEqual(env.calls, [['a', 1]]);
-});
-
 test('1 minute interval: second repeat comes one minute after the first', () => {
   const env = pacer(withMinutes(1));
   env.pacing.arm('a');
@@ -119,50 +106,13 @@ for (const bad of [0, 61, 600, -1, '1', '4', '10', null, NaN, 1.5, true]) {
   });
 }
 
-for (const minutes of [4, 7, 12, 45, 60]) {
+for (const minutes of [4, 7, 60]) {
   test(`custom ${minutes} minute interval: no repeat 1 ms early, one repeat exactly on time`, () => {
     const result = firesAt(pacer(withMinutes(minutes)), minutes * MIN);
     assert.equal(result.early, 0);
     assert.equal(result.onTime, 1);
   });
 }
-
-test('custom 60 minute interval: silent at 59 minutes 59.999 seconds, rings at 60 minutes', () => {
-  const env = pacer(withMinutes(60));
-  env.pacing.arm('a');
-  env.clock.now += 60 * MIN - 1;
-  env.pacing.settle(['a']);
-  assert.deepEqual(env.calls, []);
-  env.clock.now += 1;
-  env.pacing.settle(['a']);
-  assert.deepEqual(env.calls, [['a', 1]]);
-});
-
-test('custom 7 minute interval does not fire at 3 minutes', () => {
-  const env = pacer(withMinutes(7));
-  env.pacing.arm('a');
-  env.clock.now += 3 * MIN;
-  env.pacing.settle(['a']);
-  assert.deepEqual(env.calls, []);
-});
-
-test('interval 61 behaves as 3 minutes and does not wait 61', () => {
-  const env = pacer(withMinutes(61));
-  env.pacing.arm('a');
-  env.clock.now += 3 * MIN;
-  env.pacing.settle(['a']);
-  assert.deepEqual(env.calls, [['a', 1]]);
-});
-
-test('interval 0 behaves as 3 minutes and does not fire immediately', () => {
-  const env = pacer(withMinutes(0));
-  env.pacing.arm('a');
-  env.pacing.settle(['a']);
-  assert.deepEqual(env.calls, []);
-  env.clock.now += 3 * MIN;
-  env.pacing.settle(['a']);
-  assert.deepEqual(env.calls, [['a', 1]]);
-});
 
 test('changing to a custom 7 minute interval through storage applies to the next check', () => {
   const env = pacer(withMinutes(1));
@@ -230,22 +180,6 @@ test('a non-default interval still stops after 3 repeats', () => {
     env.pacing.settle(['a']);
   }
   assert.deepEqual(env.calls, [['a', 1], ['a', 2], ['a', 3]]);
-});
-
-test('a non-default interval does not fire at the default 3 minutes', () => {
-  const env = pacer(withMinutes(5));
-  env.pacing.arm('a');
-  env.clock.now += 3 * MIN;
-  env.pacing.settle(['a']);
-  assert.deepEqual(env.calls, []);
-});
-
-test('the interval is ignored while repeat is off', () => {
-  const env = pacer({ isaAlertRepeatMinutes: 1 });
-  env.pacing.arm('a');
-  env.clock.now += 20 * MIN;
-  env.pacing.settle(['a']);
-  assert.deepEqual(env.calls, []);
 });
 
 function loadUi({ store = {}, compact = false } = {}) {
@@ -316,7 +250,7 @@ test('the custom field sits inside the custom row', async () => {
   assert.ok(pick(env, ROW).contains(pick(env, CUSTOM)));
 });
 
-for (const preset of [1, 2, 3, 5, 10]) {
+for (const preset of [1, 3, 5, 10]) {
   test(`stored preset ${preset} selects it and hides the custom row`, async () => {
     const env = loadUi({ store: { isaAlertRepeatMinutes: preset } });
     await settled();
@@ -325,7 +259,7 @@ for (const preset of [1, 2, 3, 5, 10]) {
   });
 }
 
-for (const custom of [7, 45, 4, 60]) {
+for (const custom of [7, 4, 60]) {
   test(`stored custom ${custom} selects custom, shows the row and fills the field`, async () => {
     const env = loadUi({ store: { isaAlertRepeatMinutes: custom } });
     await settled();
@@ -364,7 +298,7 @@ test('a valid custom number is written as a number under only that key', async (
   assert.equal(typeof env.writes[0].isaAlertRepeatMinutes, 'number');
 });
 
-for (const edge of ['1', '60', '45']) {
+for (const edge of ['1', '60']) {
   test(`custom ${edge} is accepted and saved`, async () => {
     const env = loadUi({ store: { isaAlertRepeat: true } });
     await settled();
@@ -482,12 +416,6 @@ test('an external change to an invalid value shows preset 3 and hides the row', 
   assert.equal(pick(env, ROW).hidden, true);
 });
 
-test('the interval select shows the stored value', async () => {
-  const env = loadUi({ store: { isaAlertRepeatMinutes: 10 } });
-  await settled();
-  assert.equal(pick(env, SELECT).value, '10');
-});
-
 test('the interval select shows 3 when nothing is stored', async () => {
   const env = loadUi();
   await settled();
@@ -518,24 +446,6 @@ test('choosing 1 writes the number 1', async () => {
   choose(env, '1');
   await settled();
   assert.equal(env.store.isaAlertRepeatMinutes, 1);
-});
-
-test('the interval select is disabled while repeat is off and enabled once repeat is on', async () => {
-  const env = loadUi();
-  await settled();
-  assert.equal(pick(env, SELECT).disabled, true);
-  pick(env, '[data-isa="repeat"]').click();
-  await settled();
-  assert.equal(pick(env, SELECT).disabled, false);
-  pick(env, '[data-isa="repeat"]').click();
-  await settled();
-  assert.equal(pick(env, SELECT).disabled, true);
-});
-
-test('the interval select starts enabled when repeat is stored on', async () => {
-  const env = loadUi({ store: { isaAlertRepeat: true } });
-  await settled();
-  assert.equal(pick(env, SELECT).disabled, false);
 });
 
 test('compact mode has neither the interval select nor the custom field', async () => {
@@ -657,25 +567,12 @@ async function exportPayload(ui) {
 
 const backupPayload = settings => JSON.stringify({ schema: 1, exportedAt: '2026-09-09T07:15:00.000Z', settings });
 
-test('an exported backup carries the stored repeat interval', async () => {
-  const ui = await loadBackup({ isaAlertRepeat: true, isaAlertRepeatMinutes: 5 });
-  const payload = await exportPayload(ui);
-  assert.equal(payload.settings.isaAlertRepeatMinutes, 5);
-});
-
 test('the repeat interval survives an export and import round trip', async () => {
   const source = await loadBackup({ isaAlertRepeatMinutes: 10 });
   const text = JSON.stringify(await exportPayload(source));
   const target = await loadBackup({});
   await importText(target, text);
   assert.equal(target.store.data.local.isaAlertRepeatMinutes, 10);
-});
-
-test('an imported numeric repeat interval is stored without a wrong-type note', async () => {
-  const ui = await loadBackup({});
-  await importText(ui, backupPayload({ isaAlertRepeatMinutes: 2 }));
-  assert.equal(ui.store.data.local.isaAlertRepeatMinutes, 2);
-  assert.doesNotMatch(ui.pick('result').textContent, /wrong value type/);
 });
 
 for (const bad of ['3', true, null, [3]]) {

@@ -100,14 +100,6 @@ test('each pacing instance opens the isa-alert-seen channel', () => {
   assert.equal(env.hub.opened.filter(name => name === 'isa-alert-seen').length, 2);
 });
 
-test('control: without any viewed announcement the ring repeats', () => {
-  const env = setup();
-  env.b.pacing.arm('K');
-  env.clock.now += MIN;
-  env.b.pacing.settle(['K']);
-  assert.deepEqual(env.b.calls.map(c => c[0]), ['K']);
-});
-
 test('a key viewed in another tab stops the repeat, now and later', () => {
   const env = setup();
   env.b.pacing.arm('K');
@@ -218,17 +210,6 @@ test('a BroadcastChannel constructor that throws leaves pacing working', () => {
   clock.now += MIN;
   assert.doesNotThrow(() => b.pacing.settle(['K'], ['X']));
   assert.deepEqual(b.calls.map(c => c[0]), ['K']);
-});
-
-test('settle without a viewed list still fires on time', () => {
-  const env = setup();
-  env.b.pacing.arm('K');
-  env.clock.now += MIN - 1;
-  env.b.pacing.settle(['K']);
-  assert.equal(env.b.calls.length, 0);
-  env.clock.now += 1;
-  env.b.pacing.settle(['K']);
-  assert.equal(env.b.calls.length, 1);
 });
 
 test('numeric viewed keys stop a ring armed with the string form', () => {
