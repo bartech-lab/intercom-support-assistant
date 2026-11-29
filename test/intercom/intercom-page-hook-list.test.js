@@ -297,6 +297,14 @@ test('a summary response relays the conversation state so a closed one can be dr
   });
 });
 
+test('the conversation state envelope carries nothing but the id and the state', async () => {
+  const ctx = hookWith({ [SUMMARY_URL]: makeIntercomResponse(summaryBody(), { url: SUMMARY_URL }) });
+  const { envelopes } = await relayed(ctx, SUMMARY_URL);
+
+  assert.deepEqual(Object.keys(stateEnvelopes(envelopes)[0]).sort(),
+    ['__isaic', 'conversationId', 'kind', 'state', 'version']);
+});
+
 test('the list endpoint without the /list suffix still relays state and identities', async () => {
   const body = listBody([
     ['900202944780006', 'eeeeeeeeeeeeeeeeeeeeeeee', 'Oskar Fenwick', 'oskar.fenwick@example.com'],

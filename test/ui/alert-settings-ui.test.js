@@ -112,6 +112,14 @@ test('a retired inbox is hidden on the Intercom panel even when storage still li
   assert.deepEqual(rows(win, 'isa-alert-settings').map(r => r.value), ['900101', '90005357', '111']);
 });
 
+test('Your inbox is on by default', async () => {
+  const { win } = loadSettingsUi();
+  await settled();
+  const yourInbox = win.document.querySelector('#isa-alert-settings [data-isa="inboxes"] input[data-isa-your-inbox]');
+  assert.ok(yourInbox, 'the Intercom panel renders a Your inbox row');
+  assert.equal(yourInbox.checked, true);
+});
+
 test('Your inbox writes its own key and never leaks into the brand list', async () => {
   const { win, writes } = loadSettingsUi({ store: { isaAlertEnabledInboxes: ['900101', '900102'] } });
   await settled();
@@ -125,6 +133,13 @@ test('Your inbox writes its own key and never leaks into the brand list', async 
   boxes.find(cb => cb.value === '900102').click();
   assert.deepEqual(plain(writes), [{ isaAlertEnabledInboxes: ['900101'] }],
     'the brand write must not carry the Your inbox checkbox');
+});
+
+test('a stored Your inbox opt-out survives a reload', async () => {
+  const { win } = loadSettingsUi({ store: { isaAlertYourInbox: false } });
+  await settled();
+  const yourInbox = win.document.querySelector('#isa-alert-settings [data-isa="inboxes"] input[data-isa-your-inbox]');
+  assert.equal(yourInbox.checked, false);
 });
 
 test('toggling one inbox keeps a selected inbox the roster has not discovered yet', async () => {

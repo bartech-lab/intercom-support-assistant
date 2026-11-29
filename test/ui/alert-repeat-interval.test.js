@@ -182,6 +182,14 @@ test('a non-default interval still stops after 3 repeats', () => {
   assert.deepEqual(env.calls, [['a', 1], ['a', 2], ['a', 3]]);
 });
 
+test('the interval is ignored while repeat is off', () => {
+  const env = pacer({ isaAlertRepeatMinutes: 1 });
+  env.pacing.arm('a');
+  env.clock.now += 20 * MIN;
+  env.pacing.settle(['a']);
+  assert.deepEqual(env.calls, []);
+});
+
 function loadUi({ store = {}, compact = false } = {}) {
   const attr = compact ? ' data-isa-compact="true"' : '';
   const dom = new JSDOM(`<!doctype html><html><body><div id="isa-alert-pacing"${attr}></div></body></html>`, {

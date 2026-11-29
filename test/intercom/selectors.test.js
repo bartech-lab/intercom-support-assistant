@@ -130,6 +130,15 @@ test('injects the multi-recipient style into document and Intercom shadow root',
   assert.equal(container.classList.contains('isa-multi-recipient-email-highlight'), true);
 });
 
+test('getCompanyFromAttributes resolves a Brand attribute value to a company', () => {
+  const win = loadExtension(fx.inboxHtml({
+    sidebar: fx.sidebarSection({
+      conversationAttrs: [fx.conversationAttrRow('1001', 'Brand', 'Alderpoint')]
+    })
+  }));
+  assert.equal(win.getCompanyFromAttributes(), 'Alderpoint');
+});
+
 test('getCompanyFromAttributes resolves a configured alias to its brand', () => {
   const win = loadExtension(fx.inboxHtml({
     sidebar: fx.sidebarSection({

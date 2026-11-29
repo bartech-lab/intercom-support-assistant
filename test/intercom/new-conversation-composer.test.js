@@ -143,6 +143,16 @@ test('getVisibleTeamInboxName reads the draft team assignee', () => {
   assert.equal(win.getVisibleTeamInboxName(), 'Support Kestrel Kids');
 });
 
+test('the signature follows the sender, not a stale Team Inbox', () => {
+  const win = loadDraft({ teamInbox: 'Support Fernhill' });
+  const editor = clickEditor(win);
+  const html = editor.innerHTML.toLowerCase();
+
+  assert.ok(html.length > '<p></p>'.length, 'insertion must not wait for the Team Inbox to catch up');
+  assert.ok(html.includes('kestrel'), 'must sign as the sender brand');
+  assert.ok(!html.includes('fernhill'), 'must never sign as the stale Team Inbox brand');
+});
+
 test('a Note channel inserts nothing even when inbox and sender agree', () => {
   const win = loadDraft({ channel: 'Note' });
   const editor = clickEditor(win);

@@ -71,6 +71,11 @@ function optionClickSpy(win) {
   return clicked;
 }
 
+test('getSelectedSenderEmail extracts and lowercases the chosen From email', () => {
+  const win = loadExtension(pageHtml({ sender: senderField('HELP@kestrel-kids.example') }));
+  assert.equal(win.getSelectedSenderEmail(), 'help@kestrel-kids.example');
+});
+
 test('getSelectedSenderEmail returns null when there is no sender field', () => {
   const win = loadExtension(pageHtml({ sidebar: fx.sidebarSection({ teamInbox: 'Support Brightwell' }) }));
   assert.equal(win.getSelectedSenderEmail(), null);

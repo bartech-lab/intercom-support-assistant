@@ -34,6 +34,14 @@ test('an empty response url falls back to the request url', async () => {
   assert.equal(posted[0].userId, USER_ID);
 });
 
+test('a response whose final url is another origin posts nothing', async () => {
+  const evil = `https://evil.example${USER_PATH}`;
+  const ctx = hookWith({ [USER_URL]: makeIntercomResponse(userBody(), { url: evil }) });
+  const { envelopes } = await relayed(ctx, USER_URL);
+
+  assert.equal(contacts(envelopes).length, 0);
+});
+
 test('a body of exactly 4 MiB of characters is accepted and one more is ignored', async () => {
   const json = userBody();
   const atLimit = hookWith({

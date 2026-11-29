@@ -3,6 +3,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  WORKSPACE,
+  CONTACT,
+  ORIGIN,
   loadSidebar,
   controlsOf,
   enable,
@@ -80,4 +83,23 @@ test('a press on an injected control never reaches a host drag or click handler'
     });
     assert.deepEqual(seen, [], `the host sees no part of the press with auto-delete ${enabled ? 'on' : 'off'}`);
   }
+});
+
+test('a save failure notice does not outlive auto-delete being switched off', () => {
+  const win = loadSidebar();
+  const panel = controlsOf(win);
+  enable(win, panel);
+  const state = win.ISA_TEMPORARY_NOTES_UI.getDraft(`${WORKSPACE}:${CONTACT}`);
+  win.handleIntercomBridgeMessage({
+    source: win,
+    origin: ORIGIN,
+    data: { __isaic: true, version: 1, kind: 'temporary-note-save', token: state.token,
+      revision: state.revision, status: 'failed', reason: 'http-422' }
+  });
+  assert.match(panel.status.textContent, /not saved/, 'the failure shows while auto-delete is on');
+  panel.toggle.checked = false;
+  panel.toggle.dispatchEvent(new win.Event('change'));
+  assert.equal(panel.status.textContent, '', 'switching auto-delete off clears the stale failure');
+  assert.equal(panel.status.hidden, true);
+  assert.equal(win.getComputedStyle(panel.status).display, 'none');
 });

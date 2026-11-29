@@ -313,6 +313,13 @@ test('resolveDraftSenderCompany returns null when the mapped label is a Urgent i
   assert.equal(win.resolveDraftSenderCompany(), null);
 });
 
+test('resolveDraftSenderCompany returns null for an excluded inbox name regardless of case', () => {
+  const { win } = loadSync({ mapping: 'Support Brightwell' });
+  assert.equal(win.resolveDraftSenderCompany(), 'Brightwell');
+  win.ISA_INTERCOM_CONFIG.excludedInboxes.push('support brightwell');
+  assert.equal(win.resolveDraftSenderCompany(), null);
+});
+
 test('resolveDraftSenderCompany returns null when the label names no known company', () => {
   const { win } = loadSync({ mapping: 'Support Nowhere Brand' });
   assert.equal(win.resolveDraftSenderCompany(), null);

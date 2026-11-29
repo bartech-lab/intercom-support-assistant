@@ -234,6 +234,21 @@ test('an identity email in a stream must look like local@example.com with no spa
   });
 });
 
+test('a list identity email is dropped when it carries junk around a valid address', async () => {
+  const url = `${ORIGIN}/ember/inbox/conversations?${LIST_QUERY}&${APP}`;
+  const emailOf = async (email) => {
+    const identities = ofKind(await observe(url, listJson(CONTACT_ID, email)), 'inbox-list-identity');
+    assert.equal(identities.length, 1);
+    return identities[0].identities[0];
+  };
+  assert.equal((await emailOf('elske.arden@example.com')).email, 'elske.arden@example.com');
+  for (const bad of ['x elske.arden@example.com', 'elske.arden@example.com x', 'elske.arden@example.com\n!x']) {
+    const entry = await emailOf(bad);
+    assert.equal('email' in entry, false, bad);
+    assert.equal(entry.contactId, CONTACT_ID);
+  }
+});
+
 test('an inbox type in the counts payload is 1 to 32 lowercase letters and underscores', async () => {
   const typesFor = async (...types) => {
     const body = JSON.stringify({

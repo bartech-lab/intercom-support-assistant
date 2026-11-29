@@ -129,6 +129,14 @@ function showUnclear(options = {}) {
   return { ...ctx, holder: found[0] };
 }
 
+test('the unclear-brand setup really is an unsafe company inbox', () => {
+  const { win } = load();
+  const info = win.detectInboxType();
+  assert.equal(info.type, 'company');
+  assert.equal(info.signatureSafe, false);
+  assert.equal(win.sidebarLagsConversation(), false);
+});
+
 test('brand-unclear shows with its full DOM contract at the settle time and names both brands', () => {
   const { win, holder } = showUnclear();
   assert.equal(holder.tagName, 'SPAN');

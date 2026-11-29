@@ -45,6 +45,21 @@ test('reply: conflicting brand signals insert no signature', () => {
   assert.equal(editor.innerHTML, EMPTY);
 });
 
+test('reply control: the same company without a conflict inserts its signature', () => {
+  const win = loadReply({
+    teamInbox: 'Support Alderpoint',
+    brand: 'Alderpoint',
+    url: replyUrl('900201', '456')
+  });
+  const info = win.detectInboxType();
+  assert.equal(info.name, 'Alderpoint');
+  assert.equal(info.signatureSafe, true);
+
+  const editor = replyEditor(win);
+  win.insertSignature(editor);
+  assert.ok(editor.innerHTML.toLowerCase().includes('alderpoint'), editor.innerHTML);
+});
+
 test('reply: a team-signature inbox inserts the Customer Care signature', () => {
   const win = loadReply({
     teamInbox: 'Returns',
@@ -83,6 +98,17 @@ test('reply: a customer language detected in conversation A is not reused for co
 
   assert.match(replyEditor(win).innerHTML, /Assistenza clienti presso/, replyEditor(win).innerHTML);
   assert.doesNotMatch(replyEditor(win).innerHTML, /Kundenservice bei/);
+});
+
+test('reply control: conversation A alone signs in Italian when its customer writes Italian', () => {
+  const win = loadReply({
+    teamInbox: 'Support Orchard Kitchen',
+    url: replyUrl('900207', '456'),
+    customerText: ITALIAN_TEXT
+  });
+  const editor = replyEditor(win);
+  win.insertSignature(editor);
+  assert.match(editor.innerHTML, /Assistenza clienti presso/);
 });
 
 function loadDraft({ senderName = 'Support Kestrel Kids', senderEmail = 'help@kestrel-kids.example', teamInbox = 'Support Kestrel Kids', recipient = 'Klaus Wexley' } = {}) {
