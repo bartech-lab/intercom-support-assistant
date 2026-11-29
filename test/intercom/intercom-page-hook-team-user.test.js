@@ -2,6 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { setTimeout: delay } = require('node:timers/promises');
 const { loadIntercomPageHook, makeIntercomResponse, loadExtension } = require('../support/helpers');
 const {
   CONVERSATION_ID,
@@ -58,6 +59,16 @@ test('the summary relays the root team_assignee id alongside the language', asyn
   assert.equal(team[0].conversationId, CONVERSATION_ID);
 });
 
+test('the team name never crosses the bridge', async () => {
+  const ctx = hookWith({
+    [SUMMARY_URL]: makeIntercomResponse(
+      summaryWithTeam({ id: 900201, name: 'Support Alderpoint' }), { url: SUMMARY_URL })
+  });
+  const { envelopes } = await relayed(ctx, SUMMARY_URL);
+
+  assert.equal(JSON.stringify(envelopes).includes('Support Alderpoint'), false);
+});
+
 test('an absent, null, redacted or malformed team relays nothing', async () => {
   const cases = [
     JSON.stringify({ attributes: [] }),
@@ -86,6 +97,25 @@ test('a stream payload carrying team_assignee relays no team', async () => {
   const { envelopes } = await relayed(ctx, STREAM_URL);
 
   assert.equal(teamEnvelopes(envelopes).length, 0, 'summary is the only verified source');
+});
+
+test('a team observed before the handshake is buffered and replayed once', async () => {
+  const ctx = hookWith({
+    [SUMMARY_URL]: makeIntercomResponse(
+      summaryWithTeam({ id: 900201 }), { url: SUMMARY_URL })
+  });
+
+  await ctx.window.fetch(SUMMARY_URL);
+  await delay(0);
+  assert.equal(teamEnvelopes(ctx.posted.filter(m => m && m.__isaic === true)).length, 0);
+
+  ctx.sendReady();
+  await delay(0);
+  assert.equal(teamEnvelopes(ctx.posted.filter(m => m && m.__isaic === true)).length, 1);
+
+  ctx.sendReady();
+  await delay(0);
+  assert.equal(teamEnvelopes(ctx.posted.filter(m => m && m.__isaic === true)).length, 1);
 });
 
 test('a user payload relays only the three language tokens', async () => {
@@ -155,4 +185,20 @@ test('a malformed country code is dropped rather than relayed', async () => {
   const { envelopes } = await relayed(ctx, USER_URL);
 
   assert.equal(contactEnvelopes(envelopes)[0].countryCode, null);
+});
+
+test('a user observed before the handshake is buffered and replayed once', async () => {
+  const ctx = hookWith({ [USER_URL]: makeIntercomResponse(userBody(), { url: USER_URL }) });
+
+  await ctx.window.fetch(USER_URL);
+  await delay(0);
+  assert.equal(contactEnvelopes(ctx.posted.filter(m => m && m.__isaic === true)).length, 0);
+
+  ctx.sendReady();
+  await delay(0);
+  assert.equal(contactEnvelopes(ctx.posted.filter(m => m && m.__isaic === true)).length, 1);
+
+  ctx.sendReady();
+  await delay(0);
+  assert.equal(contactEnvelopes(ctx.posted.filter(m => m && m.__isaic === true)).length, 1);
 });

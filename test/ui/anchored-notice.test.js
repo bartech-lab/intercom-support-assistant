@@ -185,6 +185,15 @@ test('Escape removes the notice', () => {
   assert.equal(notices(win).length, 0);
 });
 
+test('Escape on an unrelated focused input still removes the notice', () => {
+  const win = load();
+  const input = win.document.createElement('input');
+  win.document.body.appendChild(input);
+  win.isaShowAnchoredNotice(null, CONTENT);
+  input.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(notices(win).length, 0);
+});
+
 test('other keys do not remove the notice', () => {
   const win = load();
   const el = win.isaShowAnchoredNotice(null, CONTENT);
@@ -198,6 +207,15 @@ test('pointerdown outside the notice removes it', () => {
   const win = load();
   win.isaShowAnchoredNotice(null, CONTENT);
   win.document.body.dispatchEvent(new win.Event('pointerdown', { bubbles: true }));
+  assert.equal(notices(win).length, 0);
+});
+
+test('pointerdown on another page element removes the notice', () => {
+  const win = load();
+  const other = win.document.createElement('div');
+  win.document.body.appendChild(other);
+  win.isaShowAnchoredNotice(null, CONTENT);
+  other.dispatchEvent(new win.Event('pointerdown', { bubbles: true }));
   assert.equal(notices(win).length, 0);
 });
 

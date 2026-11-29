@@ -96,6 +96,24 @@ test("focus moves only when it would be lost, or is kept inside the shown sectio
   assert.equal(inside.document.activeElement, inside.document.getElementById("settingsControl"));
 });
 
+test("scroll positions are remembered per section and new sections open at the top", () => {
+  const win = loadPreview(workspaceHtml());
+  start(win, "#signatures");
+  const doc = win.document;
+  const settings = doc.getElementById("settings");
+  const tools = doc.getElementById("tools");
+
+  click(win, "settings");
+  settings.scrollTop = 41;
+  doc.documentElement.scrollTop = 230;
+  click(win, "tools");
+  assert.equal(tools.scrollTop, 0);
+  assert.equal(doc.documentElement.scrollTop, 0, "an unseen section opens at viewport scroll 0");
+  click(win, "settings");
+  assert.equal(settings.scrollTop, 41);
+  assert.equal(doc.documentElement.scrollTop, 230);
+});
+
 test("only the current nav link is marked active", () => {
   const win = loadPreview(workspaceHtml());
   start(win, "#signatures");

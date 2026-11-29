@@ -70,6 +70,12 @@ test('a repeat with no matching entry appends a new one', async () => {
   assert.equal(result[1].seen, false);
 });
 
+test('a repeat with an empty history appends a new entry', async () => {
+  const state = await ring([], { ...INTERCOM, repeat: 3 });
+  assert.equal(history(state).length, 1);
+  assert.equal(history(state)[0].label, 'Urgent Northside');
+});
+
 for (const bad of [0, -1, 1.5, '2x', NaN, null, 11]) {
   test(`repeat value ${JSON.stringify(bad)} is treated as an ordinary first ring and appended`, async () => {
     const state = await ring([intercomEntry()], { ...INTERCOM, repeat: bad });

@@ -170,6 +170,16 @@ test('a header without a conversation id mounts nothing', () => {
   assert.equal(button(win), null);
 });
 
+test('a header with no usable host mounts nothing', () => {
+  const win = loadAdapter({
+    header: fa.attachmentConversationHeader({ withMore: false, withSnooze: false, withTitle: false })
+  });
+
+  win.refreshIntercomAttachments();
+
+  assert.equal(button(win), null);
+});
+
 test('a missing conversation stream mounts nothing', () => {
   const win = loadAdapter({ withStream: false });
 
@@ -197,6 +207,24 @@ test('a paperclip already mounted by the other install is never duplicated', () 
 
   assert.equal(win.getIntercomRoot().querySelectorAll('.isa-attachments-button').length, 1);
   assert.equal(win.ISA_ATTACHMENTS_ADAPTER.getController(), null);
+});
+
+test('a new upload in the open conversation updates the count', () => {
+  const win = loadAdapter();
+  win.refreshIntercomAttachments();
+  const controller = win.ISA_ATTACHMENTS_ADAPTER.getController();
+
+  const stream = win.getIntercomRoot().querySelector('[data-testid="conversation-stream-scroll-container"]');
+  stream.insertAdjacentHTML('beforeend', fa.attachmentMessagePart({
+    index: 20,
+    entityId: '90050734771',
+    partId: '90082377687',
+    uploads: [fa.attachmentUpload({ filename: 'receipt.png', size: '20 KB' })]
+  }));
+  win.refreshIntercomAttachments();
+
+  assert.equal(win.ISA_ATTACHMENTS_ADAPTER.getController(), controller);
+  assert.equal(count(win), '2');
 });
 
 test('a message that leaves the loaded stream keeps a download-only row', () => {

@@ -93,6 +93,19 @@ test('a hand-entered Brand attribute naming another brand loses to the assignee'
   assert.equal(info.signatureSafe, true);
 });
 
+test('the Brand attribute still decides when no team signal exists', () => {
+  const win = loadSidebar({
+    url: `${ORIGIN}/a/inbox/demo1234/inbox/conversation/${CONVERSATION_ID}?view=List`,
+    brand: 'Brightwell',
+    teamInbox: 'Support Brightwell'
+  });
+
+  const info = win.detectInboxType();
+
+  assert.equal(info.name, 'Brightwell');
+  assert.equal(info.sources.networkTeam, null);
+});
+
 test('an unmapped team id changes nothing', () => {
   const url = conversationUrl(BRIGHTWELL_TEAM);
   const control = loadSidebar({ url, brand: 'Alderpoint', teamInbox: 'Support Alderpoint' }).detectInboxType();

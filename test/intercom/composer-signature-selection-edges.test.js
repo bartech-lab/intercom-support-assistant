@@ -111,6 +111,10 @@ function loadDraft({ senderName = 'Support Kestrel Kids', senderEmail = 'help@ke
   );
 }
 
+function shadowOf(win) {
+  return win.document.getElementById('teammate-app-react').shadowRoot;
+}
+
 function deliverContact(win, over = {}) {
   win.dispatchEvent(new win.MessageEvent('message', {
     data: {
@@ -136,4 +140,30 @@ function draftLanguage(tokens) {
 
 test('draft language: an override wins over the browser locale and the country', () => {
   assert.equal(draftLanguage({ languageOverride: 'fr', browserLocale: 'it-IT', countryCode: 'DE' }), 'french');
+});
+
+function pickInbox(options, name) {
+  const win = loadDraft(options);
+  win.observeDraftTeamInbox();
+  shadowOf(win).querySelector('[data-testid="team-assignee-selector"] .ml-2').textContent = name;
+  return win;
+}
+
+function signDraft(win) {
+  const editor = shadowOf(win).querySelector('.tiptap.ProseMirror[contenteditable="true"]');
+  editor.dispatchEvent(new win.MouseEvent('click', { bubbles: true, composed: true, cancelable: true, button: 0 }));
+  return editor.innerHTML;
+}
+
+const ALDERPOINT = { senderName: 'Support Alderpoint', senderEmail: 'help@alderpoint.example', teamInbox: 'Support Alderpoint' };
+
+test('draft: a hand-picked team-signature inbox signs as the team, not the sender brand', () => {
+  const html = signDraft(pickInbox(ALDERPOINT, 'Billing'));
+  assert.ok(html.includes('Support Desk'), html);
+  assert.ok(!html.toLowerCase().includes('alderpoint'), html);
+});
+
+test('draft: a hand-picked Team Inbox naming a company without signature config falls back to the sender signature', () => {
+  const html = signDraft(pickInbox(ALDERPOINT, 'Support Zzzunknown Brand')).toLowerCase();
+  assert.ok(html.includes('alderpoint'), html);
 });

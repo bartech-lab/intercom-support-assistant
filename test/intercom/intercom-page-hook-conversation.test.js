@@ -282,6 +282,31 @@ for (const [label, value] of [['null', null], ['empty', ''], ['blank', '   ']]) 
   });
 }
 
+test('the envelope carries no message bodies or unrelated attributes', async () => {
+  const ctx = hookWith({ [SUMMARY_URL]: makeIntercomResponse(summaryBody(), { url: SUMMARY_URL }) });
+  const { envelopes } = await relayed(ctx, SUMMARY_URL);
+  assert.deepEqual(Object.keys(languageEnvelopes(envelopes)[0]).sort(),
+    ['__isaic', 'conversationId', 'kind', 'language', 'source', 'version']);
+});
+
+test('nothing is posted before the ready handshake, then boot records replay once', async () => {
+  const ctx = hookWith({ [SUMMARY_URL]: makeIntercomResponse(summaryBody(), { url: SUMMARY_URL }) });
+  await ctx.window.fetch(SUMMARY_URL);
+  await delay(0);
+  assert.equal(ctx.posted.filter(m => m && m.__isaic).length, 0, 'no isolated listener exists yet');
+
+  ctx.sendReady();
+  await delay(0);
+  const envelopes = languageEnvelopes(ctx.posted.filter(m => m && m.__isaic));
+  assert.equal(envelopes.length, 1, 'the buffered record replays exactly once');
+  assert.equal(envelopes[0].language, 'fr');
+
+  ctx.sendReady();
+  await delay(0);
+  assert.equal(languageEnvelopes(ctx.posted.filter(m => m && m.__isaic)).length, 1,
+    'a second handshake replays nothing');
+});
+
 test('the boot buffer keeps only the latest record per conversation and source', async () => {
   const bodies = { [SUMMARY_URL]: makeIntercomResponse(summaryBody('de'), { url: SUMMARY_URL }) };
   const ctx = hookWith(bodies);

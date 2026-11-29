@@ -177,3 +177,18 @@ test('English bot quick-replies no longer suppress a foreign free-text block', (
     assert.strictEqual(detect({ text: freeText, quickReplies }), language, 'quick-replies no longer suppress it');
   }
 });
+
+test('genuine English keeps the predominantly-English guard', () => {
+  const english = [
+    'Hi, my son ordered a jacket or maybe my old order went through twice. No idea what happened. Please help me with the order on my profile.',
+    'Hello, I placed an order two days ago and it is still pending. Can you please check my order? Thank you.',
+    'This is the third time I contact support and no one answers. I want my parcel now or I will complain. My address is correct.',
+    'Good morning, I did not receive the tracking number for the parcel you sent me. Could you check it please?',
+    'Hi there, my parcel has not arrived yet. The tracking page shows an error when I open it. Can someone help?',
+    'Please cancel my order. I do not want the jacket any more and I would like a response today. Thanks a lot.'
+  ];
+
+  for (const text of english) {
+    assert.strictEqual(detect({ text }), 'english', text.slice(0, 45));
+  }
+});

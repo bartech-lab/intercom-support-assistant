@@ -117,6 +117,12 @@ function clickEditor(win) {
   return editor;
 }
 
+test('the editor lives in the #teammate-app-react shadow root on this view', () => {
+  const win = loadDraft();
+  assert.equal(win.document.querySelector('.tiptap.ProseMirror'), null);
+  assert.ok(editorOf(win), 'editor must be reachable only through the shadow root');
+});
+
 test('getComposerMode reads the channel picker, not the dead ember icon', () => {
   const win = loadDraft();
   assert.equal(win.getComposerMode(), 'email');

@@ -148,6 +148,15 @@ const faviconHref = window => {
   return link ? link.getAttribute('href') : null;
 };
 
+test('default off: nothing fires even with unread', () => {
+  const ctx = build({ store: {}, links: [northsideLink(3), isaLink(2)] });
+  const r = step(ctx);
+  assert.equal(ctx.chrome.__sent.length, 0);
+  assert.equal(r.played.length, 0);
+  assert.equal(ctx.window.document.title, '');
+  assert.equal(faviconHref(ctx.window), null);
+});
+
 test('enabled with no stored inbox selection, a Urgent arrival stays silent', () => {
   const ctx = build({ store: { isaAlertEnabled: true }, links: [northsideLink(0), isaLink(0)] });
   const r = step(ctx, () => { setCount(ctx.window, NORTHSIDE, 3); setCount(ctx.window, ALDERPOINT, 2); });
