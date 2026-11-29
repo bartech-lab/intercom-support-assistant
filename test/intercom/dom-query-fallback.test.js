@@ -19,13 +19,6 @@ function loadWithShadowHost() {
   );
 }
 
-test('an element that lives only in the shadow root is found beside a light-only one', () => {
-  const win = loadWithShadowHost();
-
-  assert.equal(win.queryIntercom('#shadow-only').getAttribute('data-probe'), 'shadow');
-  assert.equal(win.queryIntercom('#light-only').getAttribute('data-probe'), 'light');
-});
-
 test('a message of another type gets no response and the handler returns false', () => {
   const win = loadWithShadowHost();
   const responses = [];

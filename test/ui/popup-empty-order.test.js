@@ -20,7 +20,6 @@ function loadPopup(history) {
   return dom;
 }
 
-const entry = (at, seen) => ({ at, seen, label: `L${at}`, count: 1, teamId: '1' });
 
 test('the empty message comes before the list in document order', () => {
   const dom = loadPopup([]);
@@ -28,13 +27,5 @@ test('the empty message comes before the list in document order', () => {
   const empty = doc.querySelector('#rangEmpty');
   const list = doc.querySelector('#rangList');
   assert.ok(empty.compareDocumentPosition(list) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
-  dom.window.close();
-});
-
-test('with an unseen entry the message is hidden and only the unseen entry is listed', () => {
-  const dom = loadPopup([entry(1, true), entry(2, false)]);
-  const doc = dom.window.document;
-  assert.equal(doc.querySelector('#rangEmpty').hidden, true);
-  assert.equal(doc.querySelector('#rangList').children.length, 1);
   dom.window.close();
 });

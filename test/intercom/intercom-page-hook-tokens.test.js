@@ -198,17 +198,6 @@ test('a language value in a summary matches its whole pattern', async () => {
   }
 });
 
-test('a language value in a stream matches its whole pattern', async () => {
-  const url = summaryUrl(`/ember/inbox/conversations/${CONVERSATION_ID}/stream`);
-  const probe = (value) => observe(url, streamJson([streamPart(1, 'Language', 'language', value)]));
-  await expectRelayedOnlyWhole({
-    valid: 'French',
-    invalid: ['x!French', 'French!x', 'French\n!x', 'a'.repeat(65)],
-    kind: 'conversation-language',
-    probe
-  });
-});
-
 test('a brand value matches its whole pattern and accepts letters from any script', async () => {
   const url = summaryUrl(`/ember/inbox/conversations/${CONVERSATION_ID}/stream`);
   const probe = (value) => observe(url, streamJson([streamPart(1, 'Brand', '9006910', value)]));

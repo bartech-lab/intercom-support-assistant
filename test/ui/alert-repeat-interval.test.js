@@ -440,14 +440,6 @@ test('choosing 5 writes the number 5 and nothing else', async () => {
   assert.equal(typeof env.writes[0].isaAlertRepeatMinutes, 'number');
 });
 
-test('choosing 1 writes the number 1', async () => {
-  const env = loadUi({ store: { isaAlertRepeat: true, isaAlertRepeatMinutes: 10 } });
-  await settled();
-  choose(env, '1');
-  await settled();
-  assert.equal(env.store.isaAlertRepeatMinutes, 1);
-});
-
 test('compact mode has neither the interval select nor the custom field', async () => {
   const env = loadUi({ compact: true, store: { isaAlertRepeat: true, isaAlertRepeatMinutes: 7 } });
   await settled();

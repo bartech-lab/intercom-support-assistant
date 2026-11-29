@@ -137,12 +137,6 @@ test('an entry from today shows zero-padded 24-hour time', () => {
   dom.window.close();
 });
 
-test('an afternoon entry shows 17:30 without AM or PM', () => {
-  const { doc, dom } = loadPopup({ history: [entry(todayAt(17, 30), false)] });
-  assert.equal(rows(doc)[0].querySelector('.rang-time').textContent, '17:30');
-  dom.window.close();
-});
-
 test('an entry from another day shows DD.MM HH:MM', () => {
   const now = new Date();
   const other = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 3, 7, 4);

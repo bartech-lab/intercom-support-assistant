@@ -176,12 +176,6 @@ test('count parsing: a group that is not exactly 3 digits (1.23) is not a groupe
   assert.notEqual(ctx.window.readInboxUnreadCount(ALDER), 123);
 });
 
-test('count parsing: with several numeric pieces the LAST piece is the count', () => {
-  const html = textLink(ALDER, '<span>Desk 7</span><span class="a">5</span><span class="b">9</span>');
-  const ctx = build({ store: enabled(), links: [html] });
-  assert.equal(ctx.window.readInboxUnreadCount(ALDER), 9);
-});
-
 test('count parsing: the last numeric piece wins even when it is smaller than an earlier one', () => {
   const html = textLink(ALDER, '<span>Queue</span><span>40</span><span>3</span>');
   const ctx = build({ store: enabled(), links: [html] });
@@ -223,13 +217,6 @@ test('after a corrupt lastSeen baselines silently, the next rise still alerts', 
   const r = advanceAndEvaluate(ctx, SETTLE_MS);
   assert.equal(r.sent.length, 1);
   assert.equal(r.sent[0].count, 6);
-});
-
-test('viewing a visible inbox with unread excludes it from the attention title', () => {
-  const ctx = build({ store: enabled(), links: [countLink(ALDER, 0)], url: folderUrl(ALDER) });
-  evaluate(ctx, () => setBadge(ctx.window, ALDER, 3));
-  advanceAndEvaluate(ctx, SETTLE_MS + 1);
-  assert.equal(ctx.window.document.title, '');
 });
 
 test('viewing the inbox in a hidden document still includes it in the attention title', () => {

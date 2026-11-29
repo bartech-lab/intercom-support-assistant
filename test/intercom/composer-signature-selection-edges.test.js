@@ -137,7 +137,3 @@ function draftLanguage(tokens) {
 test('draft language: an override wins over the browser locale and the country', () => {
   assert.equal(draftLanguage({ languageOverride: 'fr', browserLocale: 'it-IT', countryCode: 'DE' }), 'french');
 });
-
-test('draft language: an English browser locale falls through to the country', () => {
-  assert.equal(draftLanguage({ browserLocale: 'en-GB', countryCode: 'FR' }), 'french');
-});

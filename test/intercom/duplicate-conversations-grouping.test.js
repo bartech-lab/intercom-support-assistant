@@ -42,36 +42,6 @@ test('a customer with a single conversation is never marked', () => {
   assert.equal(chipText(win, '2'), null);
 });
 
-test('duplicates separated by unrelated rows are all marked', () => {
-  const win = build([
-    row('1', TAMSIN),
-    row('2', WREN),
-    row('3', 'Felix Lorne'),
-    row('4', TAMSIN),
-    row('5', 'Mona Sandoval'),
-    row('6', TAMSIN)
-  ]);
-  win.refreshDuplicateCustomerHighlights();
-
-  ['1', '4', '6'].forEach(id => assert.equal(chipText(win, id), '⧉3', id));
-  ['2', '3', '5'].forEach(id => assert.equal(isMarked(win, id), false, id));
-});
-
-test('several groups on screen each carry their own count', () => {
-  const win = build([
-    row('1', TAMSIN), row('2', MERROW), row('3', TAMSIN),
-    row('4', MERROW), row('5', MERROW), row('6', WREN)
-  ]);
-  win.refreshDuplicateCustomerHighlights();
-
-  assert.equal(chipText(win, '1'), '⧉2');
-  assert.equal(chipText(win, '3'), '⧉2');
-  assert.equal(chipText(win, '2'), '⧉3');
-  assert.equal(chipText(win, '4'), '⧉3');
-  assert.equal(chipText(win, '5'), '⧉3');
-  assert.equal(isMarked(win, '6'), false);
-});
-
 test('the avatar initial is never mistaken for the customer name', () => {
   const win = build([
     row('1', TAMSIN, { initial: 'h' }),

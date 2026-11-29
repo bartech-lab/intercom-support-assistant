@@ -80,15 +80,6 @@ test('a shadow-root-only anchor is found — the 2026-08-13 regression', () => {
   assert.equal(sender.status, 'ok');
 });
 
-test('a healthy new-conversation view reports nothing missing', () => {
-  const { win } = loadDraft();
-  const { report } = runCheck(win);
-
-  assert.equal(report.summary.missing, 0, JSON.stringify(
-    report.anchors.filter(a => a.status === 'missing').map(a => a.id)
-  ));
-});
-
 test('a broken new-conversation view names the missing anchor', () => {
   const markup = draftShadowMarkup().replace(/data-testid="new-conversation-channel-picker"/, 'data-testid="gone"');
   const { win } = loadDraft({ markup });

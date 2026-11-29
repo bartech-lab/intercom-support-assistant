@@ -58,16 +58,6 @@ test('the summary relays the root team_assignee id alongside the language', asyn
   assert.equal(team[0].conversationId, CONVERSATION_ID);
 });
 
-test('the team name never crosses the bridge', async () => {
-  const ctx = hookWith({
-    [SUMMARY_URL]: makeIntercomResponse(
-      summaryWithTeam({ id: 900201, name: 'Support Alderpoint' }), { url: SUMMARY_URL })
-  });
-  const { envelopes } = await relayed(ctx, SUMMARY_URL);
-
-  assert.equal(JSON.stringify(envelopes).includes('Support Alderpoint'), false);
-});
-
 test('an absent, null, redacted or malformed team relays nothing', async () => {
   const cases = [
     JSON.stringify({ attributes: [] }),

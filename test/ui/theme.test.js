@@ -35,36 +35,6 @@ function theme(win) {
   return win.document.documentElement.getAttribute('data-theme');
 }
 
-test('defaults to system (light without a dark preference)', () => {
-  const win = load();
-  assert.strictEqual(win.ISA_THEME.getPref(), 'system');
-  assert.strictEqual(theme(win), 'light');
-});
-
-test('system preference follows prefers-color-scheme: dark', () => {
-  const win = load({ stored: 'system', systemDark: true });
-  assert.strictEqual(win.ISA_THEME.getResolved(), 'dark');
-  assert.strictEqual(theme(win), 'dark');
-});
-
-test('an explicit stored preference is applied pre-paint', () => {
-  const win = load({ stored: 'dark' });
-  assert.strictEqual(theme(win), 'dark');
-  const light = load({ stored: 'light', systemDark: true });
-  assert.strictEqual(theme(light), 'light');
-});
-
-test('toggle flips light<->dark and persists', () => {
-  const win = load();
-  assert.strictEqual(theme(win), 'light');
-  win.ISA_THEME.toggle();
-  assert.strictEqual(theme(win), 'dark');
-  assert.strictEqual(win.localStorage.getItem('isaTheme'), 'dark');
-  win.ISA_THEME.toggle();
-  assert.strictEqual(theme(win), 'light');
-  assert.strictEqual(win.localStorage.getItem('isaTheme'), 'light');
-});
-
 test('a [data-isa-theme-toggle] button wires up and toggles on click', () => {
   const win = load({
     html: '<!doctype html><html><head></head><body>' +

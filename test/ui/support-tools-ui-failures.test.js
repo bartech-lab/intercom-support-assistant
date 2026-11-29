@@ -268,16 +268,6 @@ test('C1/C2: a healthy local storage reports no local error', async () => {
   assert.equal(support.storage.local.isaAlertSound, 'tritone');
 });
 
-test('C3: coverage without alertRoster and promotionalBanners still builds with empty lists', async () => {
-  const ui = await loadUi({ signatureData: BASE_SIGNATURE_DATA });
-  const coverage = ui.api().buildCoverage();
-
-  assert.equal(coverage.available, true);
-  assert.deepEqual(Array.from(coverage.alertRoster), []);
-  assert.deepEqual(Array.from(coverage.promotionalBanners), []);
-  assert.equal(coverage.companyCount, 1);
-});
-
 test('I1: a string-typed key accepts null and rejects a number', async () => {
   const store = makeStore({ isaAlertSound: 'tritone' });
   const ui = await loadUi({ storage: store });

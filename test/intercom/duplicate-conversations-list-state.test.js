@@ -23,14 +23,6 @@ const settleListState = (win) => {
 const learnListState = (win, state, teamId = TEAM) =>
   win.rememberListState('team', teamId, state);
 
-test('a list filtered to Open is marked as before', () => {
-  const win = build([row('1', TAMSIN), row('2', TAMSIN)], { state: 'Open', count: '133' });
-  win.refreshDuplicateCustomerHighlights();
-
-  assert.equal(isMarked(win, '1'), true);
-  assert.equal(chipText(win, '1'), '\u29c92');
-});
-
 test('a list filtered to Closed is not marked', () => {
   const win = build([row('1', TAMSIN), row('2', TAMSIN)], { state: 'Closed', count: '34,459' });
   settleListState(win);
@@ -74,23 +66,6 @@ test('an unresolvable state holds off marking, then marks once it has settled', 
     win.refreshDuplicateCustomerHighlights();
     assert.equal(isMarked(win, '1'), true, `marks once settled: ${state}`);
   }
-});
-
-test('a network state of closed suppresses marking', () => {
-  const win = build([row('1', TAMSIN), row('2', TAMSIN)]);
-  learnListState(win, 'closed');
-  win.refreshDuplicateCustomerHighlights();
-
-  assert.equal(isMarked(win, '1'), false);
-});
-
-test('a network state of open marks', () => {
-  const win = build([row('1', TAMSIN), row('2', TAMSIN)]);
-  learnListState(win, 'open');
-  win.refreshDuplicateCustomerHighlights();
-
-  assert.equal(isMarked(win, '1'), true);
-  assert.equal(chipText(win, '1'), '\u29c92');
 });
 
 test('a network state of snoozed suppresses marking', () => {

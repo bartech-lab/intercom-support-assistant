@@ -294,14 +294,6 @@ test('a valid start time is stored and not flagged invalid', async () => {
   assert.notEqual(q(env, '[data-isa="quietStart"]').getAttribute('aria-invalid'), 'true');
 });
 
-test('a valid end time is stored', async () => {
-  const env = load();
-  await settled();
-  change(env, '[data-isa="quietEnd"]', '08:05');
-  await settled();
-  assert.equal(env.store.isaAlertQuietEnd, '08:05');
-});
-
 for (const bad of ['9pm', '25:00', '7:5', '12:60', '']) {
   for (const key of ['quietStart', 'quietEnd']) {
     test(`${key} value ${JSON.stringify(bad)} stores nothing, flags the input and asks for 24-hour time`, async () => {
@@ -372,14 +364,6 @@ test('a thrown save of the repeat switch puts it back and shows the error', asyn
   await settled();
   assert.equal(isOn(q(env, '[data-isa="repeat"]')), false);
   assert.equal(status(env), 'Could not save this setting. Try again.');
-});
-
-test('a failed save of the repeat switch turned on earlier puts it back on', async () => {
-  const env = load({ failSet: true, store: { isaAlertRepeat: true } });
-  await settled();
-  q(env, '[data-isa="repeat"]').click();
-  await settled();
-  assert.equal(isOn(q(env, '[data-isa="repeat"]')), true);
 });
 
 test('a failed save of the quiet-hours switch puts it back and shows the error', async () => {

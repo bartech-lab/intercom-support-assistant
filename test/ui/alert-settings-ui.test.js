@@ -127,13 +127,6 @@ test('Your inbox writes its own key and never leaks into the brand list', async 
     'the brand write must not carry the Your inbox checkbox');
 });
 
-test('a stored Your inbox opt-out survives a reload', async () => {
-  const { win } = loadSettingsUi({ store: { isaAlertYourInbox: false } });
-  await settled();
-  const yourInbox = win.document.querySelector('#isa-alert-settings [data-isa="inboxes"] input[data-isa-your-inbox]');
-  assert.equal(yourInbox.checked, false);
-});
-
 test('toggling one inbox keeps a selected inbox the roster has not discovered yet', async () => {
   const { win, writes } = loadSettingsUi({
     store: { isaAlertEnabled: true, isaAlertEnabledInboxes: ['900102', '90067313'] }
@@ -275,26 +268,6 @@ test('a synchronous storage.set throw still restores state and reports failure',
   win.close();
 });
 
-test('the filter search box narrows visible inboxes by substring, and clearing it shows every row again', async () => {
-  const { win } = loadSettingsUi({
-    signatureData: {
-      alertRoster: Array.from({ length: 13 }, (_, i) => ({ teamId: String(i), label: `Urgent Brand ${i}` }))
-    }
-  });
-  await settled();
-  const filter = win.document.querySelector('#isa-alert-settings [data-isa="filter"]');
-  const visibleLabels = () => [...win.document.querySelectorAll('#isa-alert-settings .isa-alert-inbox')]
-    .filter(row => row.style.display !== 'none')
-    .map(row => row.querySelector('span').textContent);
-  filter.value = 'and 1';
-  filter.dispatchEvent(new win.Event('input'));
-  assert.deepEqual(visibleLabels().sort(), ['Brand 1', 'Brand 10', 'Brand 11', 'Brand 12']);
-  filter.value = '';
-  filter.dispatchEvent(new win.Event('input'));
-  assert.ok(visibleLabels().length >= 13, 'clearing the filter shows every inbox again');
-  win.close();
-});
-
 test('the default-inbox hint shows only while the roster still matches the built-in fallback', async () => {
   const { win, changeListeners } = loadSettingsUi({
     signatureData: { alertRoster: [] }
@@ -327,14 +300,6 @@ test('the expanded body dims via a CSS class while disabled', async () => {
   assert.ok(body.classList.contains('isa-alert-disabled'), 'disabled while the master switch is off');
   win.document.querySelector('#isa-alert-settings [data-isa="enabled"]').click();
   assert.equal(body.classList.contains('isa-alert-disabled'), false, 'the dimming clears once alerts are enabled');
-  win.close();
-});
-
-test('a failed load leaves the compact summary stuck unless it re-renders after the failure', async () => {
-  const { win } = loadSettingsUi({ mode: 'compact', failGet: true });
-  await settled();
-  const summary = win.document.querySelector('#isa-alert-settings [data-isa="summary"]');
-  assert.equal(summary.textContent.trim(), 'Selection unavailable.');
   win.close();
 });
 

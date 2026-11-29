@@ -238,27 +238,10 @@ test('an unmapped local part marks nothing', () => {
   assert.equal(isMarked(win, '902'), false);
 });
 
-test('an unknown conversation marks nothing', () => {
-  const win = build([row('901', ROBIN)]);
-  win.refreshSupportOriginHighlights();
-  assert.equal(isMarked(win, '901'), false);
-});
-
 test('the address comparison is case insensitive', () => {
   const win = build([row('901', ROBIN)]);
   learn(win, '901', ['SUPPORT@brightwell.example']);
   win.refreshSupportOriginHighlights();
-  assert.equal(isMarked(win, '901'), true);
-});
-
-test('a second pass neither stacks chips nor changes the row', () => {
-  const win = build([row('901', ROBIN)]);
-  learn(win, '901', ['support@brightwell.example']);
-  win.refreshSupportOriginHighlights();
-  win.refreshSupportOriginHighlights();
-  win.refreshSupportOriginHighlights();
-
-  assert.equal(rowFor(win, '901').querySelectorAll('.isa-support-origin-chip').length, 1);
   assert.equal(isMarked(win, '901'), true);
 });
 

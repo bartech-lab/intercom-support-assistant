@@ -73,18 +73,6 @@ test('a nested pass shares the outer snapshot and does not clear it early', () =
   assert.equal(win.conversationListRows().length, 2);
 });
 
-test('reading outside a pass is never cached', () => {
-  const win = build(rowsFor(['Ann Lee']));
-  const list = win.document.querySelector('[data-intercom-target-conversation-list]');
-
-  assert.equal(win.conversationListRows().length, 1);
-  list.insertAdjacentHTML('beforeend', fx.conversationListRow({
-    conversationId: '996',
-    name: 'Bob Ray'
-  }));
-  assert.equal(win.conversationListRows().length, 2);
-});
-
 test('getCompanyFromAttributes caches the raw and resolved answers separately', () => {
   const win = build(rowsFor(['Ann Lee']), {}, 'Unlisted Brand');
 

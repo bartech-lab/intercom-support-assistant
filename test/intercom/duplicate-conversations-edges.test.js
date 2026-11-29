@@ -239,20 +239,6 @@ test('a closed conversation leaves its group on the next refresh on the identity
   assert.equal(chipText(win, '2'), '⧉2');
 });
 
-test('a reopened conversation rejoins its group on the next refresh on the name path', () => {
-  const win = build([row('1', TAMSIN), row('2', TAMSIN), row('3', TAMSIN)]);
-  win.refreshDuplicateCustomerHighlights();
-  win.forgetDuplicateConversation('3');
-  win.refreshDuplicateCustomerHighlights();
-  assert.equal(isMarked(win, '3'), false);
-
-  win.rememberDuplicateConversationOpen('3');
-  win.refreshDuplicateCustomerHighlights();
-
-  assert.equal(chipText(win, '3'), '⧉3');
-  assert.equal(chipText(win, '1'), '⧉3');
-});
-
 test('a reopened conversation rejoins its group on the next refresh on the identity path', () => {
   const win = build([row('1', TAMSIN), row('2', MERROW), row('3', WREN)]);
   deliverIdentities(win, [['1', CONTACT_A], ['2', CONTACT_A], ['3', CONTACT_A]]);

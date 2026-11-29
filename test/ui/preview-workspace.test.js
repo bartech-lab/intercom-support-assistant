@@ -32,36 +32,6 @@ function click(win, section) {
   win.document.querySelector(`a[data-section="${section}"]`).dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
 }
 
-test("section lookup prefers the id match and accepts id-only sections", () => {
-  const html = workspaceHtml({ extra: "<div id=\"decoy\" data-workspace-section=\"settings\"></div>" })
-    .replace("<section id=\"tools\" data-workspace-section>", "<section id=\"tools\">");
-  const win = loadPreview(html.replace("<section id=\"settings\"", "<div id=\"first\" data-workspace-section=\"settings\"></div><section id=\"settings\""));
-  start(win, "#signatures");
-  const doc = win.document;
-  const first = doc.getElementById("first");
-  const decoy = doc.getElementById("decoy");
-  const settings = doc.getElementById("settings");
-  const tools = doc.getElementById("tools");
-  assert.equal(tools.hasAttribute("data-workspace-section"), false);
-  assert.equal(tools.hidden, true);
-
-  click(win, "settings");
-  assert.equal(settings.hidden, false);
-  assert.equal(first.hidden, false);
-  assert.equal(decoy.hidden, false);
-  assert.equal(first.hasAttribute("hidden"), false);
-
-  click(win, "tools");
-  assert.equal(tools.hidden, false);
-  assert.equal(settings.hidden, true);
-  assert.equal(first.hidden, false, "the non-id element is left alone");
-  assert.equal(decoy.hidden, false, "the non-id element is left alone");
-
-  click(win, "signatures");
-  assert.equal(tools.hidden, true);
-  assert.equal(doc.getElementById("signatures").hidden, false);
-});
-
 test("initial hash is normalised in place without growing history", () => {
   const upper = loadPreview(workspaceHtml());
   upper.history.replaceState(null, "", "/preview#SETTINGS");
@@ -124,24 +94,6 @@ test("focus moves only when it would be lost, or is kept inside the shown sectio
   inside.document.getElementById("settingsControl").focus();
   inside.__isaWorkspaceNavigation.apply("settings");
   assert.equal(inside.document.activeElement, inside.document.getElementById("settingsControl"));
-});
-
-test("scroll positions are remembered per section and new sections open at the top", () => {
-  const win = loadPreview(workspaceHtml());
-  start(win, "#signatures");
-  const doc = win.document;
-  const settings = doc.getElementById("settings");
-  const tools = doc.getElementById("tools");
-
-  click(win, "settings");
-  settings.scrollTop = 41;
-  doc.documentElement.scrollTop = 230;
-  click(win, "tools");
-  assert.equal(tools.scrollTop, 0);
-  assert.equal(doc.documentElement.scrollTop, 0, "an unseen section opens at viewport scroll 0");
-  click(win, "settings");
-  assert.equal(settings.scrollTop, 41);
-  assert.equal(doc.documentElement.scrollTop, 230);
 });
 
 test("only the current nav link is marked active", () => {

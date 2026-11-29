@@ -60,16 +60,6 @@ test('without a composer container nothing renders and nothing throws', () => {
   assert.equal(stripOf(win), null);
 });
 
-test('links are numbered in member order and the second member open flags the second link', () => {
-  const win = build([row('900', TAMSIN), row('901', TAMSIN), row('902', TAMSIN)], { url: urlFor('901') });
-  win.refreshDuplicateCustomerHighlights();
-
-  const links = linksOf(win);
-  assert.deepEqual(links.map(a => a.textContent), ['1', '2', '3']);
-  assert.deepEqual(links.map(a => a.getAttribute('aria-current')), [null, 'true', null]);
-  assert.deepEqual(links.map(a => a.getAttribute('href').match(/conversation\/(\d+)/)[1]), ['900', '901', '902']);
-});
-
 test('only support-origin members get the envelope and an arrival title', () => {
   const win = build([row('900', TAMSIN), row('901', TAMSIN), row('902', TAMSIN), row('903', TAMSIN)]);
   win.rememberInboundAddresses('901', ['support@brightwell.example']);

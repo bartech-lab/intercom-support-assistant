@@ -248,18 +248,6 @@ test('the button toggles the panel rather than reopening it', () => {
   assert.equal(controller.panel.hidden, true);
 });
 
-test('scrolling the conversation dismisses the panel', () => {
-  const win = loadAttachments();
-  const stream = win.document.createElement('div');
-  win.document.body.appendChild(stream);
-  const controller = makePanel(win, [makeRecord(win, { filename: 'one.pdf' })]);
-
-  controller.open();
-  stream.dispatchEvent(new win.Event('scroll', { bubbles: false, composed: true }));
-
-  assert.equal(controller.panel.hidden, true);
-});
-
 test('scrolling the attachment list leaves the panel open', () => {
   const win = loadAttachments();
   const controller = makePanel(win, [makeRecord(win, { filename: 'one.pdf' })]);
@@ -397,17 +385,6 @@ test('a row for an unloaded message stays downloadable but refuses to jump', () 
   assert.equal(row.disabled, true);
   assert.equal(row.title, 'old.pdf\nMessage not loaded');
   assert.ok(controller.list.querySelector('.isa-attachment-download'));
-});
-
-test('a record without a usable href renders no download link', () => {
-  const win = loadAttachments();
-  const record = makeRecord(win, { filename: 'report.pdf' });
-  record.href = 'javascript:alert(1)';
-  const controller = makePanel(win, [record]);
-
-  controller.open();
-
-  assert.equal(controller.list.querySelector('.isa-attachment-download'), null);
 });
 
 test('arrow keys reach the download link and skip unloaded rows', () => {

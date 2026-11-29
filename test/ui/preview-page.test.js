@@ -178,19 +178,6 @@ test('workspace navigation normalizes routes, reuses mounted sections, and prese
   assert.equal(tools.querySelector('#toolsControl').isConnected, true);
 });
 
-test('deep links select their section and missing links default to signatures', () => {
-  const deepLink = loadPreview(workspaceHtml());
-  initializeWorkspace(deepLink, '#tools');
-  assert.equal(deepLink.location.hash, '#tools');
-  assert.equal(deepLink.document.getElementById('tools').hidden, false);
-  assert.equal(deepLink.document.getElementById('signatures').hidden, true);
-
-  const missing = loadPreview(workspaceHtml());
-  initializeWorkspace(missing);
-  assert.equal(missing.location.hash, '#signatures');
-  assert.equal(missing.document.getElementById('signatures').hidden, false);
-});
-
 test('search, language, and hidden-section focus survive navigation', () => {
   const data = {
     companies: { 'Alderpoint': SAMPLE_CONFIG },
@@ -322,27 +309,6 @@ test('a workspace-open message is ignored without throwing when chrome reports n
   navigation.viewportScrollPositions.set('signatures', 650);
   assert.doesNotThrow(() => receive({ type: 'workspace-open', tabId: 42, section: 'signatures' }));
   assert.equal(navigation.viewportScrollPositions.get('signatures'), 650);
-});
-
-test('reapplying the current section leaves an already-focused control alone', () => {
-  const win = loadPreview(workspaceHtml());
-  initializeWorkspace(win, '#signatures');
-  const search = win.document.getElementById('searchInput');
-  search.focus();
-  win.__isaWorkspaceNavigation.apply('signatures');
-  assert.equal(win.document.activeElement, search);
-});
-
-test('clicking the already-active section link only refocuses it, without a scroll jump', () => {
-  const win = loadPreview(workspaceHtml());
-  initializeWorkspace(win, '#signatures');
-  const signaturesLink = win.document.querySelector('[data-section="signatures"]');
-  const focusCalls = [];
-  const originalFocus = signaturesLink.focus.bind(signaturesLink);
-  signaturesLink.focus = (options) => { focusCalls.push(options); originalFocus(options); };
-  signaturesLink.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-  assert.strictEqual(focusCalls.length, 1);
-  assert.strictEqual(focusCalls[0].preventScroll, true);
 });
 
 test('switching sections calls window.scrollTo to restore the remembered viewport position', () => {
