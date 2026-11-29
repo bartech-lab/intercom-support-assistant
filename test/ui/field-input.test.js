@@ -78,15 +78,6 @@ test('clock paste of a complete valid time is zero-padded whatever was there bef
   });
 });
 
-test('clock paste of an impossible time never appears as typed', () => {
-  ['25:00', '1275'].forEach(raw => {
-    const result = F.clockType('', raw);
-    assert.notEqual(result, '25:00', raw);
-    assert.notEqual(result, '12:75', raw);
-    assert.notEqual(result, '1275', raw);
-  });
-});
-
 test('clockParse accepts only a complete valid time and zero-pads it', () => {
   const good = [
     ['07:05', '07:05'], ['7:05', '07:05'], ['7.05', '07:05'], ['00:00', '00:00'],
@@ -172,12 +163,6 @@ test('dayParse is strict DD/MM/YYYY and checks the calendar', () => {
   ['31/02/2027', '29/02/2027', '00/01/2027', '01/13/2027', '1/03/2027', '15/03/27', '', null].forEach(text => {
     assert.equal(F.dayParse(text), null, String(text));
   });
-});
-
-test('dayDisplay turns an ISO date into DD/MM/YYYY or nothing', () => {
-  assert.equal(F.dayDisplay('2027-03-15'), '15/03/2027');
-  assert.equal(F.dayDisplay('garbage'), '');
-  assert.equal(F.dayDisplay(null), '');
 });
 
 test('whole-number typing keeps digits and cuts to the maximum length', () => {

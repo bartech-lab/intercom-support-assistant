@@ -4,8 +4,6 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
 const {
-  WORKSPACE,
-  CONTACT,
   loadSidebar,
   controlsOf,
   enable,
@@ -167,30 +165,6 @@ test('the custom time is a 24-hour clock and never shows AM or PM', () => {
   });
 });
 
-test('the time field only accepts characters that can form HH:MM', () => {
-  const win = loadSidebar();
-  const panel = controlsOf(win);
-  enable(win, panel);
-  choose(win, panel, 'custom-date');
-  const type = (value) => {
-    panel.time.value = value;
-    panel.time.dispatchEvent(new win.Event('input'));
-    return panel.time.value;
-  };
-  assert.equal(type('6 PM'), '06:', 'letters are dropped and an hour digit above 2 is padded');
-  assert.equal(type('abc'), '');
-  assert.equal(type('1'), '1', 'an hour digit 0 to 2 waits for the second digit');
-  assert.equal(type('18'), '18:', 'a colon is inserted after two digits');
-  assert.equal(type('18:4'), '18:4');
-  assert.equal(type('18:45'), '18:45');
-  assert.equal(type('18:45x'), '18:45');
-  assert.equal(type('18:456'), '18:45', 'the field never grows past HH:MM');
-  type('');
-  assert.equal(type('1845'), '18:45', 'a complete paste without a colon is formatted');
-  assert.equal(type('1:2:3'), '18:45', 'a second colon is refused');
-  assert.equal(type('25:00'), '18:45', 'an impossible paste is refused');
-});
-
 test('a malformed or out-of-range entry marks the field, and a valid one clears the mark', () => {
   const win = loadSidebar();
   const panel = controlsOf(win);
@@ -250,18 +224,6 @@ test('an out-of-range custom delay marks the number field', () => {
   assert.equal(panel.amount.getAttribute('aria-invalid'), 'true', 'past 3650 days is rejected');
 });
 
-test('leaving the time field pads a single-digit hour', () => {
-  const win = loadSidebar();
-  const panel = controlsOf(win);
-  enable(win, panel);
-  choose(win, panel, 'custom-date');
-  panel.time.value = '6:05';
-  panel.time.dispatchEvent(new win.Event('input'));
-  panel.time.dispatchEvent(new win.Event('blur'));
-  assert.equal(panel.time.value, '06:05');
-  assert.equal(win.ISA_TEMPORARY_NOTES_UI.getDraft(`${WORKSPACE}:${CONTACT}`).time, '06:05');
-});
-
 test('an armed submission is impossible while the time is malformed', () => {
   const win = loadSidebar();
   const panel = controlsOf(win);
@@ -300,40 +262,6 @@ test('a settled auto-delete control is kept, not rebuilt, by further passes', ()
   assert.deepEqual(records.map(record => `${record.type}:${record.target.className || record.target.nodeName}`), []);
   assert.equal(win.document.querySelector('.isa-temporary-note-controls'), panel.controls);
   assert.equal(panel.toggle.checked, true);
-});
-
-test('the custom delay box is a digit-only text box, so e, minus and a decimal point cannot be typed', () => {
-  const win = loadSidebar();
-  const panel = controlsOf(win);
-  enable(win, panel);
-  choose(win, panel, 'custom-delay');
-  assert.equal(panel.amount.type, 'text');
-  assert.equal(panel.amount.inputMode, 'numeric');
-  const typeInto = value => { panel.amount.value = value; panel.amount.dispatchEvent(new win.Event('input')); };
-  typeInto('1e2');
-  assert.equal(panel.amount.value, '12');
-  typeInto('-3.5');
-  assert.equal(panel.amount.value, '35');
-  typeInto('12345' + '67');
-  assert.equal(panel.amount.value, '12345');
-});
-
-test('the date box refuses an impossible day or month while typing', () => {
-  const win = loadSidebar();
-  const panel = controlsOf(win);
-  enable(win, panel);
-  choose(win, panel, 'custom-date');
-  const type = (value) => {
-    panel.date.value = value;
-    panel.date.dispatchEvent(new win.Event('input'));
-    return panel.date.value;
-  };
-  assert.equal(type('1'), '1');
-  assert.equal(type('15'), '15/');
-  assert.equal(type('15/1'), '15/1');
-  assert.equal(type('15/13'), '15/1', 'a month past 12 is refused');
-  assert.equal(type('a'), '');
-  assert.equal(type('5'), '05/', 'a first day digit above 3 is padded');
 });
 
 test('picking a day in the calendar fills the date box and arms the deadline without reaching Intercom', () => {

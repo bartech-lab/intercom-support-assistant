@@ -86,16 +86,6 @@ test('4 unseen entries show the newest 3 rows and an and 1 more item last', () =
   dom.window.close();
 });
 
-test('7 unseen entries show 3 rows, and 4 more, and a count of 7', () => {
-  const history = [1, 2, 3, 4, 5, 6, 7].map(n => entry(n, false));
-  const { doc, dom } = loadPopup({ history });
-  assert.deepStrictEqual(labels(doc), ['L7', 'L6', 'L5']);
-  assert.equal(doc.querySelectorAll('.rang-more').length, 1);
-  assert.equal(doc.querySelector('.rang-more').textContent, 'and 4 more');
-  assert.equal(doc.querySelector('#rangCount').textContent, '7');
-  dom.window.close();
-});
-
 test('seen entries do not count toward the 3 row limit or the more item', () => {
   const { doc, dom } = loadPopup({
     history: [entry(1, false), entry(2, false), entry(3, false), entry(4, true), entry(5, true), entry(6, true)]

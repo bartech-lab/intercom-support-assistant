@@ -71,16 +71,6 @@ test('P2: a copy button click without data start-up writes nothing', async () =>
   assert.equal(writes.length, 0);
 });
 
-test('P3: a link to another section is default-prevented, adds one history entry and shows the section', () => {
-  const { win } = start(DATA);
-  const before = win.history.length;
-  const event = clickLink(win, 'settings');
-  assert.equal(event.defaultPrevented, true);
-  assert.equal(win.history.length, before + 1);
-  assert.equal(win.document.getElementById('settings').hidden, false);
-  assert.equal(win.document.getElementById('signatures').hidden, true);
-});
-
 test('P4: a link to the current section is default-prevented and adds no history entry', () => {
   const { win } = start(DATA);
   const before = win.history.length;

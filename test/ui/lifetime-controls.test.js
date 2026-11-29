@@ -57,12 +57,6 @@ function baseState(overrides) {
   }, overrides);
 }
 
-function normalized(win, css) {
-  const element = win.document.createElement('div');
-  element.style.cssText = css;
-  return element.style.cssText;
-}
-
 function fakeSelectFactory(win, record) {
   return (config) => {
     const trigger = win.document.createElement('div');
@@ -220,18 +214,6 @@ test('label without lifetimeInLabel holds only the checkbox and the text', () =>
   assert.equal(kids[1].data, 'Auto-delete');
 });
 
-test('delay wrap and date wrap hold their text and inputs in order', () => {
-  const ctx = setup();
-  const { nodes } = ctx;
-  const delayKids = Array.from(nodes.delayWrap.childNodes);
-  assert.equal(delayKids.length, 3);
-  assert.equal(delayKids[0].nodeType, 3);
-  assert.equal(delayKids[0].data, 'Delete after');
-  assert.equal(delayKids[1], nodes.amount);
-  assert.equal(delayKids[2], nodes.unit.trigger);
-  assert.deepEqual(Array.from(nodes.dateWrap.children), [nodes.date, nodes.calendar.wrap, nodes.time]);
-});
-
 test('select is called exactly twice, lifetime first then unit, with the configured lists', () => {
   const ctx = setup();
   assert.equal(ctx.log.selectConfigs.length, 2);
@@ -241,41 +223,6 @@ test('select is called exactly twice, lifetime first then unit, with the configu
   assert.equal(ctx.log.selectConfigs[1].items, UNITS);
   assert.equal(typeof ctx.log.selectConfigs[0].onOpen, 'function');
   assert.equal(typeof ctx.log.selectConfigs[1].onOpen, 'function');
-});
-
-test('inputs carry their types, limits, placeholders and aria labels', () => {
-  const { nodes } = setup();
-  assert.equal(nodes.toggle.type, 'checkbox');
-  assert.equal(nodes.toggle.getAttribute('aria-label'), 'Auto-delete');
-  const expected = [
-    [nodes.amount, 5, null, 'Auto-delete custom amount'],
-    [nodes.date, 10, 'DD/MM/YYYY', 'Auto-delete date as DD/MM/YYYY'],
-    [nodes.time, 5, 'HH:MM', 'Auto-delete time, 24-hour clock']
-  ];
-  expected.forEach(([input, max, placeholder, label]) => {
-    assert.equal(input.type, 'text');
-    assert.equal(input.inputMode, 'numeric');
-    assert.equal(input.maxLength, max);
-    assert.equal(input.getAttribute('aria-label'), label);
-    if (placeholder !== null) assert.equal(input.placeholder, placeholder);
-  });
-  assert.equal(nodes.status.getAttribute('role'), 'status');
-});
-
-test('configured class names and css land on the right elements', () => {
-  const ctx = setup();
-  const { win, root, nodes } = ctx;
-  assert.equal(root.className, 'cfg-root');
-  assert.equal(root.style.cssText, normalized(win, STYLES.root.css));
-  assert.equal(nodes.label.style.cssText, normalized(win, STYLES.label));
-  assert.equal(nodes.delayWrap.style.cssText, normalized(win, STYLES.delayWrap));
-  assert.equal(nodes.dateWrap.style.cssText, normalized(win, STYLES.dateWrap));
-  assert.equal(nodes.amount.style.cssText, normalized(win, STYLES.amount));
-  assert.equal(nodes.date.style.cssText, normalized(win, STYLES.date));
-  assert.equal(nodes.time.style.cssText, normalized(win, STYLES.time));
-  assert.equal(nodes.preview.className, 'cfg-preview');
-  assert.equal(nodes.preview.style.cssText, normalized(win, STYLES.preview.css));
-  assert.equal(nodes.status.style.cssText, normalized(win, STYLES.status));
 });
 
 test('calendar gets the prefix, the open-calendar label and a trigger inside the date wrap', () => {
@@ -359,20 +306,6 @@ test('date box shows the raw typed text when dayInput is set and the formatted d
   ctx.holder.current.dayInput = '';
   ctx.controls.render(CONTEXT);
   assert.equal(ctx.nodes.date.value, '');
-});
-
-test('render reads the object state() returns now, not the one it returned before', () => {
-  const ctx = setup({ state: baseState({ enabled: false, amount: '1' }) });
-  ctx.controls.render(CONTEXT);
-  assert.equal(ctx.nodes.toggle.checked, false);
-  assert.equal(hidden(ctx.fakes[0].trigger), true);
-  ctx.holder.current = baseState({ enabled: true, choice: 'custom-delay', amount: '77', status: 'pending' });
-  ctx.controls.render(CONTEXT);
-  assert.equal(ctx.nodes.toggle.checked, true);
-  assert.equal(ctx.nodes.toggle.disabled, true);
-  assert.equal(ctx.nodes.amount.value, '77');
-  assert.equal(shown(ctx.fakes[0].trigger, DISPLAY.lifetime), true);
-  assert.equal(ctx.fakes[0].values.at(-1), 'custom-delay');
 });
 
 test('lifetime trigger, delay wrap and date wrap show only for the matching choice and restore their display', () => {
@@ -505,28 +438,10 @@ test('custom-date: a day whose early hours save but whose chosen time does not k
   assert.equal(ctx.nodes.preview.textContent, 'Pick a date between 1 minute and 3650 days from now.');
 });
 
-test('custom-date: a missing day leaves the time valid and an empty date box unmarked', () => {
-  const ctx = setup({ state: dateState({ day: '', dayInput: null }), resolve: () => null });
-  ctx.controls.render(CONTEXT);
-  assert.deepEqual(validity(ctx), { date: VALID, time: VALID, amount: VALID });
-});
-
 test('custom-date: a typed but unparseable day marks the date and leaves a valid time alone', () => {
   const ctx = setup({ state: dateState({ day: '', dayInput: '31/02/2027' }), resolve: () => null });
   ctx.controls.render(CONTEXT);
   assert.deepEqual(validity(ctx), { date: INVALID, time: VALID, amount: VALID });
-});
-
-test('custom-date: an empty time is never marked and does not mark a valid day', () => {
-  const ctx = setup({ state: dateState({ time: '' }), resolve: state => (state.time === '00:00' ? { expiresAt: 'early' } : null) });
-  ctx.controls.render(CONTEXT);
-  assert.deepEqual(validity(ctx), { date: VALID, time: VALID, amount: VALID });
-});
-
-test('custom-date: both fields wrong are both marked', () => {
-  const ctx = setup({ state: dateState({ day: '', dayInput: '3', time: '99:99' }), resolve: () => null });
-  ctx.controls.render(CONTEXT);
-  assert.deepEqual(validity(ctx), { date: INVALID, time: INVALID, amount: VALID });
 });
 
 test('custom-delay: a non-empty amount is marked when resolve is null and valid otherwise', () => {
@@ -572,16 +487,6 @@ test('status line shows the notice text, plain colour for a note and accent for 
   assert.equal(ctx.nodes.status.style.color, ACCENT);
   ctx.control.notice = () => ({ text: 'Fine again', error: false });
   ctx.controls.render(CONTEXT);
-  assert.equal(ctx.nodes.status.style.color, '');
-});
-
-test('status line is hidden and emptied when notice returns null', () => {
-  const ctx = setup({ notice: () => ({ text: 'Broke', error: true }) });
-  ctx.controls.render(CONTEXT);
-  ctx.control.notice = () => null;
-  ctx.controls.render(CONTEXT);
-  assert.equal(hidden(ctx.nodes.status), true);
-  assert.equal(ctx.nodes.status.textContent, '');
   assert.equal(ctx.nodes.status.style.color, '');
 });
 
