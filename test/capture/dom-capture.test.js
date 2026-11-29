@@ -41,12 +41,14 @@ test('hydrateShadowRoots restores a nested shadow tree', () => {
   assert.equal(inner.shadowRoot.getElementById('leaf').textContent, 'deep');
 });
 
-test('capture round-trips through hydration back into a working extension', () => {
+test('capture round-trips through hydration back into a working extension', (t) => {
   const win = loadExtension(shadowPageHtml());
   withShadowApp(win, '<div data-intercom-target="conversation-space">hello</div>');
   const capture = captureFrom(win);
 
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'isa-capture-')), capture.filename);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'isa-capture-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, capture.filename);
   fs.writeFileSync(file, capture.html);
 
   const { window: replayed, meta } = loadCapture(file);
@@ -56,8 +58,6 @@ test('capture round-trips through hydration back into a working extension', () =
     replayed.queryIntercom('[data-intercom-target="conversation-space"]'),
     'the extension resolves a shadow-only selector on the replayed capture'
   );
-
-  fs.rmSync(path.dirname(file), { recursive: true, force: true });
 });
 
 test('capture strips extension-injected nodes and attributes but keeps live classes', () => {

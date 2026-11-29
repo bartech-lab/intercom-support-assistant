@@ -144,6 +144,7 @@ test('a real capture carrying a context block reads both ways', () => {
   const capture = win.ISA_DOM_CAPTURE.buildCapture({ surface: 'intercom', view: 'conversation' });
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'isa-capture-real-'));
+  tempDirs.push(dir);
   const file = path.join(dir, capture.filename);
   const json = JSON.stringify(CONTEXT, null, 2).replace(/</g, '\\u003c');
   const block = `<script type="application/json" id="isa-capture-context">\n${json}\n</script>`;
@@ -161,7 +162,6 @@ test('a real capture carrying a context block reads both ways', () => {
   assert.match(dom.stdout, /surface:\s+intercom/);
   assert.match(dom.stdout, /carries a context block\. Read it with --context\./);
 
-  fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('a capture without a context block never mentions one', () => {
@@ -170,6 +170,7 @@ test('a capture without a context block never mentions one', () => {
   const capture = win.ISA_DOM_CAPTURE.buildCapture({ surface: 'intercom', view: 'conversation' });
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'isa-capture-plain-'));
+  tempDirs.push(dir);
   const file = path.join(dir, capture.filename);
   fs.writeFileSync(file, capture.html, 'utf8');
 
@@ -177,5 +178,4 @@ test('a capture without a context block never mentions one', () => {
   assert.equal(dom.status, 0, `${dom.stdout}\n${dom.stderr}`);
   assert.equal(/--context/.test(dom.stdout), false);
 
-  fs.rmSync(dir, { recursive: true, force: true });
 });
