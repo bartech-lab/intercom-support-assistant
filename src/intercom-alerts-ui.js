@@ -47,6 +47,7 @@ let alertLastSeen = {};
 let alertPendingCounts = {};
 let alertSettleTimer = null;
 let alertYourInboxAdmin = null;
+const alertReadSinceStart = new Set();
 var alertClock = () => Date.now();
 let alertDebugEnabled = false;
 
@@ -487,7 +488,7 @@ function resolveSettledCount(teamId, count) {
     alertPendingCounts[teamId] = {
       count,
       since: now,
-      afterUnreadable: Boolean(pending && pending.count === null)
+      afterUnreadable: Boolean(pending && pending.count === null && alertReadSinceStart.has(teamId))
     };
     scheduleAlertSettleRecheck();
     return null;
@@ -522,6 +523,7 @@ function evaluateInboxAlerts() {
     }
 
     const settled = resolveSettledCount(teamId, count);
+    alertReadSinceStart.add(teamId);
     if (alertDebugEnabled) alertTrace(teamId, count, settled && settled.count);
     if (!settled) return;
 
