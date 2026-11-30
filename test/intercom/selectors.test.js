@@ -22,6 +22,15 @@ test('getVisibleTeamInboxName reads the Team Inbox sidebar row', () => {
   assert.equal(win.getVisibleTeamInboxName().trim(), 'Support Sample');
 });
 
+test('getCustomerEmail reads the Email user-details row', () => {
+  const win = loadExtension(fx.inboxHtml({
+    userDetails: fx.userDetailsSection([
+      fx.userDetailRow('Email', fx.emailValue('customer@example.com'))
+    ])
+  }));
+  assert.equal(win.getCustomerEmail(), 'customer@example.com');
+});
+
 test('highlights a multi-recipient email metadata container when context is resolved', () => {
   const win = loadMultiRecipientInbox({
     metadata: [fx.emailMetadataContainer('To: help@brightwell.example; Cc: bram@example.org')]
@@ -146,6 +155,11 @@ test('getCompanyFromAttributes resolves a configured alias to its brand', () => 
     })
   }));
   assert.equal(win.getCompanyFromAttributes(), 'Kestrel Kids');
+});
+
+test('getComposerMode returns email when the email pane icon is present', () => {
+  const win = loadExtension(fx.inboxHtml({ composer: fx.composer({ mode: 'email' }) }));
+  assert.equal(win.getComposerMode(), 'email');
 });
 
 test('getComposerMode returns note for the note composer', () => {

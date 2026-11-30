@@ -84,8 +84,23 @@ test('two different unlabelled emails in two rows give null', () => {
   assert.equal(win.getCustomerEmail(), null);
 });
 
+test('React sidebar id that differs from the URL id is a lag', () => {
+  const win = load(fx.reactSidebarSection({ conversationId: '789' }));
+  assert.equal(win.sidebarLagsConversation(), true);
+});
+
+test('React sidebar id equal to the URL id is no lag', () => {
+  const win = load(fx.reactSidebarSection({ conversationId: '456' }));
+  assert.equal(win.sidebarLagsConversation(), false);
+});
+
 test('a URL without a conversation id is never a lag', () => {
   const win = load(fx.reactSidebarSection({ conversationId: '789' }), URL_WITHOUT_ID);
+  assert.equal(win.sidebarLagsConversation(), false);
+});
+
+test('a non-numeric sidebar id is never a lag', () => {
+  const win = load(fx.reactSidebarSection({ conversationId: 'abc-def' }));
   assert.equal(win.sidebarLagsConversation(), false);
 });
 
@@ -211,6 +226,11 @@ test('a legacy row without a value column still yields its value', () => {
     </div>`
   ]));
   assert.equal(win.getAttributeValueByLabel('Location', ['.u__one-truncated-line']), 'Celje');
+});
+
+test('a React sidebar id with a prefix before the digits is not read as an id', () => {
+  const win = load(fx.reactSidebarSection({ conversationId: '#789' }));
+  assert.equal(win.sidebarLagsConversation(), false);
 });
 
 test('a React attribute row nested inside another counts once, as the inner row', () => {

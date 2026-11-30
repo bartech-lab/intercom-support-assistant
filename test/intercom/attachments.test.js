@@ -387,6 +387,17 @@ test('a row for an unloaded message stays downloadable but refuses to jump', () 
   assert.ok(controller.list.querySelector('.isa-attachment-download'));
 });
 
+test('a record without a usable href renders no download link', () => {
+  const win = loadAttachments();
+  const record = makeRecord(win, { filename: 'report.pdf' });
+  record.href = 'javascript:alert(1)';
+  const controller = makePanel(win, [record]);
+
+  controller.open();
+
+  assert.equal(controller.list.querySelector('.isa-attachment-download'), null);
+});
+
 test('arrow keys reach the download link and skip unloaded rows', () => {
   const win = loadAttachments();
   const loaded = makeRecord(win, { filename: 'one.pdf' });

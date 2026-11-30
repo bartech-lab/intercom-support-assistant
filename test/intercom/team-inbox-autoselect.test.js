@@ -207,6 +207,17 @@ test('the blocked-close highlight uses the shared block colour and stays still u
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.isa-in-progress-highlight \{\s*transition: none;/);
 });
 
+test('setTeamInboxAttribute hides the modal while driving, and a plain page is never hidden', () => {
+  const win = loadExtension(pageHtml({
+    sidebar: fx.sidebarSection({ teamInbox: 'Support Saltmarsh Crafts' })
+  }), { url: NEW_CONVERSATION_URL });
+  assert.equal(win.document.documentElement.classList.contains('isa-assigning'), false);
+
+  win.setTimeout = () => 0;
+  win.setTeamInboxAttribute('Support Brightwell');
+  assert.equal(win.document.documentElement.classList.contains('isa-assigning'), true);
+});
+
 test('syncTeamInboxFromSender does nothing for an unmapped sender (support@)', () => {
   const win = loadExtension(pageHtml({
     sender: senderField('support@brightwell.example', 'Brightwell'),

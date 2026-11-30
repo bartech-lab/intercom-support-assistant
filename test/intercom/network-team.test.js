@@ -160,6 +160,21 @@ test('forged envelopes are rejected', () => {
   assert.equal(foreignSource.detectInboxType().sources.networkTeam, null, 'foreign source');
 });
 
+test('the store evicts the oldest conversation past its cap', () => {
+  const win = loadSidebar({
+    url: conversationUrl(BRIGHTWELL_TEAM),
+    brand: 'Alderpoint',
+    teamInbox: 'Support Alderpoint'
+  });
+
+  deliver(win, teamEnvelope());
+  for (let index = 0; index < 20; index += 1) {
+    deliver(win, teamEnvelope({ conversationId: `9001818745556${String(index).padStart(2, '0')}` }));
+  }
+
+  assert.equal(win.detectInboxType().sources.networkTeam, null, 'the original entry was evicted');
+});
+
 test('an excluded inbox still resolves the per-conversation brand', () => {
   const win = loadSidebar({
     url: conversationUrl(ALDERPOINT_TEAM),

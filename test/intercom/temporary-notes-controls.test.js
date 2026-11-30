@@ -4,6 +4,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
 const {
+  WORKSPACE,
+  CONTACT,
   loadSidebar,
   controlsOf,
   enable,
@@ -222,6 +224,18 @@ test('an out-of-range custom delay marks the number field', () => {
   panel.amount.value = '99999';
   panel.amount.dispatchEvent(new win.Event('input'));
   assert.equal(panel.amount.getAttribute('aria-invalid'), 'true', 'past 3650 days is rejected');
+});
+
+test('leaving the time field pads a single-digit hour', () => {
+  const win = loadSidebar();
+  const panel = controlsOf(win);
+  enable(win, panel);
+  choose(win, panel, 'custom-date');
+  panel.time.value = '6:05';
+  panel.time.dispatchEvent(new win.Event('input'));
+  panel.time.dispatchEvent(new win.Event('blur'));
+  assert.equal(panel.time.value, '06:05');
+  assert.equal(win.ISA_TEMPORARY_NOTES_UI.getDraft(`${WORKSPACE}:${CONTACT}`).time, '06:05');
 });
 
 test('an armed submission is impossible while the time is malformed', () => {

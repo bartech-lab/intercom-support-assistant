@@ -34,6 +34,12 @@ test('the stable id wins over a same-named row, so a duplicate label cannot shad
   assert.equal(win.findAttributeRowByLabel('Language').id, 'conversation-attr-language');
 });
 
+test('a custom attribute label is matched as before, since Intercom never translates it', () => {
+  const win = build([fx.conversationAttrRow('1001', 'Brand', 'Brightwell')]);
+
+  assert.equal(win.getCompanyFromAttributes(), 'Brightwell');
+});
+
 test('the customer email is read from a translated Email label when it is the only address', () => {
   const win = build([], [fx.userDetailRow('E-Mail', fx.emailValue('customer@brightwell.example'))]);
 

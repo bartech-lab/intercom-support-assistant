@@ -116,11 +116,42 @@ test('all fields of each note are preserved', async () => {
   assert.deepStrictEqual(await plain(response), [full]);
 });
 
+test('when every id is gone the caller gets 200 and an empty array', async () => {
+  const { window, calls } = makeHook(singleHandler([]));
+  const response = await window.fetch(listUrl(['1', '2']));
+  assert.equal(response.status, 200);
+  assert.deepStrictEqual(await plain(response), []);
+  assert.equal(calls.length, 3);
+});
+
 test('the repaired response carries a date header when single reads had one', async () => {
   const { window } = makeHook(singleHandler(['1', '2']));
   const response = await window.fetch(listUrl(['1', '2']));
   assert.ok(response.headers.get('date'));
 });
+
+test('the repaired response is a normal readable json response', async () => {
+  const { window } = makeHook(singleHandler(['1']));
+  const response = await window.fetch(listUrl(['1', '2']));
+  assert.equal(response.ok, true);
+  const parsed = await response.json();
+  assert.equal(Array.isArray(parsed) || Array.from(parsed).length >= 0, true);
+  assert.equal(Array.from(parsed).length, 1);
+});
+
+for (const status of [500, 429]) {
+  test(`one single read answering ${status} gives back the original 404 and no partial list`, async () => {
+    const { window, calls } = makeHook((call, n) => {
+      if (n === 1) return new Response('', { status: 404 });
+      const id = idsOf(call)[0];
+      if (id === '2') return new Response('', { status });
+      return jsonResponse([noteFor(id)]);
+    });
+    const response = await window.fetch(listUrl(['1', '2', '3']));
+    assert.equal(response.status, 404);
+    assert.equal(calls.length, 4);
+  });
+}
 
 test('one single read that rejects gives back the original 404', async () => {
   const { window } = makeHook((call, n) => {
@@ -310,6 +341,14 @@ test('a single read that itself answers 404 never triggers another round', async
   assert.equal(response.status, 200);
   assert.deepStrictEqual(await plain(response), []);
   assert.equal(calls.length, 4);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(calls.length, 4);
+});
+
+test('a failed repair never makes more than one read per distinct id', async () => {
+  const { window, calls } = makeHook((call, n) => (n === 1 ? new Response('', { status: 404 }) : new Response('', { status: 500 })));
+  const response = await window.fetch(listUrl(['1', '2', '3', '3']));
+  assert.equal(response.status, 404);
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.equal(calls.length, 4);
 });
