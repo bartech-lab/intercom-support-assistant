@@ -198,9 +198,10 @@
     .isa-alert-pacing .isa-alert-mute-label { font-size: 14px; font-weight: 700; color: var(--ink, #14181f); font-variant-numeric: tabular-nums; }
     .isa-alert-pacing .isa-alert-mute-buttons { display: inline-flex; gap: 6px; }
     .isa-alert-pacing .isa-alert-mute-buttons[hidden] { display: none; }
-    .isa-alert-pacing[data-isa-mode="compact"] .isa-alert-mute { flex-wrap: nowrap; gap: 6px; }
-    .isa-alert-pacing[data-isa-mode="compact"] .isa-alert-mute-label { font-size: 13px; white-space: nowrap; }
-    .isa-alert-pacing[data-isa-mode="compact"] .isa-alert-mute-buttons { gap: 4px; }
+    .isa-alert-pacing[data-isa-mode="compact"] .isa-alert-mute { row-gap: 6px; }
+    .isa-alert-pacing[data-isa-mode="compact"] .isa-alert-mute-label { flex: 1 0 100%; font-size: 13px; white-space: nowrap; }
+    .isa-alert-pacing[data-isa-mode="compact"] .isa-alert-mute-buttons { flex: 1 1 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .isa-alert-pacing[data-isa-mode="compact"] .isa-alert-mute-buttons[hidden] { display: none; }
     .isa-alert-pacing[data-isa-mode="compact"] .isa-alert-mute-button { padding: 4px 6px; white-space: nowrap; }
     .isa-alert-pacing .isa-alert-mute-custom { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 13px; color: var(--ink, #14181f); }
     .isa-alert-pacing .isa-alert-mute-custom[hidden] { display: none; }
