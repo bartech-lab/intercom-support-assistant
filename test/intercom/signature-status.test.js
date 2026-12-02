@@ -500,9 +500,10 @@ test('the signed-as chip follows the language picked for the reply', () => {
   const { win } = load({ teamInbox: 'Support Brightwell', brand: 'Brightwell' });
   neutralHolder(win);
   win.refreshComposerLanguagePicker();
-  const german = [...win.document.querySelectorAll('.isa-draft-language-chip')].find(chip => chip.textContent === 'DE');
-  assert.ok(german, 'the language picker offers DE');
-  german.click();
+  const select = win.document.querySelector('.isa-draft-language-picker select');
+  assert.ok([...select.options].some(option => option.value === 'german'), 'the language picker offers DE');
+  select.value = 'german';
+  select.dispatchEvent(new win.Event('change', { bubbles: true }));
   assert.equal(chipOf(neutralHolder(win)).textContent, 'Brightwell, DE');
 });
 

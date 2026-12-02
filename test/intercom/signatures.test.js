@@ -89,14 +89,15 @@ function replyPicker(win) {
   return win.document.querySelector('.isa-draft-language-picker');
 }
 
-function replyChip(win, code) {
-  return [...replyPicker(win).children].find(chip => chip.textContent === code);
+function replyPick(win, code) {
+  const picker = replyPicker(win);
+  const select = picker.querySelector('select');
+  select.value = [...select.options].find(option => option.textContent.startsWith(code)).value;
+  select.dispatchEvent(new win.Event('change', { bubbles: true, cancelable: true }));
 }
 
 function replyActiveCode(win) {
-  const active = [...replyPicker(win).children]
-    .find(chip => chip.classList.contains('isa-draft-language-chip-active'));
-  return active ? active.textContent : null;
+  return replyPicker(win).querySelector('.isa-draft-language-label').textContent.slice(0, 2);
 }
 
 test('the language picker renders in the reply composer of a team inbox', () => {
@@ -106,7 +107,7 @@ test('the language picker renders in the reply composer of a team inbox', () => 
   const picker = replyPicker(win);
   assert.ok(picker, 'expected a picker in the conversation view');
   assert.deepEqual(
-    [...picker.children].map(chip => chip.textContent),
+    [...picker.querySelector('select').options].map(option => option.textContent.slice(0, 2)),
     ['EN', 'DE', 'FR', 'IT', 'PT', 'ES', 'NL']
   );
   assert.strictEqual(replyActiveCode(win), 'EN');
@@ -130,7 +131,7 @@ test('picking a language in a conversation rewrites an untouched reply signature
   win.insertSignature(editor);
   assert.match(editor.innerHTML, /Customer Support at/);
 
-  replyChip(win, 'DE').dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+  replyPick(win, 'DE');
 
   assert.match(editor.innerHTML, /Kundenservice bei/);
   assert.strictEqual(replyActiveCode(win), 'DE');
@@ -144,11 +145,11 @@ test('a pick keeps the empty line above the signature, on the first and the seco
   win.insertSignature(editor);
   assert.ok(editor.innerHTML.startsWith(`${typingLine}--`), editor.innerHTML);
 
-  replyChip(win, 'DE').dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+  replyPick(win, 'DE');
   assert.match(editor.innerHTML, /Kundenservice bei/);
   assert.ok(editor.innerHTML.startsWith(`${typingLine}--`), editor.innerHTML);
 
-  replyChip(win, 'FR').dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+  replyPick(win, 'FR');
   assert.match(editor.innerHTML, /Service client chez/);
   assert.ok(editor.innerHTML.startsWith(`${typingLine}--`), editor.innerHTML);
 });
@@ -160,7 +161,7 @@ test('a reply the agent has typed over is never rewritten by a pick', () => {
   const edited = `<p>Guten Tag</p>${editor.innerHTML}`;
   editor.innerHTML = edited;
 
-  replyChip(win, 'DE').dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+  replyPick(win, 'DE');
 
   assert.strictEqual(editor.innerHTML, edited);
   assert.strictEqual(win.activeSignatureLanguage(), 'german', 'the pick still decides the next insertion');
@@ -169,7 +170,7 @@ test('a reply the agent has typed over is never rewritten by a pick', () => {
 test('a pick decides the language of a signature inserted after it', () => {
   const win = loadConversation();
   win.refreshComposerLanguagePicker();
-  replyChip(win, 'IT').dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+  replyPick(win, 'IT');
 
   const editor = win.document.querySelector('[contenteditable="true"]');
   win.insertSignature(editor);
@@ -179,7 +180,7 @@ test('a pick decides the language of a signature inserted after it', () => {
 test('a pick has no memory across a conversation change', () => {
   const win = loadConversation();
   win.refreshComposerLanguagePicker();
-  replyChip(win, 'IT').dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+  replyPick(win, 'IT');
   assert.strictEqual(win.activeSignatureLanguage(), 'italian');
 
   win.history.replaceState({}, '', CONVERSATION_URL.replace('/456', '/457'));

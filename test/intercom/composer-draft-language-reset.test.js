@@ -82,15 +82,15 @@ function deliverContact(win, over = {}) {
 
 function pickLanguage(win, code) {
   const picker = shadowOf(win).querySelector('.isa-draft-language-picker');
-  const chip = [...picker.children].find(entry => entry.textContent === code);
-  chip.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+  const select = picker.querySelector('select');
+  select.value = [...select.options].find(option => option.textContent.startsWith(code)).value;
+  select.dispatchEvent(new win.Event('change', { bubbles: true, cancelable: true }));
 }
 
 function activeCode(win) {
   const picker = shadowOf(win).querySelector('.isa-draft-language-picker');
   if (!picker) return null;
-  const active = [...picker.children].find(chip => chip.classList.contains('isa-draft-language-chip-active'));
-  return active ? active.textContent : null;
+  return picker.querySelector('.isa-draft-language-label').textContent.slice(0, 2);
 }
 
 function openExistingConversation(win) {

@@ -122,8 +122,8 @@ const DRAFT_LANGUAGE_CODES = {
 };
 
 const DRAFT_LANGUAGE_PICKER_CLASS = 'isa-draft-language-picker';
-const DRAFT_LANGUAGE_CHIP_CLASS = 'isa-draft-language-chip';
-const DRAFT_LANGUAGE_ACTIVE_CLASS = 'isa-draft-language-chip-active';
+const DRAFT_LANGUAGE_LABEL_CLASS = 'isa-draft-language-label';
+const DRAFT_LANGUAGE_SELECT_CLASS = 'isa-draft-language-select';
 const DRAFT_LANGUAGE_STYLE_ID = 'isa-draft-language-style';
 const DRAFT_LANGUAGE_ACTIVE_ATTRIBUTE = 'data-isa-draft-language';
 const SIGNATURE_STATUS_CLASS = 'isa-signature-status';
@@ -382,42 +382,39 @@ function refreshComposerLanguage() {
 function composerLanguagePickerStyle() {
   return `
     .${DRAFT_LANGUAGE_PICKER_CLASS} {
+      position: relative;
       display: inline-flex;
+      flex: 0 0 auto;
       align-items: center;
-      gap: 2px;
       margin-left: 6px;
+      border-radius: 9999px;
+      outline: 1px solid currentColor;
+      outline-offset: -1px;
     }
-    .${DRAFT_LANGUAGE_CHIP_CLASS} {
-      font: inherit;
+    .${DRAFT_LANGUAGE_LABEL_CLASS} {
       font-size: 11px;
       line-height: 16px;
       font-weight: 600;
-      padding: 1px 5px;
-      border: 0;
-      border-radius: 9999px;
-      background: transparent;
-      color: currentColor;
-      opacity: 0.65;
-      cursor: pointer;
-      position: relative;
+      padding: 1px 6px;
+      white-space: nowrap;
+      pointer-events: none;
     }
-    .${DRAFT_LANGUAGE_CHIP_CLASS}::after {
-      content: '';
+    .${DRAFT_LANGUAGE_SELECT_CLASS} {
       position: absolute;
       inset: -4px -1px;
+      width: calc(100% + 2px);
+      height: calc(100% + 8px);
+      opacity: 0;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
     }
-    .${DRAFT_LANGUAGE_CHIP_CLASS}:hover {
+    .${DRAFT_LANGUAGE_PICKER_CLASS}:hover {
       opacity: 0.85;
     }
-    .${DRAFT_LANGUAGE_CHIP_CLASS}:focus-visible {
-      opacity: 1;
+    .${DRAFT_LANGUAGE_PICKER_CLASS}:focus-within {
       outline: 2px solid var(--isa-accent);
       outline-offset: 1px;
-    }
-    .${DRAFT_LANGUAGE_ACTIVE_CLASS} {
-      opacity: 1;
-      outline: 1px solid currentColor;
-      outline-offset: -1px;
     }
   `;
 }
@@ -449,32 +446,41 @@ function buildComposerLanguagePicker() {
   const picker = createOwnElement('div');
   picker.className = DRAFT_LANGUAGE_PICKER_CLASS;
 
+  const label = createOwnElement('span');
+  label.className = DRAFT_LANGUAGE_LABEL_CLASS;
+  label.setAttribute('aria-hidden', 'true');
+
+  const select = createOwnElement('select');
+  select.className = DRAFT_LANGUAGE_SELECT_CLASS;
+  select.setAttribute('aria-label', 'Signature language');
   SIGNATURE_LANGUAGES.forEach((language) => {
-    const chip = createOwnElement('button');
-    chip.type = 'button';
-    chip.className = DRAFT_LANGUAGE_CHIP_CLASS;
-    chip.textContent = DRAFT_LANGUAGE_CODES[language];
-    chip.title = `Sign in ${language}`;
-    chip.setAttribute('data-isa-language', language);
-    chip.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      chooseComposerLanguage(language);
-    });
-    picker.appendChild(chip);
+    const option = createOwnElement('option');
+    option.value = language;
+    option.textContent = `${DRAFT_LANGUAGE_CODES[language]} · ${draftLanguageName(language)}`;
+    select.appendChild(option);
+  });
+  ['click', 'mousedown', 'keydown'].forEach(type => select.addEventListener(type, event => event.stopPropagation()));
+  select.addEventListener('change', (event) => {
+    event.stopPropagation();
+    chooseComposerLanguage(select.value);
   });
 
+  picker.append(label, select);
   return picker;
 }
 
 function paintComposerLanguagePicker(picker, language) {
-  if (picker.getAttribute(DRAFT_LANGUAGE_ACTIVE_ATTRIBUTE) === language) return;
-  picker.setAttribute(DRAFT_LANGUAGE_ACTIVE_ATTRIBUTE, language);
-  [...picker.children].forEach((chip) => {
-    const isActive = chip.getAttribute('data-isa-language') === language;
-    chip.classList.toggle(DRAFT_LANGUAGE_ACTIVE_CLASS, isActive);
-    chip.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-  });
+  const select = picker.querySelector(`.${DRAFT_LANGUAGE_SELECT_CLASS}`);
+  const shown = [...select.options].some(option => option.value === language) ? language : 'english';
+  if (picker.getAttribute(DRAFT_LANGUAGE_ACTIVE_ATTRIBUTE) === shown) return;
+  picker.setAttribute(DRAFT_LANGUAGE_ACTIVE_ATTRIBUTE, shown);
+  if (select.value !== shown) select.value = shown;
+  select.title = `Signed in ${draftLanguageName(shown)}. Pick another language to sign in it.`;
+  picker.querySelector(`.${DRAFT_LANGUAGE_LABEL_CLASS}`).textContent = `${DRAFT_LANGUAGE_CODES[shown]} ▾`;
+}
+
+function draftLanguageName(language) {
+  return `${language[0].toUpperCase()}${language.slice(1)}`;
 }
 
 function removeComposerLanguagePicker() {
@@ -694,7 +700,7 @@ function signedAsSignatureStatus(inboxInfo) {
     key: `signed-as:${company}:${language}`,
     label: `${company}, ${code}`,
     heading: 'This reply is signed as',
-    detail: `${company}, in the ${code} signature. To change the language, use the language buttons beside this chip.`
+    detail: `${company}, in the ${code} signature. To change the language, use the language menu beside this chip.`
   };
 }
 

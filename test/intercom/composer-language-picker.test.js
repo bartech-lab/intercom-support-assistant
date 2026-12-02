@@ -27,25 +27,21 @@ function picker(win) {
   return win.document.querySelector('.isa-draft-language-picker');
 }
 
-function chip(win, code) {
-  return [...picker(win).children].find(entry => entry.textContent === code);
+const CODES = { EN: 'english', DE: 'german', FR: 'french', IT: 'italian', PT: 'portuguese', ES: 'spanish', NL: 'dutch' };
+
+function select(win) {
+  return picker(win).querySelector('select');
 }
 
-function activeCodes(win) {
-  return [...picker(win).children]
-    .filter(entry => entry.classList.contains('isa-draft-language-chip-active'))
-    .map(entry => entry.textContent);
+function shownCode(win) {
+  return picker(win).querySelector('.isa-draft-language-label').textContent;
 }
 
-function pressedCodes(win) {
-  return [...picker(win).children]
-    .filter(entry => entry.getAttribute('aria-pressed') === 'true')
-    .map(entry => entry.textContent);
-}
-
-function click(win, element) {
-  const event = new win.MouseEvent('click', { bubbles: true, cancelable: true });
-  element.dispatchEvent(event);
+function choose(win, code) {
+  const control = select(win);
+  control.value = CODES[code];
+  const event = new win.Event('change', { bubbles: true, cancelable: true });
+  control.dispatchEvent(event);
   return event;
 }
 
@@ -90,67 +86,59 @@ function draftRoot(win) {
   return win.document.getElementById('teammate-app-react').shadowRoot;
 }
 
-test('a chip click is default-prevented', () => {
-  const win = loadConversation({ bar: BAR });
-  win.refreshComposerLanguagePicker();
-
-  const event = click(win, chip(win, 'DE'));
-  assert.equal(event.defaultPrevented, true);
-});
-
-test('a chip click does not reach a click listener on an ancestor', () => {
+test('a language pick does not reach change or click listeners on an ancestor', () => {
   const win = loadConversation({ bar: BAR });
   win.refreshComposerLanguagePicker();
   let reached = 0;
-  win.document.body.addEventListener('click', () => { reached += 1; });
-  picker(win).parentElement.addEventListener('click', () => { reached += 1; });
+  for (const type of ['change', 'click', 'mousedown', 'keydown']) {
+    win.document.body.addEventListener(type, () => { reached += 1; });
+  }
 
-  click(win, chip(win, 'DE'));
+  choose(win, 'DE');
+  for (const type of ['click', 'mousedown', 'keydown']) {
+    select(win).dispatchEvent(new win.Event(type, { bubbles: true }));
+  }
   assert.equal(reached, 0);
 });
 
-test('the active chip moves to the clicked language on the first and the second click', () => {
+test('the button shows the picked language on the first and the second pick', () => {
   const win = loadConversation({ bar: BAR });
   win.refreshComposerLanguagePicker();
-  assert.deepEqual(activeCodes(win), ['EN']);
+  assert.equal(shownCode(win), 'EN ▾');
+  assert.equal(select(win).value, 'english');
 
-  click(win, chip(win, 'DE'));
-  assert.deepEqual(activeCodes(win), ['DE']);
-  assert.deepEqual(pressedCodes(win), ['DE']);
+  choose(win, 'DE');
+  assert.equal(shownCode(win), 'DE ▾');
 
-  click(win, chip(win, 'NL'));
-  assert.deepEqual(activeCodes(win), ['NL']);
-  assert.deepEqual(pressedCodes(win), ['NL']);
-  assert.equal(chip(win, 'DE').getAttribute('aria-pressed'), 'false');
-  assert.equal(chip(win, 'EN').getAttribute('aria-pressed'), 'false');
+  choose(win, 'NL');
+  assert.equal(shownCode(win), 'NL ▾');
+  assert.equal(select(win).value, 'dutch');
   assert.equal(picker(win).getAttribute('data-isa-draft-language'), 'dutch');
+  assert.equal(select(win).title, 'Signed in Dutch. Pick another language to sign in it.');
 });
 
-test('every chip is a button with its language, title and type', () => {
+test('the menu is one labelled native select whose options name each language', () => {
   const win = loadConversation({ bar: BAR });
   win.refreshComposerLanguagePicker();
 
-  const chips = [...picker(win).children];
-  assert.equal(chips.length, 7);
-  for (const entry of chips) {
-    assert.equal(entry.tagName, 'BUTTON');
-    assert.equal(entry.getAttribute('type'), 'button');
-    assert.ok(entry.classList.contains('isa-draft-language-chip'));
-    const language = entry.getAttribute('data-isa-language');
-    assert.equal(entry.getAttribute('title'), `Sign in ${language}`);
-  }
-  assert.equal(chip(win, 'FR').getAttribute('data-isa-language'), 'french');
+  assert.deepEqual([...picker(win).children].map(child => child.tagName), ['SPAN', 'SELECT']);
+  assert.equal(picker(win).querySelector('.isa-draft-language-label').getAttribute('aria-hidden'), 'true');
+  assert.equal(select(win).getAttribute('aria-label'), 'Signature language');
+  assert.deepEqual([...select(win).options].map(option => [option.value, option.textContent]), [
+    ['english', 'EN · English'], ['german', 'DE · German'], ['french', 'FR · French'], ['italian', 'IT · Italian'],
+    ['portuguese', 'PT · Portuguese'], ['spanish', 'ES · Spanish'], ['dutch', 'NL · Dutch']
+  ]);
 });
 
 test('a pick made in the second conversation does not change the first one', () => {
   const win = loadConversation({ bar: BAR });
   win.refreshComposerLanguagePicker();
   openConversation(win, CONVERSATION_B);
-  click(win, chip(win, 'PT'));
-  assert.deepEqual(activeCodes(win), ['PT']);
+  choose(win, 'PT');
+  assert.equal(shownCode(win), 'PT ▾');
 
   openConversation(win, CONVERSATION_A);
-  assert.deepEqual(activeCodes(win), ['EN']);
+  assert.equal(shownCode(win), 'EN ▾');
 });
 
 test('the picker is removed when the composer switches from email to note', () => {
@@ -249,4 +237,14 @@ test('a settled language picker is neither rebuilt nor repainted by further pass
   observer.disconnect();
   assert.deepEqual(records.map(record => `${record.type}:${record.attributeName || ''}`), []);
   assert.equal(picker(win), settled);
+});
+
+test('a language without a signature text shows as EN, the signature that is inserted', () => {
+  const win = loadConversation({ bar: BAR });
+  win.refreshComposerLanguagePicker();
+  win.paintComposerLanguagePicker(picker(win), 'czech');
+
+  assert.equal(shownCode(win), 'EN ▾');
+  assert.equal(select(win).value, 'english');
+  assert.equal(picker(win).getAttribute('data-isa-draft-language'), 'english');
 });

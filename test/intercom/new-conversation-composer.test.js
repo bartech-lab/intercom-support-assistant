@@ -182,9 +182,10 @@ function pickerCodes(win) {
   const picker = win.document.getElementById('teammate-app-react').shadowRoot
     .querySelector('.isa-draft-language-picker');
   if (!picker) return null;
-  return [...picker.children].map(chip => ({
-    code: chip.textContent,
-    active: chip.classList.contains('isa-draft-language-chip-active')
+  const active = picker.querySelector('select').value;
+  return [...picker.querySelector('select').options].map(option => ({
+    code: option.textContent.slice(0, 2),
+    active: option.value === active
   }));
 }
 
@@ -262,8 +263,10 @@ test('a manual pick outranks a later recipient detection', () => {
 
   const picker = win.document.getElementById('teammate-app-react').shadowRoot
     .querySelector('.isa-draft-language-picker');
-  const italian = [...picker.children].find(chip => chip.textContent === 'IT');
-  italian.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+  const code = 'IT';
+  const select = picker.querySelector('select');
+  select.value = [...select.options].find(option => option.textContent.startsWith(code)).value;
+  select.dispatchEvent(new win.Event('change', { bubbles: true, cancelable: true }));
 
   assert.equal(win.draftSignatureLanguage(), 'italian');
   assert.equal(activeCode(win), 'IT');
@@ -277,8 +280,9 @@ test('a manual pick outranks a later recipient detection', () => {
 function pickLanguage(win, code) {
   const picker = win.document.getElementById('teammate-app-react').shadowRoot
     .querySelector('.isa-draft-language-picker');
-  const chip = [...picker.children].find(entry => entry.textContent === code);
-  chip.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+  const select = picker.querySelector('select');
+  select.value = [...select.options].find(option => option.textContent.startsWith(code)).value;
+  select.dispatchEvent(new win.Event('change', { bubbles: true, cancelable: true }));
 }
 
 function recipientInput(win) {

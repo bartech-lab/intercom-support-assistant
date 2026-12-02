@@ -115,9 +115,14 @@ A draft has none of those sources. It uses the teammate's pick, then the
 contact's language override, a non-English browser locale, the contact's
 country, then English.
 
-A row of language chips sits on both composers. The outlined chip and the
-inserted signature come from one function, so they cannot disagree. Picking a
-language rewrites the signature only while the teammate has not typed over it.
+One compact button sits on both composers and shows the active language, for
+example `DE ▾`. A transparent native `<select>` labelled "Signature language"
+lies under the label, so a click, the keyboard and a screen reader all get the
+browser's own menu, listed as `DE · German`. It stays the same width for any
+number of languages, so a narrow reply box keeps room for the status chip. The
+button label and the inserted signature come from one function, so they cannot
+disagree. Picking a language rewrites the signature only while the teammate has
+not typed over it.
 
 ## Close safeguards
 
