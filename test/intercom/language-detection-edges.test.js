@@ -104,3 +104,28 @@ test('L11 when two languages both qualify, the higher score wins', () => {
   const customer = ['hola, quiero mi paquete ahora, tengo prisa. grazie molto, vorrei'];
   assert.equal(detect({ customer }), 'spanish');
 });
+
+const GERMAN_SHOP_MAIL = 'Sehr geehrter Kunde, wir möchten Ihnen bei Ihrer Bestellung helfen. Bitte schicken Sie uns die Fehlermeldung, die Sie erhalten haben. Ihre Lieferung ist leider noch nicht unterwegs, aber wir haben schon nachgefragt und melden uns heute oder morgen wieder. Vielen Dank, dass Sie bei uns eingekauft haben. Mit freundlichen Grüßen';
+const quoteHeader = (verb) => `<div dir="ltr">Mon, 21 Sep 2026, 15:11 Shop Support &lt;<a href="mailto:help@shop.example">help@shop.example</a>&gt; ${verb}:<br></div>`;
+
+test('L12 a shop email quoted in a blockquote under the reply is not read as the customer writing', () => {
+  const reply = `<div>Please cancel my order, I do not need it any more.</div>${quoteHeader('wrote')}<blockquote>${GERMAN_SHOP_MAIL}</blockquote>`;
+  assert.equal(detect({ customer: [reply] }), 'english');
+});
+
+test('L13 a quoted email after a quote header or a hidden preview run is cut even without a blockquote', () => {
+  const reply = `<div>Hello, where is my parcel? I ordered it last week.</div>${quoteHeader('napisał')}<div>${'⠀'.repeat(40)} ${GERMAN_SHOP_MAIL}</div>`;
+  assert.equal(detect({ customer: [reply] }), 'english');
+  const preview = `<div>Hello, where is my parcel? I ordered it last week. ${'⠀'.repeat(40)} ${GERMAN_SHOP_MAIL}</div>`;
+  assert.equal(detect({ customer: [preview] }), 'english');
+});
+
+test('L14 an address inside the customer\'s own words cuts nothing', () => {
+  const inline = 'Bitte stornieren Sie meine Bestellung sofort, ich möchte sie nicht mehr haben. Antworten Sie bitte an <a href="mailto:me@example.com">me@example.com</a>:';
+  assert.equal(detect({ customer: [inline] }), 'german');
+});
+
+test('L15 when the customer\'s own words are too few to judge, the email they quoted decides', () => {
+  const reply = `<div>Ok</div>${quoteHeader('schrieb')}<blockquote>${GERMAN_SHOP_MAIL}</blockquote>`;
+  assert.equal(detect({ customer: [reply] }), 'german');
+});

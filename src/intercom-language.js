@@ -90,31 +90,52 @@ function bestLanguageCandidate(languages) {
   return qualifying.slice().sort((a, b) => b.score - a.score)[0];
 }
 
-function conversationClientBlocks() {
-  let clientMessages = [...queryAllIntercom(SELECTORS.customerMessageBlocks)]
+function customerMessageElements() {
+  const clientMessages = [...queryAllIntercom(SELECTORS.customerMessageBlocks)]
     .map(block => block.querySelector(SELECTORS.partContentHtml) || block);
-  if (!clientMessages.length) {
-    clientMessages = document.querySelectorAll(SELECTORS.clientMessages);
-  }
-
-  debugLog('[Language Detection] Client messages found:', clientMessages.length);
-
-  return Array.from(clientMessages).map(el => (el.textContent || '').toLowerCase());
+  return clientMessages.length ? clientMessages : [...document.querySelectorAll(SELECTORS.clientMessages)];
 }
 
-function detectLanguageFromConversation() {
-  const blocks = conversationClientBlocks();
+function conversationClientBlocks() {
+  const clientMessages = customerMessageElements();
+  debugLog('[Language Detection] Client messages found:', clientMessages.length);
+  return clientMessages.map(el => splitQuotedMessage(el).own.toLowerCase());
+}
 
-  if (!blocks.length) {
-    debugLog('[Language Detection] No client messages found');
-    return null;
+function conversationQuotedBlocks() {
+  return customerMessageElements().map(el => splitQuotedMessage(el).quoted.toLowerCase()).filter(Boolean);
+}
+
+const QUOTED_EMAIL_PREHEADER = /\u2800{5,}/;
+
+function quoteHeaderBlock(message) {
+  return [...message.querySelectorAll('a[href^="mailto:"]')]
+    .map(link => link.closest('div, p'))
+    .find(block => block && block !== message && message.contains(block)
+      && /:\s*$/.test(block.textContent) && block.textContent.trim().length <= 300) || null;
+}
+
+function splitQuotedMessage(element) {
+  const message = element.cloneNode(true);
+  const quoted = [];
+  message.querySelectorAll('blockquote').forEach((quote) => {
+    quoted.push(quote.textContent);
+    quote.remove();
+  });
+  const header = quoteHeaderBlock(message);
+  if (header) {
+    const range = message.ownerDocument.createRange();
+    range.setStartBefore(header);
+    range.setEnd(message, message.childNodes.length);
+    quoted.unshift(range.toString());
+    range.deleteContents();
   }
+  const [own, ...preview] = (message.textContent || '').split(QUOTED_EMAIL_PREHEADER);
+  return { own, quoted: [...preview, ...quoted].join(' ').trim() };
+}
 
-  const text = blocks.join(' ');
-
-  debugLog('[Language Detection] Analyzing conversation text (first 200 chars):', text.substring(0, 200));
-
-  const { englishWordCount, languages, totalForeignScore } = scoreLanguages(text);
+function languageOfBlocks(blocks) {
+  const { englishWordCount, languages, totalForeignScore } = scoreLanguages(blocks.join(' '));
 
   debugLog('[Language Detection] English word count:', englishWordCount);
   languages.forEach((candidate) => {
@@ -129,13 +150,34 @@ function detectLanguageFromConversation() {
 
   if (englishWordCount >= 3 && !hasForeignBlock && totalForeignScore < englishWordCount * 1.5) {
     debugLog('[Language Detection] Predominantly English (English words:', englishWordCount, ', foreign score:', totalForeignScore, ')');
-    return null;
+    return { decided: true, language: null };
   }
 
   const best = bestLanguageCandidate(languages);
-  if (best) {
-    debugLog('[Language Detection] Detected', best.language, 'from conversation (score:', best.score, ')');
-    return best.language;
+  return best ? { decided: true, language: best.language } : { decided: false, language: null };
+}
+
+function detectLanguageFromConversation() {
+  const blocks = conversationClientBlocks();
+
+  if (!blocks.length) {
+    debugLog('[Language Detection] No client messages found');
+    return null;
+  }
+
+  debugLog('[Language Detection] Analyzing conversation text (first 200 chars):', blocks.join(' ').substring(0, 200));
+
+  const own = languageOfBlocks(blocks);
+  if (own.decided) {
+    if (own.language) debugLog('[Language Detection] Detected', own.language, 'from conversation');
+    return own.language;
+  }
+
+  const quoted = conversationQuotedBlocks();
+  const fromQuote = quoted.length ? languageOfBlocks(quoted).language : null;
+  if (fromQuote) {
+    debugLog('[Language Detection] The customer\'s own words decide nothing; the email they quoted is in', fromQuote);
+    return fromQuote;
   }
 
   debugLog('[Language Detection] No language detected from conversation content');
