@@ -154,3 +154,8 @@ test('L19 a short Spanish request without an attribute is Spanish', () => {
 test('L20 a Portuguese email without an attribute is Portuguese', () => {
   assert.equal(detect({ customer: ['Boa noite, peço o encerramento, só isso. Cumprimentos'] }), 'portuguese');
 });
+
+test('L21 a text that only shares je, sa and tu with French is not French, while a short French request is French', () => {
+  assert.equal(detect({ customer: ['pozdrav, opet čekam sa uplatom, to je sporo, tu je kraj'] }), 'english');
+  assert.equal(detect({ customer: ['Je veux fermer, merci'] }), 'french');
+});
