@@ -137,25 +137,25 @@ test('L16 a tie between the attribute language and another language keeps the at
 });
 
 test('L17 an Italian email without an attribute is Italian, even when French shares its articles', () => {
-  assert.equal(detect({ customer: ['voglio chiudere il mio account, avete già i miei documenti?'] }), 'italian');
-  assert.equal(detect({ customer: ['non capisco: la promozione era valida ma il premio è sparito, avete sbagliato'] }), 'italian');
+  assert.equal(detect({ customer: ['Voglio chiudere il mio account, avete già i miei documenti?'] }), 'italian');
+  assert.equal(detect({ customer: ['Non capisco: la promozione era valida ma il premio è sparito, avete sbagliato'] }), 'italian');
 });
 
 test('L18 a German email without an attribute is German, while a German device footer or sign-off still decides nothing alone', () => {
-  assert.equal(detect({ customer: ['warum bin ich ausgesperrt? ich möchte mehr bestellen'] }), 'german');
+  assert.equal(detect({ customer: ['Warum bin ich ausgesperrt? Ich möchte mehr bestellen'] }), 'german');
   assert.equal(detect({ customer: ['Von meinem/meiner Galaxy gesendet'] }), 'english');
   assert.equal(detect({ customer: ['Please close my account today. Mit freundlichen Grüßen'] }), 'english');
 });
 
 test('L19 a short Spanish request without an attribute is Spanish', () => {
-  assert.equal(detect({ customer: ['quiero cerrar todo ya, sin más correos por favor'] }), 'spanish');
+  assert.equal(detect({ customer: ['Quiero cerrar todo ya, sin más correos por favor'] }), 'spanish');
 });
 
 test('L20 a Portuguese email without an attribute is Portuguese', () => {
   assert.equal(detect({ customer: ['Boa noite, peço o encerramento, só isso. Cumprimentos'] }), 'portuguese');
 });
 
-test('L21 a text that only shares je, sa and tu with French is not French, while a short French request is French', () => {
-  assert.equal(detect({ customer: ['pozdrav, opet čekam sa uplatom, to je sporo, tu je kraj'] }), 'english');
+test('L21 Croatian text is not French through je, sa and tu, while a short French request is French', () => {
+  assert.equal(detect({ customer: ['Pozdrav, opet čekam sa uplatom, to je sporo, tu je kraj'] }), 'english');
   assert.equal(detect({ customer: ['Je veux fermer, merci'] }), 'french');
 });
