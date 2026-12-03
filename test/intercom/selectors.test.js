@@ -649,9 +649,13 @@ test('language word lists use a Unicode letter boundary, not \\b', () => {
   const win = loadExtension(fx.inboxHtml({ conversation: fx.conversationSpace({ customerText: 'x' }) }));
 
   for (const word of ['olá', 'você', 'já', 'porquê', 'può', 'sì']) {
-    assert.ok(win.langWordRegex(word).test(`teste ${word} teste`), word);
-    assert.ok(!win.langWordRegex(word).test(`teste x${word}x teste`), word);
+    assert.ok(win.textWordSet(`teste ${word} teste`).has(word), word);
+    assert.ok(!win.textWordSet(`teste x${word}x teste`).has(word), word);
+    assert.ok(!win.textWordSet(`teste ${word}1 teste`).has(word), word);
   }
+  assert.ok(win.textWordSet('je dis dank je, merci').has('dank je'));
+  assert.ok(!win.textWordSet('dank  je').has('dank je'));
+  assert.ok(!win.textWordSet('dank, je').has('dank je'));
 });
 
 test('detectLanguageFromConversation keeps Italian ahead of Portuguese on shared accents', () => {

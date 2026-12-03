@@ -1,14 +1,22 @@
-function langWordRegex(word) {
-  return new RegExp(`(?<![\\p{L}\\p{N}])${word}(?![\\p{L}\\p{N}])`, 'u');
-}
+const LANG_PHRASE_LENGTH = Math.max(...[
+  LANG_ENGLISH_WORDS, LANG_FRENCH_WORDS, LANG_GERMAN_WORDS, LANG_ITALIAN_WORDS, LANG_PORTUGUESE_WORDS, LANG_SPANISH_WORDS, LANG_DUTCH_WORDS
+].flat().map(word => word.split(' ').length));
 
-const LANG_ENGLISH_REGEXES = LANG_ENGLISH_WORDS.map(langWordRegex);
-const LANG_FRENCH_REGEXES = LANG_FRENCH_WORDS.map(langWordRegex);
-const LANG_GERMAN_REGEXES = LANG_GERMAN_WORDS.map(langWordRegex);
-const LANG_ITALIAN_REGEXES = LANG_ITALIAN_WORDS.map(langWordRegex);
-const LANG_PORTUGUESE_REGEXES = LANG_PORTUGUESE_WORDS.map(langWordRegex);
-const LANG_SPANISH_REGEXES = LANG_SPANISH_WORDS.map(langWordRegex);
-const LANG_DUTCH_REGEXES = LANG_DUTCH_WORDS.map(langWordRegex);
+function textWordSet(text) {
+  const runs = [...text.matchAll(/[\p{L}\p{N}]+/gu)];
+  const found = new Set();
+  runs.forEach((run, i) => {
+    let phrase = run[0];
+    found.add(phrase);
+    for (let next = i + 1; next < runs.length && next - i < LANG_PHRASE_LENGTH; next += 1) {
+      const gap = text.slice(runs[next - 1].index + runs[next - 1][0].length, runs[next].index);
+      if (gap !== ' ') break;
+      phrase += ` ${runs[next][0]}`;
+      found.add(phrase);
+    }
+  });
+  return found;
+}
 
 const companyKeys = Object.keys(companies);
 const normalizeKey = s => s.toLowerCase().replace(/\s+/g, '');
@@ -51,21 +59,22 @@ function extractCountryFromLocation(location) {
 }
 function scoreLanguages(rawText) {
   const text = (rawText || '').toLowerCase();
-  const count = (regexes) => regexes.filter(re => re.test(text)).length;
-  const matches = (regexes, words) => words.filter((word, i) => regexes[i].test(text));
+  const present = textWordSet(text);
+  const matches = (words) => words.filter(word => present.has(word));
+  const count = (words) => matches(words).length;
   const diacritics = (pattern) => (text.match(pattern) || []).length * 0.5;
 
   const languages = [
-    { language: 'german', matched: matches(LANG_GERMAN_REGEXES, LANG_GERMAN_WORDS), words: count(LANG_GERMAN_REGEXES), chars: diacritics(/[\u00e4\u00f6\u00fc\u00df]/g) },
-    { language: 'french', matched: matches(LANG_FRENCH_REGEXES, LANG_FRENCH_WORDS), words: count(LANG_FRENCH_REGEXES), chars: diacritics(/[\u00eb\u00ef\u00fb]/g) },
-    { language: 'italian', matched: matches(LANG_ITALIAN_REGEXES, LANG_ITALIAN_WORDS), words: count(LANG_ITALIAN_REGEXES), chars: diacritics(/[\u00ec\u00f2]/g) },
-    { language: 'portuguese', matched: matches(LANG_PORTUGUESE_REGEXES, LANG_PORTUGUESE_WORDS), words: count(LANG_PORTUGUESE_REGEXES), chars: diacritics(/[\u00e3\u00f5]/g) },
-    { language: 'spanish', matched: matches(LANG_SPANISH_REGEXES, LANG_SPANISH_WORDS), words: count(LANG_SPANISH_REGEXES), chars: diacritics(/[\u00f1\u00bf\u00a1]/g) },
-    { language: 'dutch', matched: matches(LANG_DUTCH_REGEXES, LANG_DUTCH_WORDS), words: count(LANG_DUTCH_REGEXES), chars: 0 }
+    { language: 'german', matched: matches(LANG_GERMAN_WORDS), words: count(LANG_GERMAN_WORDS), chars: diacritics(/[\u00e4\u00f6\u00fc\u00df]/g) },
+    { language: 'french', matched: matches(LANG_FRENCH_WORDS), words: count(LANG_FRENCH_WORDS), chars: diacritics(/[\u00eb\u00ef\u00fb]/g) },
+    { language: 'italian', matched: matches(LANG_ITALIAN_WORDS), words: count(LANG_ITALIAN_WORDS), chars: diacritics(/[\u00ec\u00f2]/g) },
+    { language: 'portuguese', matched: matches(LANG_PORTUGUESE_WORDS), words: count(LANG_PORTUGUESE_WORDS), chars: diacritics(/[\u00e3\u00f5]/g) },
+    { language: 'spanish', matched: matches(LANG_SPANISH_WORDS), words: count(LANG_SPANISH_WORDS), chars: diacritics(/[\u00f1\u00bf\u00a1]/g) },
+    { language: 'dutch', matched: matches(LANG_DUTCH_WORDS), words: count(LANG_DUTCH_WORDS), chars: 0 }
   ].map(entry => ({ ...entry, score: entry.words + entry.chars }));
 
   return {
-    englishWordCount: count(LANG_ENGLISH_REGEXES),
+    englishWordCount: count(LANG_ENGLISH_WORDS),
     languages,
     totalForeignScore: languages.reduce((sum, entry) => sum + entry.score, 0)
   };
