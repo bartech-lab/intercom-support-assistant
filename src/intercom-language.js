@@ -299,13 +299,25 @@ function detectCustomerLanguage() {
     return conversationLanguage;
   }
 
-  function conversationSupportsLanguage(candidateLanguage) {
+  function getConversationScores() {
     if (conversationScores === undefined) {
       const blocks = conversationClientBlocks();
       conversationScores = blocks.length ? scoreLanguages(blocks.join(' ')).languages : null;
     }
-    if (!conversationScores) return false;
-    const candidate = conversationScores.find(entry => entry.language === candidateLanguage);
+    return conversationScores;
+  }
+
+  function conversationTiesLanguage(candidateLanguage) {
+    const scores = getConversationScores();
+    const best = scores && bestLanguageCandidate(scores);
+    const candidate = scores && scores.find(entry => entry.language === candidateLanguage);
+    return Boolean(best && candidate && candidate.score === best.score && bestLanguageCandidate([candidate]));
+  }
+
+  function conversationSupportsLanguage(candidateLanguage) {
+    const scores = getConversationScores();
+    if (!scores) return false;
+    const candidate = scores.find(entry => entry.language === candidateLanguage);
     if (!candidate) return false;
     if (candidate.chars > 0) return true;
     return candidate.matched.some(word => word.replace(/[^\p{L}]/gu, '').length >= 3);
@@ -366,6 +378,11 @@ function detectCustomerLanguage() {
 
     const convLang = getConversationLanguage();
     if (convLang === candidateLanguage) {
+      return candidateLanguage;
+    }
+
+    if (convLang !== null && conversationTiesLanguage(candidateLanguage)) {
+      debugLog(`[Language Detection] ${source} ${candidateLanguage} ties ${convLang} in the conversation - keeping ${candidateLanguage}`);
       return candidateLanguage;
     }
 

@@ -129,3 +129,9 @@ test('L15 when the customer\'s own words are too few to judge, the email they qu
   const reply = `<div>Ok</div>${quoteHeader('schrieb')}<blockquote>${GERMAN_SHOP_MAIL}</blockquote>`;
   assert.equal(detect({ customer: [reply] }), 'german');
 });
+
+test('L16 a tie between the attribute language and another language keeps the attribute instead of falling back to English', () => {
+  const tied = 'Bonjour et merci. Buongiorno e grazie, il pacco?';
+  assert.equal(detect({ attribute: 'Italian', customer: [tied] }), 'italian');
+  assert.equal(detect({ attribute: 'French', customer: [tied] }), 'french');
+});
