@@ -140,3 +140,9 @@ test('L17 an Italian email without an attribute is Italian, even when French sha
   assert.equal(detect({ customer: ['voglio chiudere il mio account, avete già i miei documenti?'] }), 'italian');
   assert.equal(detect({ customer: ['non capisco: la promozione era valida ma il premio è sparito, avete sbagliato'] }), 'italian');
 });
+
+test('L18 a German email without an attribute is German, while a German device footer or sign-off still decides nothing alone', () => {
+  assert.equal(detect({ customer: ['warum bin ich ausgesperrt? ich möchte mehr bestellen'] }), 'german');
+  assert.equal(detect({ customer: ['Von meinem/meiner Galaxy gesendet'] }), 'english');
+  assert.equal(detect({ customer: ['Please close my account today. Mit freundlichen Grüßen'] }), 'english');
+});
