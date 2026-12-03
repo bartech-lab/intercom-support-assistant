@@ -150,3 +150,7 @@ test('L18 a German email without an attribute is German, while a German device f
 test('L19 a short Spanish request without an attribute is Spanish', () => {
   assert.equal(detect({ customer: ['quiero cerrar todo ya, sin más correos por favor'] }), 'spanish');
 });
+
+test('L20 a Portuguese email without an attribute is Portuguese', () => {
+  assert.equal(detect({ customer: ['Boa noite, peço o encerramento, só isso. Cumprimentos'] }), 'portuguese');
+});
