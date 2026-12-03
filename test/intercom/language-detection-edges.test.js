@@ -135,3 +135,8 @@ test('L16 a tie between the attribute language and another language keeps the at
   assert.equal(detect({ attribute: 'Italian', customer: [tied] }), 'italian');
   assert.equal(detect({ attribute: 'French', customer: [tied] }), 'french');
 });
+
+test('L17 an Italian email without an attribute is Italian, even when French shares its articles', () => {
+  assert.equal(detect({ customer: ['voglio chiudere il mio account, avete già i miei documenti?'] }), 'italian');
+  assert.equal(detect({ customer: ['non capisco: la promozione era valida ma il premio è sparito, avete sbagliato'] }), 'italian');
+});
