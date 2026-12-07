@@ -412,6 +412,14 @@ test('muted reports quiet hours from storage', () => {
   assert.equal(env.pacing.muted(), false);
 });
 
+test('quiet hours switched on with no times stored use the 22:00 to 07:00 the settings show', () => {
+  const env = pacer({ isaAlertQuietEnabled: true });
+  env.clock.now = new Date(2026, 0, 15, 23, 30).getTime();
+  assert.equal(env.pacing.muted(), true);
+  env.clock.now = new Date(2026, 0, 15, 7, 0).getTime();
+  assert.equal(env.pacing.muted(), false);
+});
+
 test('quiet hours default to off, so a stored window alone does not mute', () => {
   const env = pacer({ isaAlertQuietStart: '22:00', isaAlertQuietEnd: '07:00' });
   env.clock.now = new Date(2026, 0, 15, 23, 0).getTime();

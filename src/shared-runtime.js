@@ -326,7 +326,7 @@ function isaAlertsMuted(pacing, now) {
 }
 
 function createAlertPacing({ now, onRepeat }) {
-  const pacing = { repeat: false, repeatMs: isaAlertRepeatMs(), muteUntil: 0, quietHours: { enabled: false, start: '', end: '' } };
+  const pacing = { repeat: false, repeatMs: isaAlertRepeatMs(), muteUntil: 0, quietHours: { enabled: false, start: '22:00', end: '07:00' } };
   const armed = new Map();
   const seenElsewhere = new Map();
   const seenSent = new Map();
@@ -373,8 +373,8 @@ function createAlertPacing({ now, onRepeat }) {
         [ISA_ALERT_PACING_KEYS.repeatMinutes]: ISA_ALERT_REPEAT_DEFAULT_MINUTES,
         [ISA_ALERT_PACING_KEYS.muteUntil]: 0,
         [ISA_ALERT_PACING_KEYS.quietEnabled]: false,
-        [ISA_ALERT_PACING_KEYS.quietStart]: '',
-        [ISA_ALERT_PACING_KEYS.quietEnd]: ''
+        [ISA_ALERT_PACING_KEYS.quietStart]: '22:00',
+        [ISA_ALERT_PACING_KEYS.quietEnd]: '07:00'
       }, values => apply(values || {}));
       if (chrome.storage.onChanged && chrome.storage.onChanged.addListener) {
         chrome.storage.onChanged.addListener((changes, areaName) => {
