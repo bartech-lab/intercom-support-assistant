@@ -252,7 +252,7 @@ test('a user-opened command palette without assign-team options is never typed i
   assert.equal(context.palette().querySelector('input').value, '');
 });
 
-test('while applying, html carries isa-assigning and the injected stylesheet hides the palette', () => {
+test('while applying, html carries isa-assigning and the injected stylesheet hides the palette and its dimmed page backdrop', () => {
   const context = rig();
   start(context);
   assert.equal(context.doc.documentElement.classList.contains('isa-assigning'), true);
@@ -260,7 +260,12 @@ test('while applying, html carries isa-assigning and the injected stylesheet hid
   const rule = /html\.isa-assigning \[data-command-palette\][^{]*\{([^}]*)\}/.exec(css);
   assert.ok(rule);
   assert.match(rule[1], /opacity:\s*0/);
+  const overlay = context.doc.createElement('div');
+  overlay.setAttribute('data-testid', 'dialog-overlay');
+  context.doc.body.appendChild(overlay);
+  assert.equal(context.doc.defaultView.getComputedStyle(overlay).opacity, '0');
   context.runToEnd();
+  assert.notEqual(context.doc.defaultView.getComputedStyle(overlay).opacity, '0');
   assert.equal(context.doc.documentElement.classList.contains('isa-assigning'), false);
 });
 

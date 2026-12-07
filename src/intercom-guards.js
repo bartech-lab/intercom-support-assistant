@@ -15,7 +15,8 @@ const IN_PROGRESS_HIGHLIGHT_CSS = `
 
 const IN_PROGRESS_DOCUMENT_CSS = `${IN_PROGRESS_HIGHLIGHT_CSS}
     html.${ASSIGN_SUPPRESS_CLASS} [data-intercom-target-action-menu="assign-to"],
-    html.${ASSIGN_SUPPRESS_CLASS} [data-command-palette] {
+    html.${ASSIGN_SUPPRESS_CLASS} [data-command-palette],
+    html.${ASSIGN_SUPPRESS_CLASS}:has([data-command-palette]) [data-testid="dialog-overlay"] {
       opacity: 0 !important;
       transition: none !important;
     }
