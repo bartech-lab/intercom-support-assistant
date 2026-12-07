@@ -318,7 +318,7 @@ test('shadow-root re-render refreshes the modern close highlight', async () => {
   assert.equal(header.querySelectorAll('button').length, 1);
 });
 
-test('attribute-row cache session returns fresh rows and clears afterward', () => {
+test('attribute-row cache session reuses rows inside one pass and reads the page again in the next', () => {
   const win = loadExtension(fx.inboxHtml({
     userDetails: fx.userDetailsSection([
       fx.userDetailRow('User id', fx.userIdValue('900111_sample')),
@@ -326,16 +326,19 @@ test('attribute-row cache session returns fresh rows and clears afterward', () =
     ])
   }));
 
-  const [first, second] = win.runWithPassCache(() => [
+  const [email, rows, again] = win.runWithPassCache(() => [
     win.getCustomerEmail(),
-    win.getAttributeRows().length
+    win.getAttributeRows(),
+    win.getAttributeRows()
   ]);
-  assert.equal(first, 'a@example.com');
-  assert.ok(second > 0);
+  assert.equal(email, 'a@example.com');
+  assert.ok(rows.length > 0);
+  assert.equal(again, rows);
 
-  win.document.querySelector('.popover__opener.truncate').textContent = 'b@example.com';
-  const fresh = win.runWithPassCache(() => win.getCustomerEmail());
-  assert.equal(fresh, 'b@example.com');
+  rows[rows.length - 1].remove();
+  const next = win.runWithPassCache(() => win.getAttributeRows());
+  assert.equal(next.length, rows.length - 1);
+  assert.notEqual(win.getAttributeRows(), win.getAttributeRows());
 });
 
 test('isLastPartUnresolvedNote recognizes linked tracker notes when they are last', () => {
