@@ -180,18 +180,128 @@ test('an empty note box leaves both buttons enabled', () => {
   win.close();
 });
 
-test('a typed draft disables both buttons with a hint asking to clear the note box first and leaves the draft untouched', () => {
-  const { win, sendClicks } = load();
+const DRAFT_HTML = '<p>line one</p><p><strong>line two</strong></p>';
+const EMPTY_HTML = '<p class="is-empty"><br></p>';
+const INTERCOM_CLEAR_DELAY_MS = 10;
+
+function intercomAfterSend(win, send, after) {
+  send.addEventListener('click', () => setTimeout(() => after(editorOf(win)), INTERCOM_CLEAR_DELAY_MS));
+}
+
+function intercomClearsEditor(win, send) {
+  intercomAfterSend(win, send, editor => { editor.innerHTML = EMPTY_HTML; });
+}
+
+test('a typed draft leaves both buttons enabled with no hint', () => {
+  const { win } = load();
   typeInto(win, 'half written thought');
   win.refreshQuickNoteButtons();
   quickButtons(win).forEach(button => {
-    assert.equal(button.getAttribute('aria-disabled'), 'true');
-    assert.equal(button.getAttribute('data-isa-hint'), 'Clear the note box first');
-    button.click();
+    assert.equal(button.getAttribute('aria-disabled'), 'false');
+    assert.equal(button.getAttribute('data-isa-hint'), null);
   });
-  assert.equal(editorOf(win).textContent, 'half written thought');
-  assert.equal(sendClicks.length, 0);
   win.close();
+});
+
+test('with a typed draft the note is sent as exactly the quick note text, Added is reported, and the draft returns only after Intercom has emptied the editor', () => withWindow({}, async ({ win, send, sendClicks }) => {
+  intercomClearsEditor(win, send);
+  editorOf(win).innerHTML = DRAFT_HTML;
+  win.refreshQuickNoteButtons();
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => quickButtons(win)[0].textContent === '✓ Added');
+  await until(win, () => editorOf(win).innerHTML === DRAFT_HTML);
+  await pause(INTERCOM_CLEAR_DELAY_MS * 3);
+  assert.equal(editorOf(win).innerHTML, DRAFT_HTML);
+  assert.deepEqual(sendClicks, [REPLY_SENT]);
+}));
+
+test('while a note is being added over a typed draft the other button says to wait for the other note', () => withWindow({ sendEnabling: 'manual' }, async ({ win, send }) => {
+  typeInto(win, 'my draft');
+  win.refreshQuickNoteButtons();
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => quickButtons(win)[0].textContent === 'Adding…');
+  assert.equal(quickButtons(win)[1].getAttribute('aria-disabled'), 'true');
+  assert.equal(quickButtons(win)[1].getAttribute('data-isa-hint'), 'Wait for the other note');
+  assert.equal(quickButtons(win)[0].getAttribute('data-isa-hint'), null);
+  send.removeAttribute('disabled');
+}));
+
+test('if Intercom leaves the quick note text in the editor after adding, the draft is still put back', () => withWindow({}, async ({ win, sendClicks }) => {
+  typeInto(win, 'my draft');
+  win.refreshQuickNoteButtons();
+  buttonLabelled(win, FLOW).click();
+  await until(win, () => quickButtons(win)[1].textContent === '✓ Added');
+  await until(win, () => editorOf(win).innerHTML === '<p>my draft</p>');
+  assert.deepEqual(sendClicks, [FLOW]);
+}));
+
+test('when Intercom empties the editor only after the draft was put back, the draft is put back again', () => withWindow({}, async ({ win }) => {
+  typeInto(win, 'my draft');
+  win.refreshQuickNoteButtons();
+  buttonLabelled(win, FLOW).click();
+  await until(win, () => editorOf(win).innerHTML === '<p>my draft</p>');
+  editorOf(win).innerHTML = '<p></p>';
+  await until(win, () => editorOf(win).innerHTML === '<p>my draft</p>');
+}));
+
+test('text the teammate typed into the editor after the note was added is not overwritten by the draft', () => withWindow({}, async ({ win, send }) => {
+  intercomAfterSend(win, send, editor => { editor.innerHTML = '<p>typed afterwards</p>'; });
+  typeInto(win, 'my draft');
+  win.refreshQuickNoteButtons();
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => quickButtons(win)[0].textContent === '✓ Added');
+  await until(win, () => editorOf(win).textContent === 'typed afterwards');
+  await pause(INTERCOM_CLEAR_DELAY_MS * 3);
+  assert.equal(editorOf(win).innerHTML, '<p>typed afterwards</p>');
+}));
+
+test('if the send button never becomes enabled the typed draft is put back, nothing is clicked, and the button reads Not added, try again', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks }) => {
+  editorOf(win).innerHTML = DRAFT_HTML;
+  win.refreshQuickNoteButtons();
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => quickButtons(win)[0].textContent === 'Not added, try again');
+  await until(win, () => editorOf(win).innerHTML === DRAFT_HTML);
+  assert.equal(sendClicks.length, 0);
+}));
+
+test('when the note never shows in the thread the typed draft is still put back', () => withWindow({ posting: 'never' }, async ({ win, send, sendClicks }) => {
+  intercomClearsEditor(win, send);
+  editorOf(win).innerHTML = DRAFT_HTML;
+  win.refreshQuickNoteButtons();
+  buttonLabelled(win, FLOW).click();
+  await until(win, () => quickButtons(win)[1].textContent === 'Check the thread');
+  await until(win, () => editorOf(win).innerHTML === DRAFT_HTML);
+  assert.equal(sendClicks.length, 1);
+}));
+
+test('with an empty note box nothing is put back after sending', () => withWindow({}, async ({ win, send }) => {
+  intercomClearsEditor(win, send);
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => quickButtons(win)[0].textContent === '✓ Added');
+  await until(win, () => editorOf(win).innerHTML === EMPTY_HTML);
+  await pause(INTERCOM_CLEAR_DELAY_MS * 3);
+  assert.equal(editorOf(win).innerHTML, EMPTY_HTML);
+}));
+
+const ATTACHMENT_CASES = [
+  ['an image', '<p>text</p><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">'],
+  ['an attachment element', '<p>text</p><div data-attachment="file-1"></div>']
+];
+
+ATTACHMENT_CASES.forEach(([name, html]) => {
+  test(`a note box holding ${name} blocks both buttons with the remove-attachment hint and clicking does nothing`, () => {
+    const { win, sendClicks } = load();
+    editorOf(win).innerHTML = html;
+    win.refreshQuickNoteButtons();
+    quickButtons(win).forEach(button => {
+      assert.equal(button.getAttribute('aria-disabled'), 'true');
+      assert.equal(button.getAttribute('data-isa-hint'), 'Remove the picture or file from your note first');
+      button.click();
+    });
+    assert.equal(editorOf(win).innerHTML, html);
+    assert.equal(sendClicks.length, 0);
+    win.close();
+  });
 });
 
 test('clearing the draft re-enables the buttons after a refresh', () => {

@@ -261,7 +261,7 @@ Tests:
 
 ## Quick note buttons
 
-"Reply sent" and "Flow" buttons in the note composer's top row. A click puts that text in an empty note box and presses Intercom's own Add note button. The button reads Added only once a matching note appears in the thread, and stays unusable while a note is being typed, with a short hint saying why.
+"Reply sent" and "Flow" buttons in the note composer's top row. A click puts that text in the note box and presses Intercom's own Add note button. The button reads Added only once a matching note appears in the thread. A note being typed is kept: it is put back once Intercom empties the box, and never written over text typed in the meantime. Only a picture or file in the note box makes the buttons unusable, with a short hint saying why.
 
 Source: `src/intercom-quick-notes.js`.
 

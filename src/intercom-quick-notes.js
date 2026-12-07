@@ -9,7 +9,8 @@ const QUICK_NOTE_POLL_MS = 100;
 const QUICK_NOTE_SEND_READY_MS = 2000;
 const QUICK_NOTE_CONFIRM_MS = 10000;
 const QUICK_NOTE_RESULT_MS = 2500;
-const QUICK_NOTE_EMPTY_HINT = 'Clear the note box first';
+const QUICK_NOTE_LATE_CLEAR_MS = 1500;
+const QUICK_NOTE_EMPTY_HINT = 'Remove the picture or file from your note first';
 const QUICK_NOTE_BUSY_HINT = 'Wait for the other note';
 const QUICK_NOTE_HINT_ATTRIBUTE = 'data-isa-hint';
 const QUICK_NOTE_CSS = `
@@ -119,6 +120,19 @@ function quickNoteEditorEmpty(editor) {
   return Boolean(editor) && !editor.textContent.trim() && !editor.querySelector('img, [data-attachment]');
 }
 
+function quickNoteEditorUsable(editor) {
+  return Boolean(editor) && !editor.querySelector('img, [data-attachment]');
+}
+
+function restoreQuickNoteDraft(header, draft, text) {
+  if (draft === null || !header.isConnected) return;
+  const { editor } = quickNoteComposer(header);
+  if (!editor) return;
+  const current = editor.textContent.trim();
+  if (current && current !== text) return;
+  editor.innerHTML = draft;
+}
+
 function quickNoteThreadCount(text) {
   return queryAllIntercom('[data-part-text="true"]')
     .filter(part => part.textContent.trim() === text).length;
@@ -168,7 +182,8 @@ async function postQuickNote(button) {
   const header = quickNoteSurface();
   if (!header || quickNoteInFlight || !QUICK_NOTE_TEXTS.includes(text)) return;
   const { editor } = quickNoteComposer(header);
-  if (!quickNoteEditorEmpty(editor)) return;
+  if (!quickNoteEditorUsable(editor)) return;
+  const draft = quickNoteEditorEmpty(editor) ? null : editor.innerHTML;
 
   const conversationId = getConversationId();
   const before = quickNoteThreadCount(text);
@@ -193,13 +208,19 @@ async function postQuickNote(button) {
   }, QUICK_NOTE_SEND_READY_MS);
 
   if (!sendButton) {
-    if (editor.isConnected && editor.textContent.trim() === text) editor.innerHTML = '<p></p>';
+    if (editor.isConnected && editor.textContent.trim() === text) editor.innerHTML = draft === null ? '<p></p>' : draft;
     finish('failed');
     return;
   }
 
   sendButton.click();
   const confirmed = await quickNoteWait(() => quickNoteThreadCount(text) > before, QUICK_NOTE_CONFIRM_MS);
+  if (draft !== null) {
+    await quickNoteWait(() => !quickNoteComposer(header).editor?.textContent.trim(), confirmed ? QUICK_NOTE_SEND_READY_MS : 0);
+    restoreQuickNoteDraft(header, draft, text);
+    const cleared = await quickNoteWait(() => !quickNoteComposer(header).editor?.textContent.trim(), QUICK_NOTE_LATE_CLEAR_MS);
+    if (cleared) restoreQuickNoteDraft(header, draft, text);
+  }
   finish(confirmed ? 'added' : 'unconfirmed');
 }
 
@@ -247,7 +268,7 @@ function refreshQuickNoteButtons() {
       if (picker) picker.after(group);
       else header.prepend(group);
     }
-    const empty = quickNoteEditorEmpty(quickNoteComposer(header).editor);
+    const empty = quickNoteEditorUsable(quickNoteComposer(header).editor);
     group.querySelectorAll(`.${QUICK_NOTE_BUTTON_CLASS}`).forEach((button) => {
       const busy = Boolean(quickNoteInFlight);
       const blocked = busy ? quickNoteInFlight.button !== button : !empty;
