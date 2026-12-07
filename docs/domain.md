@@ -269,6 +269,16 @@ Tests:
 
 - `test/intercom/quick-notes.test.js`
 
+## New conversation from this inbox
+
+In a brand team inbox conversation the header shows "New from <brand>". It opens Intercom's new conversation page for the same customer, inside the page, and reloads only if Intercom has not drawn the draft within 2.5 s. The origin (workspace, customer, sender address) is kept in `sessionStorage` for 30 minutes. When the new conversation page's recipient is that customer, from the button or from Intercom's own New conversation, the extension picks the brand's From address by its exact email, at most twice, 1.5 s apart, then shows "From not set". A sender picked by hand afterwards is left alone. The existing sender-to-Team-Inbox sync then sets the Team Inbox.
+
+Source: `src/intercom-new-conversation.js`; chip text in `src/intercom-composer.js` (`newConversationOriginStatus`).
+
+Tests:
+
+- `test/intercom/new-conversation-origin.test.js`
+
 ## DOM access, observer and boot
 
 Shared selectors and state, sidebar reads, anchor health, and the observer passes. See [architecture](architecture.md#observer-passes).

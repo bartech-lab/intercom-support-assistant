@@ -60,6 +60,7 @@ test('the build ships the Intercom page hook as an isolated MAIN-world block', (
       'intercom-temporary-notes-ui.js',
       'intercom-note-runtime.js',
       'intercom-quick-notes.js',
+      'intercom-new-conversation.js',
       'intercom-boot.js'
     ],
     `${dist} isolated Intercom order is unchanged`);

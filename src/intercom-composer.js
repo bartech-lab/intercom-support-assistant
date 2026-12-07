@@ -667,7 +667,7 @@ function signatureStatusTarget() {
   const editor = detectActualTextField();
   if (!editor || getComposerMode(editor) !== 'email') return null;
 
-  if (onDraft) return draftSenderStatus() || draftTeamInboxStatus();
+  if (onDraft) return draftSenderStatus() || newConversationOriginStatus() || draftTeamInboxStatus();
 
   const inboxInfo = detectInboxType();
   if (!inboxInfo) return null;

@@ -63,6 +63,7 @@
         "intercom-temporary-notes-ui.js",
         "intercom-note-runtime.js",
         "intercom-quick-notes.js",
+        "intercom-new-conversation.js",
         "intercom-boot.js"
       ]
     }

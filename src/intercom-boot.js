@@ -117,9 +117,11 @@ const observer = new MutationObserver((mutations) => {
       safeExecute(refreshDuplicateCustomerHighlights, 'MutationObserver refreshDuplicateCustomerHighlights');
       safeExecute(refreshSupportOriginHighlights, 'MutationObserver refreshSupportOriginHighlights');
       safeExecute(syncTeamInboxFromSender, 'MutationObserver syncTeamInboxFromSender');
+      safeExecute(applyNewConversationOrigin, 'MutationObserver applyNewConversationOrigin');
       safeExecute(refreshComposerLanguageState, 'MutationObserver refreshComposerLanguageState');
       safeExecute(refreshSignatureStatus, 'MutationObserver refreshSignatureStatus');
       safeExecute(refreshQuickNoteButtons, 'MutationObserver refreshQuickNoteButtons');
+      safeExecute(refreshNewConversationButton, 'MutationObserver refreshNewConversationButton');
       safeExecute(refreshIntercomAttachments, 'MutationObserver refreshIntercomAttachments');
       safeExecute(refreshTemporaryNoteControls, 'MutationObserver refreshTemporaryNoteControls');
       safeExecute(refreshTemporaryNoteFooters, 'MutationObserver refreshTemporaryNoteFooters');
@@ -147,6 +149,8 @@ const observer = new MutationObserver((mutations) => {
         safeExecute(refreshComposerLanguageState, 'trailing refreshComposerLanguageState');
         safeExecute(refreshSignatureStatus, 'trailing refreshSignatureStatus');
         safeExecute(refreshQuickNoteButtons, 'trailing refreshQuickNoteButtons');
+        safeExecute(refreshNewConversationButton, 'trailing refreshNewConversationButton');
+        safeExecute(applyNewConversationOrigin, 'trailing applyNewConversationOrigin');
         safeExecute(refreshIntercomAttachments, 'trailing refreshIntercomAttachments');
         safeExecute(refreshTemporaryNoteControls, 'trailing refreshTemporaryNoteControls');
         safeExecute(refreshTemporaryNoteFooters, 'trailing refreshTemporaryNoteFooters');

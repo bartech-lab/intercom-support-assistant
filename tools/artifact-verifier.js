@@ -34,6 +34,7 @@ const REQUIRED_FILES = [
   'intercom-temporary-notes-ui.js',
   'intercom-note-runtime.js',
   'intercom-quick-notes.js',
+  'intercom-new-conversation.js',
   'intercom-boot.js',
   'signatures-data.js',
   'background.js',
@@ -79,6 +80,7 @@ const SCRIPT_FILES = [
   'intercom-temporary-notes-ui.js',
   'intercom-note-runtime.js',
   'intercom-quick-notes.js',
+  'intercom-new-conversation.js',
   'intercom-boot.js',
   'signatures-data.js',
   'background.js',
@@ -310,6 +312,7 @@ function validateManifest(results, artifactDir) {
     'intercom-temporary-notes-ui.js',
     'intercom-note-runtime.js',
     'intercom-quick-notes.js',
+    'intercom-new-conversation.js',
     'intercom-boot.js'
   ];
   const runtimeContentScript = (manifest.content_scripts || [])
