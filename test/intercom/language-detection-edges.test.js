@@ -80,10 +80,11 @@ test('L8 a low-confidence note makes the stream defer to the customer message', 
   assert.equal(detect({ stream, customer }), 'german');
 });
 
-const detectAt = (location, customer = []) => {
+const detectAt = (location, customer = [], attribute) => {
+  const attrs = attribute ? [fx.conversationAttrRow('language', 'Language', attribute)] : [];
   const space = `<div data-intercom-target="conversation-space">${customer.map(customerBlock).join('')}</div>`;
   const win = loadExtension(fx.inboxHtml({
-    sidebar: fx.sidebarSection({ teamInbox: 'Support Brightwell', conversationAttrs: [] }),
+    sidebar: fx.sidebarSection({ teamInbox: 'Support Brightwell', conversationAttrs: attrs }),
     userDetails: fx.userDetailsSection([fx.userDetailRow('Location', `<span class="truncate">${location}</span>`)]),
     conversation: space
   }), { scripts: INTERCOM_LANGUAGE_SCRIPTS });
@@ -158,4 +159,46 @@ test('L20 a Portuguese email without an attribute is Portuguese', () => {
 test('L21 Croatian text is not French through je, sa and tu, while a short French request is French', () => {
   assert.equal(detect({ customer: ['Pozdrav, opet čekam sa uplatom, to je sporo, tu je kraj'] }), 'english');
   assert.equal(detect({ customer: ['Je veux fermer, merci'] }), 'french');
+});
+
+const headerOfLength = (length) => {
+  const tail = ' <a href="mailto:help@shop.example">help@shop.example</a> wrote:';
+  const visibleTail = ' help@shop.example wrote:';
+  return `<div>${'x'.repeat(length - visibleTail.length)}${tail}</div>`;
+};
+
+const OWN_ENGLISH = 'Please close my account, I do not want to order anything any more.';
+
+test('L22 a quote header of 300 characters cuts the quoted mail, one of 301 does not', () => {
+  const own = `<div>${OWN_ENGLISH}</div>`;
+  assert.equal(detect({ customer: [`${own}${headerOfLength(300)}<div>${GERMAN_SHOP_MAIL}</div>`] }), 'english');
+  assert.equal(detect({ customer: [`${own}${headerOfLength(301)}<div>${GERMAN_SHOP_MAIL}</div>`] }), 'german');
+});
+
+test('L23 five hidden preview characters cut the quoted mail, four do not', () => {
+  assert.equal(detect({ customer: [`<div>${OWN_ENGLISH} ${'\u2800'.repeat(5)} ${GERMAN_SHOP_MAIL}</div>`] }), 'english');
+  assert.equal(detect({ customer: [`<div>${OWN_ENGLISH} ${'\u2800'.repeat(4)} ${GERMAN_SHOP_MAIL}</div>`] }), 'german');
+});
+
+test('L24 a block with an address but no trailing colon cuts nothing from the customer\'s own words', () => {
+  const reply = '<div>Hello, I am writing to you about my order.</div><div>meine E-Mail ist <a href="mailto:help@shop.example">help@shop.example</a></div><div>Bitte stornieren Sie meine Bestellung sofort, ich möchte nichts mehr kaufen und nichts mehr bekommen.</div>';
+  assert.equal(detect({ customer: [reply] }), 'german');
+});
+
+test('L25 a blockquote is quoted text even without a quote header before it', () => {
+  const reply = `<div>${OWN_ENGLISH}</div><blockquote>${GERMAN_SHOP_MAIL}</blockquote>`;
+  assert.equal(detect({ customer: [reply] }), 'english');
+});
+
+test('L26 with no customer messages the location language beats a different attribute language', () => {
+  assert.equal(detectAt('Rome, Italy', [], 'French'), 'italian');
+});
+
+test('L27 an attribute language that ties the best score without two matched words does not win the tie', () => {
+  const text = 'bonjour et merci und äöüß';
+  const win = bare(`${BASE}123`);
+  const scores = Object.fromEntries(win.scoreLanguages(text).languages.map((item) => [item.language, item]));
+  assert.equal(scores.german.score, scores.french.score);
+  assert.equal(scores.german.words, 1);
+  assert.equal(detect({ attribute: 'German', customer: [text] }), 'english');
 });
