@@ -62,6 +62,7 @@
         "intercom-note-cleanup.js",
         "intercom-temporary-notes-ui.js",
         "intercom-note-runtime.js",
+        "intercom-quick-notes.js",
         "intercom-boot.js"
       ]
     }

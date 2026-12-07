@@ -259,6 +259,16 @@ Tests:
 - `test/intercom/attachments.test.js`
 - `test/support/fixtures-attachments.js`
 
+## Quick note buttons
+
+"Reply sent" and "Flow" buttons in the note composer's top row. A click puts that text in an empty note box and presses Intercom's own Add note button. The button reads Added only once a matching note appears in the thread, and stays unusable while a note is being typed, with a short hint saying why.
+
+Source: `src/intercom-quick-notes.js`.
+
+Tests:
+
+- `test/intercom/quick-notes.test.js`
+
 ## DOM access, observer and boot
 
 Shared selectors and state, sidebar reads, anchor health, and the observer passes. See [architecture](architecture.md#observer-passes).

@@ -1,0 +1,308 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { loadExtension, makeChromeStub } = require('../support/helpers');
+
+const ORIGIN = 'https://app.intercom.com';
+const CONVERSATION_URL = `${ORIGIN}/a/inbox/abc/inbox/team/123/conversation/456`;
+const OTHER_CONVERSATION_URL = `${ORIGIN}/a/inbox/abc/inbox/team/123/conversation/789`;
+const NEW_CONVERSATION_URL = `${ORIGIN}/a/inbox/abc/inbox/new-conversation`;
+const TIME_SCALE = 100;
+const WAIT_LIMIT_MS = 800;
+const REPLY_SENT = 'Reply sent';
+const FLOW = 'Flow';
+
+function composerMarkup(mode) {
+  const sendLabel = mode === 'Note' ? 'Add note' : 'Send';
+  return `<div data-testid="composer-orchestrator" data-conversation-reply-composer data-note-surface data-conversation-id="456">
+  <div data-recipient-section="true"><div class="flex w-full flex-col"><div class="flex flex-row items-center">
+    <div class="flex items-center gap-1" data-testid="composer-header">
+      <div class="-ml-1" data-testid="pane-picker"><button type="button" data-testid="dropdown-menu-trigger"><svg></svg><span>${mode}</span><svg></svg></button></div>
+      <div class="ml-auto flex items-center"></div>
+    </div>
+  </div></div></div>
+  <div data-testid="composer-editor-area">
+    <div contenteditable="true" role="textbox" class="tiptap ProseMirror"><p class="is-empty"><br></p></div>
+  </div>
+  <div data-testid="composer-actions-bar">
+    <div data-testid="send-button-container"><button type="button" disabled data-testid="send-button"><span>${sendLabel}</span></button></div>
+  </div>
+</div>`;
+}
+
+function pageMarkup(existingParts) {
+  const parts = existingParts.map(text => `<div data-part-text="true">${text}</div>`).join('');
+  return `<!doctype html><html><body><div id="stream">${parts}</div><div id="teammate-app-react"></div></body></html>`;
+}
+
+function shadow(win) {
+  return win.document.getElementById('teammate-app-react').shadowRoot;
+}
+
+function editorOf(win) {
+  return shadow(win).querySelector('[contenteditable="true"]');
+}
+
+function sendButtonOf(win) {
+  return shadow(win).querySelector('[data-testid="send-button"]');
+}
+
+function groupOf(win) {
+  return shadow(win).querySelector('[role="group"][aria-label="Quick notes"]');
+}
+
+function quickButtons(win) {
+  const group = groupOf(win);
+  return group ? [...group.querySelectorAll('button')] : [];
+}
+
+function labels(win) {
+  return quickButtons(win).map(button => button.textContent);
+}
+
+function buttonLabelled(win, label) {
+  return quickButtons(win).find(button => button.textContent === label);
+}
+
+function typeInto(win, text) {
+  editorOf(win).innerHTML = text ? `<p>${text}</p>` : '<p class="is-empty"><br></p>';
+}
+
+function postPart(win, text) {
+  const part = win.document.createElement('div');
+  part.setAttribute('data-part-text', 'true');
+  part.textContent = text;
+  win.document.getElementById('stream').appendChild(part);
+}
+
+function load({ mode = 'Note', url = CONVERSATION_URL, existingParts = [], sendEnabling = 'auto', posting = 'on-send' } = {}) {
+  const chrome = makeChromeStub();
+  const win = loadExtension(pageMarkup(existingParts), {
+    url,
+    chromeStub: chrome,
+    beforeScripts(w) {
+      w.document.getElementById('teammate-app-react').attachShadow({ mode: 'open' }).innerHTML = composerMarkup(mode);
+    }
+  });
+  const nativeSetTimeout = win.setTimeout;
+  win.setTimeout = (callback, delayMs = 0, ...args) => nativeSetTimeout(callback, delayMs / TIME_SCALE, ...args);
+
+  const realNow = win.Date.now.bind(win.Date);
+  const startedAt = realNow();
+  win.Date.now = () => startedAt + (realNow() - startedAt) * TIME_SCALE;
+
+  const sendClicks = [];
+  const send = sendButtonOf(win);
+  send.addEventListener('click', () => {
+    sendClicks.push(editorOf(win).textContent);
+    if (posting === 'on-send') postPart(win, editorOf(win).textContent);
+  });
+  if (sendEnabling === 'auto') {
+    new win.MutationObserver(() => {
+      if (editorOf(win).textContent.trim()) send.removeAttribute('disabled');
+      else send.setAttribute('disabled', '');
+    }).observe(editorOf(win), { childList: true, subtree: true, characterData: true });
+  }
+  win.refreshQuickNoteButtons();
+  return { win, sendClicks, send };
+}
+
+async function until(win, condition) {
+  const deadline = Date.now() + WAIT_LIMIT_MS;
+  while (Date.now() < deadline) {
+    if (condition()) return;
+    await new Promise(resolve => setTimeout(resolve, 2));
+  }
+  assert.fail('condition was not met within the wait limit');
+}
+
+async function pause(ms) {
+  await new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function withWindow(options, body) {
+  const ctx = load(options);
+  return Promise.resolve().then(() => body(ctx)).finally(() => ctx.win.close());
+}
+
+test('in Note mode on a conversation page the Reply sent and Flow buttons appear in that order inside a labelled group right after the pane picker', () => {
+  const { win } = load();
+  const group = groupOf(win);
+  assert.ok(group);
+  assert.equal(group.previousElementSibling, shadow(win).querySelector('[data-testid="pane-picker"]'));
+  assert.equal(group.parentElement, shadow(win).querySelector('[data-testid="composer-header"]'));
+  assert.deepEqual(labels(win), [REPLY_SENT, FLOW]);
+  quickButtons(win).forEach(button => {
+    assert.equal(button.tagName, 'BUTTON');
+    assert.equal(button.getAttribute('type'), 'button');
+  });
+  win.close();
+});
+
+test('repeated refreshes never duplicate the group or its buttons', () => {
+  const { win } = load();
+  win.refreshQuickNoteButtons();
+  win.refreshQuickNoteButtons();
+  win.refreshQuickNoteButtons();
+  assert.equal(shadow(win).querySelectorAll('[aria-label="Quick notes"]').length, 1);
+  assert.equal(quickButtons(win).length, 2);
+  win.close();
+});
+
+test('in Email mode no quick note buttons are shown', () => {
+  const { win } = load({ mode: 'Email' });
+  assert.equal(groupOf(win), null);
+  win.close();
+});
+
+test('on the New Conversation view no quick note buttons are shown even in Note mode', () => {
+  const { win } = load({ url: NEW_CONVERSATION_URL });
+  assert.equal(groupOf(win), null);
+  win.close();
+});
+
+test('switching the pane picker from Note to Email removes the buttons and switching back restores them once', () => {
+  const { win } = load();
+  const label = shadow(win).querySelector('[data-testid="pane-picker"] span');
+  label.textContent = 'Email';
+  win.refreshQuickNoteButtons();
+  assert.equal(groupOf(win), null);
+  label.textContent = 'Note';
+  win.refreshQuickNoteButtons();
+  assert.deepEqual(labels(win), [REPLY_SENT, FLOW]);
+  win.close();
+});
+
+test('an empty note box leaves both buttons enabled', () => {
+  const { win } = load();
+  quickButtons(win).forEach(button => assert.equal(button.getAttribute('aria-disabled'), 'false'));
+  win.close();
+});
+
+test('a typed draft disables both buttons with a hint asking to clear the note box first and leaves the draft untouched', () => {
+  const { win, sendClicks } = load();
+  typeInto(win, 'half written thought');
+  win.refreshQuickNoteButtons();
+  quickButtons(win).forEach(button => {
+    assert.equal(button.getAttribute('aria-disabled'), 'true');
+    assert.equal(button.getAttribute('data-isa-hint'), 'Clear the note box first');
+    button.click();
+  });
+  assert.equal(editorOf(win).textContent, 'half written thought');
+  assert.equal(sendClicks.length, 0);
+  win.close();
+});
+
+test('clearing the draft re-enables the buttons after a refresh', () => {
+  const { win } = load();
+  typeInto(win, 'draft');
+  win.refreshQuickNoteButtons();
+  typeInto(win, '');
+  win.refreshQuickNoteButtons();
+  quickButtons(win).forEach(button => {
+    assert.equal(button.getAttribute('aria-disabled'), 'false');
+    assert.equal(button.getAttribute('data-isa-hint'), null);
+  });
+  win.close();
+});
+
+test('clicking Reply sent puts exactly that text in the editor, clicks send once Intercom enables it, and reports Added', () => withWindow({}, async ({ win, sendClicks }) => {
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => quickButtons(win)[0].textContent === '✓ Added');
+  assert.deepEqual(sendClicks, [REPLY_SENT]);
+}));
+
+test('clicking Flow sends exactly the text Flow and shows Added on that button only', () => withWindow({}, async ({ win, sendClicks }) => {
+  buttonLabelled(win, FLOW).click();
+  await until(win, () => quickButtons(win).some(b => b.textContent === '✓ Added'));
+  assert.deepEqual(sendClicks, [FLOW]);
+  assert.equal(quickButtons(win)[1].textContent, '✓ Added');
+  assert.equal(quickButtons(win)[0].textContent, REPLY_SENT);
+}));
+
+test('while waiting for Intercom to enable send the clicked button reads Adding and the other button is disabled', () => withWindow({ sendEnabling: 'manual' }, async ({ win, send }) => {
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => quickButtons(win)[0].textContent === 'Adding…');
+  assert.equal(quickButtons(win)[1].getAttribute('aria-disabled'), 'true');
+  assert.equal(quickButtons(win)[1].getAttribute('data-isa-hint'), 'Wait for the other note');
+  assert.equal(quickButtons(win)[0].getAttribute('data-isa-hint'), null);
+  assert.equal(editorOf(win).textContent, REPLY_SENT);
+  send.removeAttribute('disabled');
+}));
+
+test('the send button is not clicked before Intercom enables it', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, send }) => {
+  buttonLabelled(win, FLOW).click();
+  await pause(10);
+  assert.equal(sendClicks.length, 0);
+  send.removeAttribute('disabled');
+  await until(win, () => sendClicks.length === 1);
+  assert.deepEqual(sendClicks, [FLOW]);
+}));
+
+test('an identical note already in the thread before the click does not count as success when no new note appears', () => withWindow({ existingParts: [REPLY_SENT], posting: 'never' }, async ({ win, sendClicks }) => {
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => sendClicks.length === 1);
+  await pause(60);
+  assert.equal(quickButtons(win).some(b => b.textContent === '✓ Added'), false);
+  await until(win, () => quickButtons(win)[0].textContent === 'Check the thread');
+}));
+
+test('an identical note already in the thread does not stop a second new note from being confirmed', () => withWindow({ existingParts: [REPLY_SENT] }, async ({ win }) => {
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => quickButtons(win)[0].textContent === '✓ Added');
+}));
+
+test('a new note with different text does not confirm the clicked button', () => withWindow({ posting: 'never' }, async ({ win, sendClicks }) => {
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => sendClicks.length === 1);
+  postPart(win, 'Reply sent later');
+  await pause(60);
+  assert.equal(quickButtons(win).some(b => b.textContent === '✓ Added'), false);
+  await until(win, () => quickButtons(win)[0].textContent === 'Check the thread');
+}));
+
+test('the Added label returns to the original label after the confirmation delay', () => withWindow({}, async ({ win }) => {
+  buttonLabelled(win, FLOW).click();
+  await until(win, () => quickButtons(win)[1].textContent === '✓ Added');
+  await until(win, () => quickButtons(win)[1].textContent === FLOW);
+  assert.deepEqual(labels(win), [REPLY_SENT, FLOW]);
+}));
+
+test('if the send button never becomes enabled it is not clicked, the editor is emptied, and the button reads Not added, try again', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks }) => {
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => quickButtons(win)[0].textContent === 'Not added, try again');
+  assert.equal(sendClicks.length, 0);
+  assert.equal(editorOf(win).textContent, '');
+}));
+
+test('after a failed add the button returns to its label', () => withWindow({ sendEnabling: 'manual' }, async ({ win }) => {
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => quickButtons(win)[0].textContent === 'Not added, try again');
+  await until(win, () => quickButtons(win)[0].textContent === REPLY_SENT);
+}));
+
+test('a failed add does not empty a draft the teammate typed over the quick note while waiting', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks }) => {
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => editorOf(win).textContent === REPLY_SENT);
+  typeInto(win, 'my own words');
+  await until(win, () => quickButtons(win).some(b => b.textContent === 'Not added, try again'));
+  assert.equal(editorOf(win).textContent, 'my own words');
+  assert.equal(sendClicks.length, 0);
+}));
+
+test('when the send is clicked but no matching note appears the button reads Check the thread and never Added', () => withWindow({ posting: 'never' }, async ({ win, sendClicks }) => {
+  buttonLabelled(win, FLOW).click();
+  await until(win, () => quickButtons(win)[1].textContent === 'Check the thread');
+  assert.equal(sendClicks.length, 1);
+}));
+
+test('a conversation change while waiting for the send button means the send button is never clicked', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, send }) => {
+  buttonLabelled(win, REPLY_SENT).click();
+  await until(win, () => editorOf(win).textContent === REPLY_SENT);
+  win.history.pushState({}, '', OTHER_CONVERSATION_URL);
+  send.removeAttribute('disabled');
+  await pause(60);
+  assert.equal(sendClicks.length, 0);
+}));
+

@@ -119,6 +119,7 @@ const observer = new MutationObserver((mutations) => {
       safeExecute(syncTeamInboxFromSender, 'MutationObserver syncTeamInboxFromSender');
       safeExecute(refreshComposerLanguageState, 'MutationObserver refreshComposerLanguageState');
       safeExecute(refreshSignatureStatus, 'MutationObserver refreshSignatureStatus');
+      safeExecute(refreshQuickNoteButtons, 'MutationObserver refreshQuickNoteButtons');
       safeExecute(refreshIntercomAttachments, 'MutationObserver refreshIntercomAttachments');
       safeExecute(refreshTemporaryNoteControls, 'MutationObserver refreshTemporaryNoteControls');
       safeExecute(refreshTemporaryNoteFooters, 'MutationObserver refreshTemporaryNoteFooters');
@@ -145,6 +146,7 @@ const observer = new MutationObserver((mutations) => {
         safeExecute(refreshSupportOriginHighlights, 'trailing refreshSupportOriginHighlights');
         safeExecute(refreshComposerLanguageState, 'trailing refreshComposerLanguageState');
         safeExecute(refreshSignatureStatus, 'trailing refreshSignatureStatus');
+        safeExecute(refreshQuickNoteButtons, 'trailing refreshQuickNoteButtons');
         safeExecute(refreshIntercomAttachments, 'trailing refreshIntercomAttachments');
         safeExecute(refreshTemporaryNoteControls, 'trailing refreshTemporaryNoteControls');
         safeExecute(refreshTemporaryNoteFooters, 'trailing refreshTemporaryNoteFooters');
