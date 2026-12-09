@@ -314,20 +314,20 @@ test('characterization: a busy panel disables both dropdowns, closes an open lis
   }
 });
 
-test('characterization: without a host surface the list uses the built-in light colours', () => {
+test('characterization: without a host surface the list uses the shared colour tokens', () => {
   const { win, panel, ui } = ready();
   const layer = openMenu(win, panel.choice);
   const probe = win.document.createElement('div');
   const colour = (value) => { probe.style.background = value; return probe.style.background; };
-  assert.equal(layer.style.background, colour('#ffffff'));
-  assert.equal(layer.style.border, '1px solid rgb(200, 200, 200)');
+  assert.equal(layer.style.background, 'var(--isa-surface)');
+  assert.equal(layer.style.border, '1px solid var(--isa-hairline)');
   const rows = optionRows(layer);
   const active = rows.find(row => row.getAttribute('aria-selected') === 'true');
   const idle = rows.find(row => row.getAttribute('aria-selected') === 'false');
-  assert.equal(active.style.background, colour('#1a73e8'));
-  assert.equal(active.style.color, 'rgb(255, 255, 255)');
+  assert.equal(active.style.background, 'var(--isa-accent)');
+  assert.equal(active.style.color, 'var(--isa-accent-ink)');
   assert.equal(idle.style.background, colour('transparent'));
-  assert.equal(idle.style.color, 'rgb(17, 17, 17)');
+  assert.equal(idle.style.color, 'var(--isa-ink)');
   assert.equal(ui.openMenuLayer(), layer);
 });
 

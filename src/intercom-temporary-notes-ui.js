@@ -70,7 +70,7 @@ function createTemporaryNoteSelect({ label, items, onChange, onOpen }) {
     onCommit: value => control.onChange(value)
   });
   control.onChange = onChange;
-  control.theme = { background: '#ffffff', text: '#111111', border: '#c8c8c8', activeBackground: '#1a73e8', activeText: '#ffffff' };
+  control.theme = { background: 'var(--isa-surface)', text: 'var(--isa-ink)', border: 'var(--isa-hairline)', activeBackground: 'var(--isa-accent)', activeText: 'var(--isa-accent-ink)' };
   control.applyTheme = (theme) => {
     control.theme = theme;
     control.trigger.style.background = theme.background;

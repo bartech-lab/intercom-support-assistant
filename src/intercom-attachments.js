@@ -111,7 +111,10 @@
     @media (prefers-reduced-motion: reduce) {
       .${HIGHLIGHT_CLASS} { animation: none; outline: 2px solid var(--isa-warn); outline-offset: -2px; }
     }
-    @keyframes isa-attachment-highlight { 0%, 55% { background-color: rgba(255, 220, 90, .7); } 100% { background-color: transparent; } }
+    @keyframes isa-attachment-highlight {
+      0%, 55% { background-color: color-mix(in srgb, var(--isa-warn) 24%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--isa-warn) 68%, transparent); }
+      100% { background-color: transparent; box-shadow: inset 0 0 0 2px transparent; }
+    }
   `;
 
   const PAPERCLIP_PATH = 'M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48';
