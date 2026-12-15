@@ -13,7 +13,7 @@ and id in it is invented.
 
 ## How it is tested
 
-More than 2,200 automated tests in 160+ files run in about 15 seconds with
+More than 3,100 automated tests in 200+ files run in about 15 seconds with
 `node --test` and jsdom. They are unit and integration tests; there is no
 end-to-end suite against a live Intercom workspace, because the extension does
 not own one.
