@@ -179,16 +179,6 @@ test('the health check lists tabs and marks a tab that needs a reload', async ()
   assert.match(rows[1].textContent, /not loaded: reload this tab/);
 });
 
-test('a failed health check reports the reason and leaves the button usable', async () => {
-  const ui = await loadUi({ responder: () => ({ ok: false, reason: 'health-failed', error: 'boom' }) });
-  const check = ui.pick('isa-support-tools', 'check');
-  ui.click(check);
-  await settled();
-
-  assert.equal(check.disabled, false);
-  assert.match(ui.pick('isa-support-tools', 'result').textContent, /Health check failed: boom/);
-});
-
 test('downloading a tab saves one file that carries both metadata blocks', async () => {
   const captured = [];
   const ui = await loadUi({

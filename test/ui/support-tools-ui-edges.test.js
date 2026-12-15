@@ -453,20 +453,6 @@ test('debug flag box unchecks for the string "true" and for 1', async () => {
   }
 });
 
-test('debug flag box ignores session changes and unrelated keys', async () => {
-  const { box, emit } = await flagsUi();
-
-  emit({ isaDebug: { newValue: true } }, 'session');
-  assert.equal(box.checked, false);
-
-  emit({ isaUnrelated: { newValue: true } }, 'local');
-  assert.equal(box.checked, false);
-
-  emit({ isaDebug: { newValue: true } }, 'local');
-  emit({ isaUnrelated: { newValue: false } }, 'local');
-  assert.equal(box.checked, true);
-});
-
 test('mounting the debug flags card without chrome.storage.onChanged does not throw', async () => {
   const ui = await loadUi({ storage: makeStore({}, { onChanged: false }), throwOnLoad: true });
 

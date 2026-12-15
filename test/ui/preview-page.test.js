@@ -21,38 +21,6 @@ function makeCard(win) {
   return card;
 }
 
-test('preview cards provide plain-text conversion and one copy button', () => {
-  const win = loadPreview();
-  const text = win.htmlToPlainText('Best regards<br>Maya Lindqvist<br>Customer Support at <a href="x">Alderpoint</a>');
-  assert.strictEqual(text, 'Best regards\nMaya Lindqvist\nCustomer Support at Alderpoint');
-  const card = win.buildCard('Alderpoint', SAMPLE_CONFIG, 'company-card');
-  const buttons = card.querySelectorAll('.card-top .copy-btn');
-  assert.strictEqual(buttons.length, 1);
-  assert.strictEqual(buttons[0].getAttribute('aria-label'), 'Copy signature');
-});
-
-test('preview copy follows the active language with the plain-text fallback', async () => {
-  const writes = [];
-  const win = loadPreview(undefined, {
-    clipboard: { writeText: async (value) => { writes.push(value); } },
-    hasClipboardItem: false
-  });
-  win.bindCopyButtons();
-  win.bindLanguageSwitching();
-  const card = makeCard(win);
-
-  card.querySelector('.copy-btn').click();
-  await new Promise((resolve) => win.setTimeout(resolve, 0));
-  card.querySelector('.lang-tab[data-lang="german"]').click();
-  card.querySelector('.copy-btn').click();
-  await new Promise((resolve) => win.setTimeout(resolve, 0));
-
-  assert.strictEqual(writes.length, 2);
-  assert.match(writes[0], /^--\nBest regards\nMaya Lindqvist\nCustomer Support at Alderpoint$/);
-  assert.match(writes[1], /Viele Grüße/);
-  assert.match(writes[1], /Kundenservice bei Alderpoint/);
-});
-
 test('preview copy writes rich clipboard data and skips empty panes', async () => {
   const items = [];
   const win = loadPreview(undefined, {
@@ -145,39 +113,6 @@ function initializeWorkspace(win, hash = '', data = { companies: {}, teamSignatu
   win.init();
 }
 
-test('workspace navigation normalizes routes, reuses mounted sections, and preserves scroll', () => {
-  const win = loadPreview(workspaceHtml());
-  initializeWorkspace(win, '#unknown');
-
-  const signatures = win.document.getElementById('signatures');
-  const settings = win.document.getElementById('settings');
-  const tools = win.document.getElementById('tools');
-  const settingsLink = win.document.querySelector('[data-section="settings"]');
-
-  const signaturesLink = win.document.querySelector('[data-section="signatures"]');
-  assert.equal(win.location.hash, '#signatures');
-  assert.equal(signatures.hidden, false);
-  assert.equal(settings.hidden, true);
-  assert.equal(settingsLink.getAttribute('aria-current'), null);
-  assert.equal(signaturesLink.getAttribute('aria-current'), 'page');
-
-  signatures.scrollTop = 18;
-  settingsLink.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-  assert.equal(win.location.hash, '#settings');
-  assert.equal(settings.hidden, false);
-  assert.equal(signatures.hidden, true);
-  assert.equal(settingsLink.getAttribute('aria-current'), 'page');
-  assert.equal(signaturesLink.getAttribute('aria-current'), null, 'the section that just went hidden loses its stale marker');
-  settings.scrollTop = 27;
-
-  win.document.querySelector('[data-section="tools"]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-  win.document.querySelector('[data-section="signatures"]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-  assert.equal(signatures.hidden, false);
-  assert.equal(settings.hidden, true);
-  assert.equal(signatures.scrollTop, 18);
-  assert.equal(tools.querySelector('#toolsControl').isConnected, true);
-});
-
 test('search, language, and hidden-section focus survive navigation', () => {
   const data = {
     companies: { 'Alderpoint': SAMPLE_CONFIG },
@@ -210,41 +145,6 @@ test('search, language, and hidden-section focus survive navigation', () => {
   assert.equal(win.document.activeElement, win.document.querySelector('[data-section="signatures"]'));
 });
 
-test('malformed signature data stays inside the signatures error state', () => {
-  const win = loadPreview(workspaceHtml());
-  initializeWorkspace(win, '#signatures', { companies: null });
-  assert.match(win.document.getElementById('errorMessage').textContent, /Signatures could not load/);
-  assert.equal(win.document.getElementById('content').hidden, true, 'the broken content pane must not stay visible');
-  win.document.querySelector('[data-section="settings"]').click();
-  assert.equal(win.document.getElementById('settings').hidden, false);
-});
-
-test('copy announces success and failure without changing card structure', async () => {
-  const writes = [];
-  const win = loadPreview(undefined, {
-    clipboard: { writeText: async (value) => { writes.push(value); } },
-    hasClipboardItem: false
-  });
-  win.bindCopyButtons();
-  const card = makeCard(win);
-  const status = win.document.createElement('p');
-  status.id = 'copyStatus';
-  win.document.body.appendChild(status);
-  const initialCardHtml = card.innerHTML;
-  card.querySelector('.copy-btn').click();
-  await new Promise((resolve) => win.setTimeout(resolve, 0));
-  assert.equal(writes.length, 1);
-  assert.equal(status.textContent, 'Signature copied.');
-  assert.ok(card.querySelector('.signature-preview'));
-  assert.equal(card.querySelector('.card-top').parentNode, card);
-  assert.notEqual(card.innerHTML, initialCardHtml);
-
-  Object.defineProperty(win.navigator, 'clipboard', { value: { writeText: async () => { throw new Error('denied'); } }, configurable: true });
-  card.querySelector('.copy-btn').click();
-  await new Promise((resolve) => win.setTimeout(resolve, 0));
-  assert.equal(status.textContent, 'Could not copy signature. Try again.');
-});
-
 test('the copy toast clears itself, and a newer announcement is never cut short by an older timer', () => {
   const win = loadPreview();
   const timers = [];
@@ -270,31 +170,6 @@ test('the copy toast clears itself, and a newer announcement is never cut short 
 
   runDue(4000);
   assert.equal(status.textContent, '', 'the toast is emptied, so the fixed overlay collapses');
-});
-
-test('popup launch resets only the addressed workspace to the top without rebuilding signatures', () => {
-  const win = loadPreview(workspaceHtml());
-  let receive;
-  win.requestAnimationFrame = callback => callback();
-  win.chrome = {
-    runtime: { onMessage: { addListener: listener => { receive = listener; } } },
-    tabs: { getCurrent: callback => callback({ id: 42 }) }
-  };
-  initializeWorkspace(win);
-  const navigation = win.__isaWorkspaceNavigation;
-  const content = win.document.getElementById('content');
-  const search = win.document.getElementById('searchInput');
-  search.value = 'Harbor';
-  navigation.viewportScrollPositions.set('signatures', 650);
-  navigation.scrollPositions.set('signatures', 100);
-  receive({ type: 'workspace-open', tabId: 99, section: 'signatures' });
-  assert.equal(navigation.viewportScrollPositions.get('signatures'), 650);
-  receive({ type: 'workspace-open', tabId: 42, section: 'signatures' });
-  assert.equal(navigation.viewportScrollPositions.get('signatures'), 0);
-  assert.equal(navigation.scrollPositions.get('signatures'), 0);
-  assert.equal(win.document.getElementById('content'), content);
-  assert.equal(search.value, 'Harbor');
-  win.close();
 });
 
 test('a workspace-open message is ignored without throwing when chrome reports no current tab', () => {

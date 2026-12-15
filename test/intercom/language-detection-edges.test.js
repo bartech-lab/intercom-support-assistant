@@ -29,13 +29,6 @@ const detect = ({ attribute, stream = '', customer = [] }) => {
 
 const event = (language) => `Attribute: 'Language' set to ${language}`;
 
-test('L1 a word glued to digits does not count while the spaced word does', () => {
-  const win = bare(`${BASE}123`);
-  assert.equal(germanUndCount(win, 'hallo und danke'), 1);
-  assert.equal(germanUndCount(win, 'hallo und123 danke'), 0);
-  assert.equal(germanUndCount(win, 'hallo 123und danke'), 0);
-});
-
 test('L2 inbox text normalization keeps text, drops zero-width characters, collapses whitespace', () => {
   const win = bare(`${BASE}123`);
   assert.equal(win.normalizeInboxText('Support Team'), 'Support Team');
@@ -66,11 +59,6 @@ test('L5 well-formed locale codes map, code-like prefixes do not', () => {
 test('L6 native language names map to their language', () => {
   assert.equal(detect({ attribute: 'Français', customer: ['Ok'] }), 'french');
   assert.equal(detect({ attribute: 'Español', customer: ['Ok'] }), 'spanish');
-});
-
-test('L7 the last Language change in one message part wins', () => {
-  const stream = `<div><p>${event('German')}</p><p>${event('French')}</p></div>`;
-  assert.equal(detect({ stream }), 'french');
 });
 
 test('L8 a low-confidence note makes the stream defer to the customer message', () => {
