@@ -208,3 +208,16 @@ test('support-health still answers with null extension fields when reading the m
   assert.equal(response.ok, true);
   assert.deepEqual({ ...response.health.extension }, { name: null, version: null });
 });
+
+test('support-health names a Chromium-based browser by its own brand, never as plain Chromium', async () => {
+  const cases = [
+    [[{ brand: 'Brave', version: '159.0.0.0' }, { brand: 'Not/A)Brand', version: '8.0.0.0' }, { brand: 'Chromium', version: '159.0.0.0' }], 'Brave 159.0.0.0'],
+    [[{ brand: 'Not_A Brand', version: '8.0.0.0' }, { brand: 'Chromium', version: '120.0.6099.130' }, { brand: 'Microsoft Edge', version: '120.0.2210.91' }], 'Edge 120.0.2210.91'],
+    [[{ brand: 'Opera GX', version: '135.0.5895.20' }, { brand: 'Chromium', version: '151.0.7922.12' }, { brand: 'Not_A Brand', version: '24.0.0.0' }], 'Opera GX 135.0.5895.20'],
+    [[{ brand: 'Chromium', version: '159.0.8154.58' }, { brand: 'Not/A)Brand', version: '8.0.0.0' }], 'Chromium 159.0.8154.58']
+  ];
+  for (const [fullVersionList, expected] of cases) {
+    const response = await askSupportHealth(loadBackground({ fullVersionList }));
+    assert.equal(response.health.browser.chromeVersion, expected);
+  }
+});

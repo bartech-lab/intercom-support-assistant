@@ -662,6 +662,11 @@ function userAgentChromeVersion() {
 }
 
 const BROWSER_PRODUCTS = [
+  ['Microsoft Edge', 'Edge'],
+  ['Opera GX', 'Opera GX'],
+  ['Opera', 'Opera'],
+  ['Samsung Browser', 'Samsung'],
+  ['Samsung Internet', 'Samsung'],
   ['Google Chrome', 'Chrome'],
   ['Brave', 'Brave'],
   ['Chromium', 'Chromium']
