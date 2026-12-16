@@ -69,7 +69,7 @@ test('left-nav rows are never mistaken for attribute rows when no sidebar is pre
 test('a required conversation attribute keeps its label match despite the asterisk', () => {
   const win = loadExtension(fx.inboxHtml({
     sidebar: fx.reactSidebarSection({
-      teamInbox: 'Сases Brightwell',
+      teamInbox: 'Cases Brightwell',
       conversationId: '900202944780006',
       conversationAttrs: [
         fx.reactConversationAttrRow('9006910', 'Brand<span aria-hidden="true">*</span>', 'Brightwell')

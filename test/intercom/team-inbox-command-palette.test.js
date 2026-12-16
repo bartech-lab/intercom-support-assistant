@@ -15,7 +15,7 @@ const TEAMS = [
   'Urgent Support Alderpoint',
   'Switch Status',
   'Support Alderpoint',
-  'Сases Alderpoint',
+  'Cases Alderpoint',
   'Support Quayside Fashion'
 ];
 
