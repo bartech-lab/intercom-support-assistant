@@ -82,6 +82,9 @@ unless `ISA_PLAYWRIGHT_MODULE` points at a `playwright-core` entry file:
 ISA_PLAYWRIGHT_MODULE=/path/to/node_modules/playwright-core/index.js npm run test:runtime
 ```
 
+The browser is `ISA_CHROMIUM_PATH` when set, otherwise `/usr/bin/chromium`. On
+macOS it is the newest Chrome for Testing that Playwright has downloaded.
+
 The README demo GIF is recorded the same way, with Chromium and `ffmpeg`:
 
 ```bash

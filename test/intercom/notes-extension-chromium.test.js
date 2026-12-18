@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { chromiumPath } = require('../../tools/chromium-path');
 
 const EXTENSION = path.join(__dirname, '..', '..', 'src');
 const WORKSPACE = 'demo1234';
@@ -44,7 +45,7 @@ test.describe('Intercom notes with the real extension in Chromium', { skip: SKIP
     const { chromium } = require(process.env.ISA_PLAYWRIGHT_MODULE);
     profile = fs.mkdtempSync(path.join(os.tmpdir(), 'isa-notes-'));
     context = await chromium.launchPersistentContext(profile, {
-      executablePath: process.env.ISA_CHROMIUM_PATH || '/usr/bin/chromium',
+      executablePath: chromiumPath(),
       headless: true,
       viewport: { width: 1200, height: 900 },
       args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`]

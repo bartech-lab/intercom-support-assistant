@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { chromiumPath } = require('../../tools/chromium-path');
 
 const SOURCE = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'field-input.js'), 'utf8');
 const PAGE = '<!doctype html><html><body><input id="time"><input id="day"></body></html>';
@@ -22,7 +23,7 @@ test.describe('typed fields in real Chromium', { skip: SKIP }, () => {
   test.before(async () => {
     const { chromium } = require(process.env.ISA_PLAYWRIGHT_MODULE);
     browser = await chromium.launch({
-      executablePath: process.env.ISA_CHROMIUM_PATH || '/usr/bin/chromium',
+      executablePath: chromiumPath(),
       headless: true
     });
   });

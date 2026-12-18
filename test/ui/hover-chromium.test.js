@@ -7,10 +7,12 @@ const os = require('node:os');
 const path = require('node:path');
 const fx = require('../support/fixtures');
 const { inboxUrl, TAMSIN, MERROW, row } = require('../support/duplicate-conversations-harness');
+const { chromiumPath } = require('../../tools/chromium-path');
 
 const EXTENSION = process.env.ISA_HOVER_EXTENSION || path.join(__dirname, '..', '..', 'src');
 
-const HOVER_SCRIPT = `<script>
+const HOVER_SCRIPT = `<style>a[data-conversation-id] { display: block; }</style>
+<script>
 document.addEventListener('mouseover', (event) => {
   const link = event.target.closest && event.target.closest('a[data-conversation-id]');
   if (link && !link.querySelector('.fixture-hover-actions')) {
@@ -68,7 +70,7 @@ test('hovering decorated Intercom rows in Chromium never rebuilds or flashes a d
   let context;
   try {
     const launch = () => chromium.launchPersistentContext(path.join(directory, 'profile'), {
-      executablePath: process.env.ISA_CHROMIUM_PATH || '/usr/bin/chromium',
+      executablePath: chromiumPath(),
       headless: true,
       args: ['--disable-extensions-except=' + EXTENSION, '--load-extension=' + EXTENSION]
     });

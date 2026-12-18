@@ -358,10 +358,11 @@ Tests:
 
 ## Repository tooling
 
-Verification and publication checks. See [testing.md](testing.md#repository-rules-enforced-as-tests). `tools/record-demo.js` records the README demo GIF from the real extension in Chromium.
+Verification and publication checks. See [testing.md](testing.md#repository-rules-enforced-as-tests). `tools/record-demo.js` records the README demo GIF from the real extension in Chromium. `tools/chromium-path.js` finds the browser for it and for the runtime tests.
 
 Tests:
 
+- `test/tools/chromium-path.test.js`
 - `test/tools/code-style.test.js`
 - `test/tools/domain-map.test.js`
 - `test/tools/leak-scan.test.js`

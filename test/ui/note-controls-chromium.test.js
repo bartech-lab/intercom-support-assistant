@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { chromiumPath } = require('../../tools/chromium-path');
 
 const SOURCE = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'note-controls.js'), 'utf8');
 const PAGE = '<!doctype html><html><body style="margin:40px">'
@@ -46,7 +47,7 @@ test.describe('note dropdown in real Chromium', { skip: SKIP }, () => {
   test.before(async () => {
     const { chromium } = require(process.env.ISA_PLAYWRIGHT_MODULE);
     browser = await chromium.launch({
-      executablePath: process.env.ISA_CHROMIUM_PATH || '/usr/bin/chromium',
+      executablePath: chromiumPath(),
       headless: true
     });
   });
@@ -201,7 +202,7 @@ test.describe('auto-delete controls in real Chromium', { skip: SKIP }, () => {
 
   test.before(async () => {
     const { chromium } = require(process.env.ISA_PLAYWRIGHT_MODULE);
-    browser = await chromium.launch({ executablePath: process.env.ISA_CHROMIUM_PATH || '/usr/bin/chromium', headless: true });
+    browser = await chromium.launch({ executablePath: chromiumPath(), headless: true });
   });
 
   test.after(async () => {

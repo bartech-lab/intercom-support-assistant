@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const fx = require('../test/support/fixtures');
+const { chromiumPath } = require('./chromium-path');
 
 const ROOT = path.join(__dirname, '..');
 const EXTENSION = path.join(ROOT, 'src');
@@ -152,7 +153,7 @@ async function record(playwrightModule) {
   const { chromium } = require(playwrightModule);
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'isa-demo-'));
   const launch = (video) => chromium.launchPersistentContext(path.join(directory, 'profile'), {
-    executablePath: process.env.ISA_CHROMIUM_PATH || '/usr/bin/chromium',
+    executablePath: chromiumPath(),
     headless: true,
     viewport: SIZE,
     ...(video ? { recordVideo: { dir: path.join(directory, 'video'), size: SIZE } } : {}),
