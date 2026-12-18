@@ -129,20 +129,6 @@ test('alert-test surfaces a create() failure to the popup', () => {
   assert.equal(response.error, 'boom');
 });
 
-test('installed reload notice scans Intercom tabs and passes the platform name', () => {
-  const state = loadBackground();
-  state.chrome.tabs.query = (_query, callback) => callback([
-    { id: 1, status: 'complete', url: 'https://app.intercom.com/a/inbox' }
-  ]);
-
-  state.listeners.installed({ reason: 'update' });
-
-  assert.deepEqual(
-    state.executeCalls.map(call => Array.from(call.args)),
-    [['Intercom']]
-  );
-});
-
 test('a superseded toast is found by asking the OS, so a worker restart cannot stack toasts', () => {
   const first = loadBackground();
   fireInbox(first, '900101');

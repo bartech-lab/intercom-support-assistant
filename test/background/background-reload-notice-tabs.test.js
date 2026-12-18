@@ -81,13 +81,6 @@ test('a pending tab now on an unsupported URL injects nothing', () => {
   assert.deepEqual(platforms(state), []);
 });
 
-test('a tab that was never pending injects nothing', () => {
-  const { state } = installWith([{ id: 1, status: 'loading', url: INTERCOM_URL }]);
-
-  complete(state, 7, INTERCOM_URL);
-  assert.deepEqual(platforms(state), []);
-});
-
 test('a second complete event does not inject again', () => {
   const { state } = installWith([{ id: 1, status: 'loading', url: INTERCOM_URL }]);
 

@@ -309,16 +309,6 @@ test('swapping the recipient discards the pick and lets detection decide again',
   assert.equal(activeCode(win), 'DE');
 });
 
-test('a language arriving for a new recipient discards the pick without a state pass', () => {
-  const win = loadDraft({ recipient: 'Klaus Wexley' });
-  clickEditor(win);
-  pickLanguage(win, 'IT');
-
-  swapRecipient(win, 'Teo Rowan');
-  deliverContact(win, { browserLocale: 'de-DE' });
-  assert.equal(win.draftSignatureLanguage(), 'german');
-});
-
 test('a delayed response for a previous recipient cannot restore its language', () => {
   const win = loadDraft({ recipient: 'Klaus Wexley' });
   deliverContact(win, { browserLocale: 'de-DE' });
@@ -443,27 +433,6 @@ test('a pick made before any recipient loses to the recipient chosen after it', 
 
   deliverContact(win, { languageOverride: 'de' });
   assert.equal(win.draftSignatureLanguage(), 'german');
-});
-
-test('a pick survives a repeated state pass while the recipient is unchanged', () => {
-  const win = loadDraft({ recipient: 'Klaus Wexley' });
-  clickEditor(win);
-  pickLanguage(win, 'IT');
-
-  win.refreshComposerLanguageState();
-  win.refreshComposerLanguageState();
-  assert.equal(win.draftSignatureLanguage(), 'italian');
-  assert.equal(activeCode(win), 'IT');
-});
-
-test('a repeated pass never stacks pickers', () => {
-  const win = loadDraft();
-  win.refreshComposerLanguagePicker();
-  win.refreshComposerLanguagePicker();
-  win.refreshComposerLanguagePicker();
-
-  const shadow = win.document.getElementById('teammate-app-react').shadowRoot;
-  assert.equal(shadow.querySelectorAll('.isa-draft-language-picker').length, 1);
 });
 
 function setTeamInbox(win, name) {

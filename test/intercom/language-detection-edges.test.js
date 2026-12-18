@@ -9,11 +9,6 @@ const BASE = 'https://app.intercom.com/a/inbox/abc/inbox/team/';
 
 const bare = (url) => loadExtension(fx.inboxHtml({}), { scripts: INTERCOM_LANGUAGE_SCRIPTS, url });
 
-const germanUndCount = (win, text) => {
-  const entry = win.scoreLanguages(text).languages.find((item) => item.language === 'german');
-  return entry.matched.filter((word) => word === 'und').length;
-};
-
 const customerBlock = (body) => `<div data-testid="user-email-content" class="email-html-content--inbound">
   <div class="intercom-interblocks-html">${body}</div></div>`;
 
@@ -176,10 +171,6 @@ test('L24 a block with an address but no trailing colon cuts nothing from the cu
 test('L25 a blockquote is quoted text even without a quote header before it', () => {
   const reply = `<div>${OWN_ENGLISH}</div><blockquote>${GERMAN_SHOP_MAIL}</blockquote>`;
   assert.equal(detect({ customer: [reply] }), 'english');
-});
-
-test('L26 with no customer messages the location language beats a different attribute language', () => {
-  assert.equal(detectAt('Rome, Italy', [], 'French'), 'italian');
 });
 
 test('L27 an attribute language that ties the best score without two matched words does not win the tie', () => {

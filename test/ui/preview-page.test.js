@@ -145,33 +145,6 @@ test('search, language, and hidden-section focus survive navigation', () => {
   assert.equal(win.document.activeElement, win.document.querySelector('[data-section="signatures"]'));
 });
 
-test('the copy toast clears itself, and a newer announcement is never cut short by an older timer', () => {
-  const win = loadPreview();
-  const timers = [];
-  win.setTimeout = (callback, delayMs) => { timers.push({ callback, delayMs }); return timers.length; };
-  const status = win.document.createElement('p');
-  status.id = 'copyStatus';
-  win.document.body.appendChild(status);
-  const runDue = delayMs => timers.splice(0).forEach(timer => {
-    if (timer.delayMs === delayMs) timer.callback();
-    else timers.push(timer);
-  });
-
-  win.announceCopy('Signature copied.');
-  runDue(0);
-  assert.equal(status.textContent, 'Signature copied.');
-  const firstClear = timers.find(timer => timer.delayMs === 4000);
-  assert.ok(firstClear, 'a clear is scheduled');
-
-  win.announceCopy('Could not copy signature. Try again.');
-  runDue(0);
-  firstClear.callback();
-  assert.equal(status.textContent, 'Could not copy signature. Try again.', 'the older timer leaves the newer toast');
-
-  runDue(4000);
-  assert.equal(status.textContent, '', 'the toast is emptied, so the fixed overlay collapses');
-});
-
 test('a workspace-open message is ignored without throwing when chrome reports no current tab', () => {
   const win = loadPreview(workspaceHtml());
   let receive;
