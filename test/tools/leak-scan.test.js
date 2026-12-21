@@ -46,9 +46,9 @@ function tempDir() {
   return dir;
 }
 
-function run(args, env = {}) {
+function run(args, env = {}, script = SCRIPT) {
   const home = tempDir();
-  const result = spawnSync(process.execPath, [SCRIPT, ...args], {
+  const result = spawnSync(process.execPath, [script, ...args], {
     encoding: 'utf8',
     env: { PATH: process.env.PATH, HOME: home, ...env }
   });
@@ -131,6 +131,21 @@ test('the CLI exits 0 on a clean tree, 1 on a plant, and never prints the value 
 
   const shown = run(['--reveal', root], { LEAK_DENYLIST: DENYLIST });
   assert.ok(shown.stdout.includes(PLANTS.email));
+});
+
+test('the CLI scans when it is started through a symlink or from a folder with a space in its name', () => {
+  const root = tempDir();
+  fs.writeFileSync(path.join(root, 'leak.js'), `const contact = '${PLANTS.email}';\n`);
+  const linked = path.join(tempDir(), 'linked');
+  fs.symlinkSync(path.dirname(SCRIPT), linked);
+  const spaced = path.join(tempDir(), 'my clone');
+  fs.mkdirSync(spaced);
+  fs.copyFileSync(SCRIPT, path.join(spaced, 'leak-scan.mjs'));
+  for (const folder of [linked, spaced]) {
+    const result = run(['--generic-only', root], {}, path.join(folder, 'leak-scan.mjs'));
+    assert.equal(result.status, 1, path.basename(folder));
+    assert.match(result.stdout, /^leak\.js:1 email$/m);
+  }
 });
 
 test('the CLI fails closed with exit 2 when no denylist is configured', () => {
