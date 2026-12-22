@@ -98,6 +98,7 @@ const QUICK_NOTE_CSS = `
 `;
 
 let quickNoteInFlight = null;
+const quickNoteKeptDrafts = new Map();
 
 function quickNoteSurface() {
   if (isNewConversationView()) return null;
@@ -124,13 +125,25 @@ function quickNoteEditorUsable(editor) {
   return Boolean(editor) && !editor.querySelector('img, [data-attachment]');
 }
 
-function restoreQuickNoteDraft(header, draft, text) {
-  if (draft === null || !header.isConnected) return;
-  const { editor } = quickNoteComposer(header);
-  if (!editor) return;
-  const current = editor.textContent.trim();
-  if (current && current !== text) return;
-  editor.innerHTML = draft;
+function quickNoteBoxEmptied() {
+  const header = quickNoteSurface();
+  return Boolean(header) && !quickNoteComposer(header).editor?.textContent.trim();
+}
+
+function putBackQuickNoteDraft() {
+  const conversationId = getConversationId();
+  const kept = quickNoteKeptDrafts.get(conversationId);
+  const header = kept && quickNoteSurface();
+  if (!header) return false;
+  const { orchestrator, editor } = quickNoteComposer(header);
+  const composerConversationId = orchestrator.getAttribute('data-conversation-id');
+  if (!editor || (composerConversationId && composerConversationId !== conversationId)) return false;
+  if (quickNoteEditorEmpty(editor) || editor.textContent.trim() === kept.text) editor.innerHTML = kept.draft;
+  return true;
+}
+
+function settleQuickNoteDraft() {
+  if (putBackQuickNoteDraft()) quickNoteKeptDrafts.delete(getConversationId());
 }
 
 function quickNoteThreadCount(text) {
@@ -188,6 +201,7 @@ async function postQuickNote(button) {
   const conversationId = getConversationId();
   const before = quickNoteThreadCount(text);
   quickNoteInFlight = { text, button };
+  if (draft !== null) quickNoteKeptDrafts.set(conversationId, { draft, text });
   setQuickNoteButtonState(button, 'busy');
   refreshQuickNoteButtons();
 
@@ -208,7 +222,8 @@ async function postQuickNote(button) {
   }, QUICK_NOTE_SEND_READY_MS);
 
   if (!sendButton) {
-    if (editor.isConnected && editor.textContent.trim() === text) editor.innerHTML = draft === null ? '<p></p>' : draft;
+    if (editor.isConnected && editor.textContent.trim() === text) editor.innerHTML = '<p></p>';
+    settleQuickNoteDraft();
     finish('failed');
     return;
   }
@@ -216,10 +231,10 @@ async function postQuickNote(button) {
   sendButton.click();
   const confirmed = await quickNoteWait(() => quickNoteThreadCount(text) > before, QUICK_NOTE_CONFIRM_MS);
   if (draft !== null) {
-    await quickNoteWait(() => !quickNoteComposer(header).editor?.textContent.trim(), confirmed ? QUICK_NOTE_SEND_READY_MS : 0);
-    restoreQuickNoteDraft(header, draft, text);
-    const cleared = await quickNoteWait(() => !quickNoteComposer(header).editor?.textContent.trim(), QUICK_NOTE_LATE_CLEAR_MS);
-    if (cleared) restoreQuickNoteDraft(header, draft, text);
+    await quickNoteWait(quickNoteBoxEmptied, confirmed ? QUICK_NOTE_SEND_READY_MS : 0);
+    putBackQuickNoteDraft();
+    await quickNoteWait(quickNoteBoxEmptied, QUICK_NOTE_LATE_CLEAR_MS);
+    settleQuickNoteDraft();
   }
   finish(confirmed ? 'added' : 'unconfirmed');
 }
@@ -259,6 +274,7 @@ function refreshQuickNoteButtons() {
       own.forEach(group => group.remove());
       return;
     }
+    if (!quickNoteInFlight) settleQuickNoteDraft();
     own.filter(group => group.parentElement !== header).forEach(group => group.remove());
     let group = own.find(group => group.parentElement === header && group.isConnected);
     if (!group) {

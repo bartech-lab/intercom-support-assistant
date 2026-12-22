@@ -281,6 +281,60 @@ test('text the teammate typed into the editor after the note was added is not ov
   assert.equal(editorOf(win).innerHTML, '<p>typed afterwards</p>');
 }));
 
+function openConversation(win, url) {
+  win.history.pushState({}, '', url);
+  win.refreshQuickNoteButtons();
+  editorOf(win).innerHTML = EMPTY_HTML;
+  shadow(win).querySelector('[data-testid="composer-orchestrator"]').setAttribute('data-conversation-id', url.split('/').pop());
+  win.refreshQuickNoteButtons();
+}
+
+test('a draft is never written into another conversation opened right after the click, and returns with its own conversation', () => withWindow({}, async ({ win, pause }) => {
+  typeInto(win, 'my draft');
+  win.refreshQuickNoteButtons();
+  buttonLabelled(win, REPLY_SENT).click();
+  await pause(300);
+  openConversation(win, OTHER_CONVERSATION_URL);
+  await pause(20000);
+  win.refreshQuickNoteButtons();
+  assert.equal(editorOf(win).innerHTML, EMPTY_HTML);
+  openConversation(win, CONVERSATION_URL);
+  assert.equal(editorOf(win).innerHTML, '<p>my draft</p>');
+}));
+
+test('a draft is never written into the reply box when the teammate leaves Note mode right after the click, and returns in Note mode', () => withWindow({}, async ({ win, pause }) => {
+  typeInto(win, 'my draft');
+  win.refreshQuickNoteButtons();
+  buttonLabelled(win, REPLY_SENT).click();
+  await pause(300);
+  const mode = shadow(win).querySelector('[data-testid="pane-picker"] span');
+  mode.textContent = 'Email';
+  editorOf(win).innerHTML = EMPTY_HTML;
+  await pause(20000);
+  win.refreshQuickNoteButtons();
+  assert.equal(editorOf(win).innerHTML, EMPTY_HTML);
+  mode.textContent = 'Note';
+  win.refreshQuickNoteButtons();
+  assert.equal(editorOf(win).innerHTML, '<p>my draft</p>');
+}));
+
+for (const [label, found] of [['newer words', '<p>newer words</p>'], ['a picture', '<p><img src="https://example.test/a.png"></p>']]) test(`a draft that finds ${label} on return is dropped, not put back once the box is empty`, () => withWindow({}, async ({ win, pause }) => {
+  typeInto(win, 'my draft');
+  win.refreshQuickNoteButtons();
+  buttonLabelled(win, REPLY_SENT).click();
+  await pause(300);
+  openConversation(win, OTHER_CONVERSATION_URL);
+  await pause(20000);
+  editorOf(win).innerHTML = found;
+  win.history.pushState({}, '', CONVERSATION_URL);
+  shadow(win).querySelector('[data-testid="composer-orchestrator"]').setAttribute('data-conversation-id', '456');
+  win.refreshQuickNoteButtons();
+  assert.equal(editorOf(win).innerHTML, found);
+  editorOf(win).innerHTML = EMPTY_HTML;
+  win.refreshQuickNoteButtons();
+  assert.equal(editorOf(win).innerHTML, EMPTY_HTML);
+}));
+
 test('if the send button never becomes enabled the typed draft is put back, nothing is clicked, and the button reads Not added, try again', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, until }) => {
   editorOf(win).innerHTML = DRAFT_HTML;
   win.refreshQuickNoteButtons();
