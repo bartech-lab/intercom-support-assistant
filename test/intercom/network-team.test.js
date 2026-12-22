@@ -169,7 +169,7 @@ test('the store evicts the oldest conversation past its cap', () => {
 
   deliver(win, teamEnvelope());
   for (let index = 0; index < 20; index += 1) {
-    deliver(win, teamEnvelope({ conversationId: `9001818745556${String(index).padStart(2, '0')}` }));
+    deliver(win, teamEnvelope({ conversationId: `9000000000000${String(index).padStart(2, '0')}` }));
   }
 
   assert.equal(win.detectInboxType().sources.networkTeam, null, 'the original entry was evicted');
