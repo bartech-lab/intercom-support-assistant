@@ -98,6 +98,16 @@ unless `ISA_PLAYWRIGHT_MODULE` points at a `playwright-core` entry file:
 ISA_PLAYWRIGHT_MODULE=/path/to/node_modules/playwright-core/index.js npm run test:runtime
 ```
 
+`test/support/extension-browser.js` holds what the browser tests share.
+`installHandled(context)` waits until the service worker has handled its
+installation; a page opened before that can get the reload notice.
+`fastForward(page, ms)` lets Chromium run every page timer due within `ms` at
+once. Page time stands still afterwards and mouse input can hang, so it is the
+last step of a test.
+
+After each hover the test takes a class off a row of its own and waits until the
+extension has put it back. A full pass has then run while the row was hovered.
+
 The browser is `ISA_CHROMIUM_PATH` when set, otherwise `/usr/bin/chromium`. On
 macOS it is the newest Chrome for Testing that Playwright has downloaded.
 
@@ -106,6 +116,9 @@ The README demo GIF is recorded the same way, with Chromium and `ffmpeg`:
 ```bash
 ISA_PLAYWRIGHT_MODULE=/path/to/node_modules/playwright-core/index.js node tools/record-demo.js
 ```
+
+The recorder looks for each signature and message before it shows the caption,
+and stops without a GIF when one is missing.
 
 ## What is not covered
 

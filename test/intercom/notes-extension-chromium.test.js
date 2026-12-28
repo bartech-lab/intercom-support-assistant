@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { chromiumPath } = require('../../tools/chromium-path');
+const { installHandled } = require('../support/extension-browser');
 
 const EXTENSION = path.join(__dirname, '..', '..', 'src');
 const WORKSPACE = 'demo1234';
@@ -35,15 +36,6 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"></head><body styl
 
 const SKIP = !process.env.ISA_PLAYWRIGHT_MODULE;
 const SETUP_LIMIT_MS = 30000;
-
-async function installHandled(context) {
-  const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
-  await worker.evaluate(() => new Promise(resolve => {
-    if (typeof reloadNoticeUntil !== 'undefined' && reloadNoticeUntil > 0) resolve();
-    else chrome.runtime.onInstalled.addListener(() => resolve());
-  }));
-  await worker.evaluate(() => chrome.tabs.query({}));
-}
 
 test.describe('Intercom notes with the real extension in Chromium', { skip: SKIP }, () => {
   let context = null;

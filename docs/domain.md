@@ -375,6 +375,7 @@ Harnesses and fixture builders shared by the suites. See [testing.md](testing.md
 
 Tests:
 
+- `test/support/extension-browser.js`
 - `test/support/fixtures-banners.js`
 - `test/support/fixtures.js`
 - `test/support/helpers.js`

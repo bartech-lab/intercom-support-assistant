@@ -30,6 +30,12 @@ const CONVERSATIONS = {
   }
 };
 const conversationUrl = (id) => `https://app.intercom.com/a/inbox/demo1234/inbox/team/${TEAM}/conversation/${id}`;
+const SIGNED_BY = {
+  italian: 'Assistenza clienti',
+  german: 'Kundenservice',
+  french: 'Service client',
+  dutch: 'Klantenservice'
+};
 const SIZE = { width: 1600, height: 900 };
 const GIF_WIDTH = 1280;
 
@@ -177,24 +183,29 @@ async function record(playwrightModule) {
     await editor.click();
     await page.waitForSelector('.isa-draft-language-picker', { timeout: 10000 });
   };
+  const signed = (language) => page.locator('[contenteditable="true"]', { hasText: SIGNED_BY[language] }).waitFor({ timeout: 10000 });
   await page.goto(conversationUrl(ITALIAN));
   await caption('An Italian message: click Reply');
   await page.waitForTimeout(1600);
   await openReply();
+  await signed('italian');
   await caption('Italian signature, picked automatically');
   await page.waitForTimeout(2600);
   await caption('Open a German message');
   await page.waitForTimeout(900);
   await page.locator(`a[data-conversation-id="${GERMAN}"]`).click();
   await page.waitForURL(`**/conversation/${GERMAN}*`);
+  await page.locator('.email-html-content--inbound', { hasText: CONVERSATIONS[GERMAN].text }).waitFor({ timeout: 10000 });
   await caption('Open a German message');
   await page.waitForTimeout(1400);
   await openReply();
+  await signed('german');
   await caption('German signature, picked automatically');
   await page.waitForTimeout(2600);
   await caption('One click switches the language');
-  for (const code of ['FR', 'NL', 'DE']) {
-    await page.locator('.isa-draft-language-picker > *', { hasText: code }).first().click();
+  for (const language of ['french', 'dutch', 'german']) {
+    await page.locator('.isa-draft-language-select').selectOption(language);
+    await signed(language);
     await page.waitForTimeout(1500);
   }
   await caption('The reply goes above the signature');
