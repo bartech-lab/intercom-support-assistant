@@ -3,12 +3,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadExtension, makeChromeStub } = require('../support/helpers');
+const { installPageClock } = require('../support/page-clock');
 
 const ORIGIN = 'https://app.intercom.com';
 const CONVERSATION_URL = `${ORIGIN}/a/inbox/abc/inbox/team/123/conversation/456`;
 const OTHER_CONVERSATION_URL = `${ORIGIN}/a/inbox/abc/inbox/team/123/conversation/789`;
 const NEW_CONVERSATION_URL = `${ORIGIN}/a/inbox/abc/inbox/new-conversation`;
-const WAIT_LIMIT_MS = 30000;
 const REPLY_SENT = 'Reply sent';
 const FLOW = 'Flow';
 
@@ -75,46 +75,6 @@ function postPart(win, text) {
   win.document.getElementById('stream').appendChild(part);
 }
 
-function installClock(win) {
-  let now = win.Date.now();
-  let nextId = 1;
-  const timers = new Map();
-  win.Date.now = () => now;
-  win.setTimeout = (callback, delayMs = 0, ...args) => {
-    const id = nextId++;
-    timers.set(id, { at: now + Math.max(0, delayMs), run: () => callback(...args) });
-    return id;
-  };
-  win.clearTimeout = id => timers.delete(id);
-  const settle = () => new Promise(resolve => setImmediate(resolve));
-
-  async function runNext(limit) {
-    await settle();
-    const [id, timer] = [...timers].sort((a, b) => a[1].at - b[1].at)[0] || [];
-    if (!timer || timer.at > limit) return false;
-    timers.delete(id);
-    now = timer.at;
-    timer.run();
-    await settle();
-    return true;
-  }
-
-  return {
-    async pause(ms) {
-      const end = now + ms;
-      while (await runNext(end));
-      now = end;
-    },
-    async until(condition) {
-      const end = now + WAIT_LIMIT_MS;
-      do {
-        if (condition()) return;
-      } while (await runNext(end));
-      assert.fail('condition was not met within the wait limit');
-    }
-  };
-}
-
 function load({ mode = 'Note', url = CONVERSATION_URL, existingParts = [], sendEnabling = 'auto', posting = 'on-send' } = {}) {
   const chrome = makeChromeStub();
   const win = loadExtension(pageMarkup(existingParts), {
@@ -124,7 +84,7 @@ function load({ mode = 'Note', url = CONVERSATION_URL, existingParts = [], sendE
       w.document.getElementById('teammate-app-react').attachShadow({ mode: 'open' }).innerHTML = composerMarkup(mode);
     }
   });
-  const clock = installClock(win);
+  const clock = installPageClock(win);
 
   const sendClicks = [];
   const send = sendButtonOf(win);
@@ -224,7 +184,7 @@ test('a typed draft leaves both buttons enabled with no hint', () => {
   win.close();
 });
 
-test('with a typed draft the note is sent as exactly the quick note text, Added is reported, and the draft returns only after Intercom has emptied the editor', () => withWindow({}, async ({ win, send, sendClicks, until, pause }) => {
+test('with a typed draft the note is sent as exactly the quick note text, Added is reported, and the draft returns only after Intercom has emptied the editor', () => withWindow({}, async ({ win, send, sendClicks, until, advance }) => {
   const beforeClear = [];
   intercomAfterSend(win, send, editor => {
     beforeClear.push(editor.textContent);
@@ -235,7 +195,7 @@ test('with a typed draft the note is sent as exactly the quick note text, Added 
   buttonLabelled(win, REPLY_SENT).click();
   await until(() => quickButtons(win)[0].textContent === '✓ Added');
   await until(() => editorOf(win).innerHTML === DRAFT_HTML);
-  await pause(INTERCOM_CLEAR_DELAY_MS * 3);
+  await advance(INTERCOM_CLEAR_DELAY_MS * 3);
   assert.equal(editorOf(win).innerHTML, DRAFT_HTML);
   assert.deepEqual(beforeClear, [REPLY_SENT]);
   assert.deepEqual(sendClicks, [REPLY_SENT]);
@@ -270,14 +230,14 @@ test('when Intercom empties the editor only after the draft was put back, the dr
   await until(() => editorOf(win).innerHTML === '<p>my draft</p>');
 }));
 
-test('text the teammate typed into the editor after the note was added is not overwritten by the draft', () => withWindow({}, async ({ win, send, until, pause }) => {
+test('text the teammate typed into the editor after the note was added is not overwritten by the draft', () => withWindow({}, async ({ win, send, until, advance }) => {
   intercomAfterSend(win, send, editor => { editor.innerHTML = '<p>typed afterwards</p>'; });
   typeInto(win, 'my draft');
   win.refreshQuickNoteButtons();
   buttonLabelled(win, REPLY_SENT).click();
   await until(() => quickButtons(win)[0].textContent === '✓ Added');
   await until(() => editorOf(win).textContent === 'typed afterwards');
-  await pause(INTERCOM_CLEAR_DELAY_MS * 3);
+  await advance(INTERCOM_CLEAR_DELAY_MS * 3);
   assert.equal(editorOf(win).innerHTML, '<p>typed afterwards</p>');
 }));
 
@@ -289,28 +249,28 @@ function openConversation(win, url) {
   win.refreshQuickNoteButtons();
 }
 
-test('a draft is never written into another conversation opened right after the click, and returns with its own conversation', () => withWindow({}, async ({ win, pause }) => {
+test('a draft is never written into another conversation opened right after the click, and returns with its own conversation', () => withWindow({}, async ({ win, advance }) => {
   typeInto(win, 'my draft');
   win.refreshQuickNoteButtons();
   buttonLabelled(win, REPLY_SENT).click();
-  await pause(300);
+  await advance(300);
   openConversation(win, OTHER_CONVERSATION_URL);
-  await pause(20000);
+  await advance(20000);
   win.refreshQuickNoteButtons();
   assert.equal(editorOf(win).innerHTML, EMPTY_HTML);
   openConversation(win, CONVERSATION_URL);
   assert.equal(editorOf(win).innerHTML, '<p>my draft</p>');
 }));
 
-test('a draft is never written into the reply box when the teammate leaves Note mode right after the click, and returns in Note mode', () => withWindow({}, async ({ win, pause }) => {
+test('a draft is never written into the reply box when the teammate leaves Note mode right after the click, and returns in Note mode', () => withWindow({}, async ({ win, advance }) => {
   typeInto(win, 'my draft');
   win.refreshQuickNoteButtons();
   buttonLabelled(win, REPLY_SENT).click();
-  await pause(300);
+  await advance(300);
   const mode = shadow(win).querySelector('[data-testid="pane-picker"] span');
   mode.textContent = 'Email';
   editorOf(win).innerHTML = EMPTY_HTML;
-  await pause(20000);
+  await advance(20000);
   win.refreshQuickNoteButtons();
   assert.equal(editorOf(win).innerHTML, EMPTY_HTML);
   mode.textContent = 'Note';
@@ -318,13 +278,13 @@ test('a draft is never written into the reply box when the teammate leaves Note 
   assert.equal(editorOf(win).innerHTML, '<p>my draft</p>');
 }));
 
-for (const [label, found] of [['newer words', '<p>newer words</p>'], ['a picture', '<p><img src="https://example.test/a.png"></p>']]) test(`a draft that finds ${label} on return is dropped, not put back once the box is empty`, () => withWindow({}, async ({ win, pause }) => {
+for (const [label, found] of [['newer words', '<p>newer words</p>'], ['a picture', '<p><img src="https://example.test/a.png"></p>']]) test(`a draft that finds ${label} on return is dropped, not put back once the box is empty`, () => withWindow({}, async ({ win, advance }) => {
   typeInto(win, 'my draft');
   win.refreshQuickNoteButtons();
   buttonLabelled(win, REPLY_SENT).click();
-  await pause(300);
+  await advance(300);
   openConversation(win, OTHER_CONVERSATION_URL);
-  await pause(20000);
+  await advance(20000);
   editorOf(win).innerHTML = found;
   win.history.pushState({}, '', CONVERSATION_URL);
   shadow(win).querySelector('[data-testid="composer-orchestrator"]').setAttribute('data-conversation-id', '456');
@@ -354,12 +314,12 @@ test('when the note never shows in the thread the typed draft is still put back'
   assert.equal(sendClicks.length, 1);
 }));
 
-test('with an empty note box nothing is put back after sending', () => withWindow({}, async ({ win, send, until, pause }) => {
+test('with an empty note box nothing is put back after sending', () => withWindow({}, async ({ win, send, until, advance }) => {
   intercomClearsEditor(win, send);
   buttonLabelled(win, REPLY_SENT).click();
   await until(() => quickButtons(win)[0].textContent === '✓ Added');
   await until(() => editorOf(win).innerHTML === EMPTY_HTML);
-  await pause(INTERCOM_CLEAR_DELAY_MS * 3);
+  await advance(INTERCOM_CLEAR_DELAY_MS * 3);
   assert.equal(editorOf(win).innerHTML, EMPTY_HTML);
 }));
 
@@ -421,30 +381,30 @@ test('while waiting for Intercom to enable send the clicked button reads Adding 
   send.removeAttribute('disabled');
 }));
 
-test('a send button that is only marked aria-disabled is not clicked either', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, send, until, pause }) => {
+test('a send button that is only marked aria-disabled is not clicked either', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, send, until, advance }) => {
   send.removeAttribute('disabled');
   send.setAttribute('aria-disabled', 'true');
   buttonLabelled(win, FLOW).click();
-  await pause(1900);
+  await advance(1900);
   assert.equal(sendClicks.length, 0);
   send.removeAttribute('aria-disabled');
   await until(() => sendClicks.length === 1);
 }));
 
-test('clicking the same button again while its note is being added sends the note once', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, send, until, pause }) => {
+test('clicking the same button again while its note is being added sends the note once', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, send, until, advance }) => {
   const button = buttonLabelled(win, FLOW);
   button.click();
-  await pause(500);
+  await advance(500);
   button.click();
   send.removeAttribute('disabled');
   await until(() => button.textContent === '✓ Added');
-  await pause(3000);
+  await advance(3000);
   assert.deepEqual(sendClicks, [FLOW]);
 }));
 
-test('the send button is not clicked before Intercom enables it', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, send, until, pause }) => {
+test('the send button is not clicked before Intercom enables it', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, send, until, advance }) => {
   buttonLabelled(win, FLOW).click();
-  await pause(1900);
+  await advance(1900);
   assert.equal(sendClicks.length, 0);
   assert.equal(quickButtons(win)[1].textContent, 'Adding…');
   send.removeAttribute('disabled');
@@ -452,10 +412,10 @@ test('the send button is not clicked before Intercom enables it', () => withWind
   assert.deepEqual(sendClicks, [FLOW]);
 }));
 
-test('an identical note already in the thread before the click does not count as success when no new note appears', () => withWindow({ existingParts: [REPLY_SENT], posting: 'never' }, async ({ win, sendClicks, until, pause }) => {
+test('an identical note already in the thread before the click does not count as success when no new note appears', () => withWindow({ existingParts: [REPLY_SENT], posting: 'never' }, async ({ win, sendClicks, until, advance }) => {
   buttonLabelled(win, REPLY_SENT).click();
   await until(() => sendClicks.length === 1);
-  await pause(6000);
+  await advance(6000);
   assert.equal(quickButtons(win).some(b => b.textContent === '✓ Added'), false);
   await until(() => quickButtons(win)[0].textContent === 'Check the thread');
 }));
@@ -465,11 +425,11 @@ test('an identical note already in the thread does not stop a second new note fr
   await until(() => quickButtons(win)[0].textContent === '✓ Added');
 }));
 
-test('a new note with different text does not confirm the clicked button', () => withWindow({ posting: 'never' }, async ({ win, sendClicks, until, pause }) => {
+test('a new note with different text does not confirm the clicked button', () => withWindow({ posting: 'never' }, async ({ win, sendClicks, until, advance }) => {
   buttonLabelled(win, REPLY_SENT).click();
   await until(() => sendClicks.length === 1);
   postPart(win, 'Reply sent later');
-  await pause(6000);
+  await advance(6000);
   assert.equal(quickButtons(win).some(b => b.textContent === '✓ Added'), false);
   await until(() => quickButtons(win)[0].textContent === 'Check the thread');
 }));
@@ -512,20 +472,20 @@ test('when the send is clicked but no matching note appears the button reads Che
   assert.equal(sendClicks.length, 1);
 }));
 
-test('a conversation change while waiting for the send button means the send button is never clicked', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, send, until, pause }) => {
+test('a conversation change while waiting for the send button means the send button is never clicked', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, send, until, advance }) => {
   buttonLabelled(win, REPLY_SENT).click();
   await until(() => editorOf(win).textContent === REPLY_SENT);
   win.history.pushState({}, '', OTHER_CONVERSATION_URL);
   send.removeAttribute('disabled');
-  await pause(6000);
+  await advance(6000);
   assert.equal(sendClicks.length, 0);
 }));
 
-test('switching the composer to Email while waiting for the send button means the quick note is never sent as a reply', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, send, until, pause }) => {
+test('switching the composer to Email while waiting for the send button means the quick note is never sent as a reply', () => withWindow({ sendEnabling: 'manual' }, async ({ win, sendClicks, send, until, advance }) => {
   buttonLabelled(win, REPLY_SENT).click();
   await until(() => editorOf(win).textContent === REPLY_SENT);
   shadow(win).querySelector('[data-testid="pane-picker"] span').textContent = 'Email';
   send.removeAttribute('disabled');
-  await pause(6000);
+  await advance(6000);
   assert.equal(sendClicks.length, 0);
 }));

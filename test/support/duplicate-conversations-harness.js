@@ -22,13 +22,13 @@ const WREN = 'Wren Gosling';
 
 const MODERN_FIXTURE = path.join(__dirname, 'fixtures', 'modern-duplicate-list.html');
 
-function build(rows, { url = inboxUrl, state = 'Open', count = '27' } = {}) {
+function build(rows, { url = inboxUrl, state = 'Open', count = '27', beforeScripts = null } = {}) {
   return loadExtension(
     fx.inboxHtml({
       list: fx.conversationList(rows, { state, count }),
       composer: fx.composer({ mode: 'email' })
     }),
-    { url }
+    { url, beforeScripts }
   );
 }
 

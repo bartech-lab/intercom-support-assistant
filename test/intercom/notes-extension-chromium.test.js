@@ -34,6 +34,16 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"></head><body styl
 </body></html>`;
 
 const SKIP = !process.env.ISA_PLAYWRIGHT_MODULE;
+const SETUP_LIMIT_MS = 30000;
+
+async function installHandled(context) {
+  const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
+  await worker.evaluate(() => new Promise(resolve => {
+    if (typeof reloadNoticeUntil !== 'undefined' && reloadNoticeUntil > 0) resolve();
+    else chrome.runtime.onInstalled.addListener(() => resolve());
+  }));
+  await worker.evaluate(() => chrome.tabs.query({}));
+}
 
 test.describe('Intercom notes with the real extension in Chromium', { skip: SKIP }, () => {
   let context = null;
@@ -50,13 +60,8 @@ test.describe('Intercom notes with the real extension in Chromium', { skip: SKIP
       viewport: { width: 1200, height: 900 },
       args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`]
     });
-    const warmUp = await context.newPage();
-    await warmUp.route('**/*', route => (route.request().url() === URL
-      ? route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: PAGE }) : route.abort()));
-    await warmUp.goto(URL, { waitUntil: 'load' });
-    await warmUp.waitForTimeout(1000);
-    await warmUp.close();
-  });
+    await installHandled(context);
+  }, { timeout: SETUP_LIMIT_MS });
 
   test.after(async () => {
     if (context) await context.close();
@@ -138,21 +143,25 @@ test.describe('Intercom notes with the real extension in Chromium', { skip: SKIP
   });
 
   test('an edit box hides the technical lines after the page hook confirms, and a page save gets them back', async () => {
-    const result = await page.evaluate(async ({ text, workspace }) => {
+    await page.evaluate((text) => {
       const card = document.querySelector('[data-testid="note-501"]');
       const box = document.createElement('div');
+      box.id = 'opened-note-editor';
       const textarea = document.createElement('textarea');
       textarea.setAttribute('aria-label', 'Edit note');
       box.append(textarea);
       card.append(box);
       textarea.value = text;
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      const shown = textarea.value;
+    }, `server text\n\n${FOOTER}`);
+    await page.waitForSelector('#opened-note-editor .isa-temporary-note-chip');
+    const result = await page.evaluate(async (workspace) => {
+      const box = document.getElementById('opened-note-editor');
+      const shown = box.querySelector('textarea').value;
       const response = await fetch(`/ember/inbox/notes/501?app_id=${workspace}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: `${shown} edited`, app_id: workspace })
       });
       return { shown, line: box.querySelector('.isa-temporary-note-chip')?.textContent || null, saved: (await response.json()).body };
-    }, { text: `server text\n\n${FOOTER}`, workspace: WORKSPACE });
+    }, WORKSPACE);
     assert.equal(result.shown, 'server text');
     assert.equal(result.line, `Expires ${EXPIRES_TEXT}`);
     assert.equal(result.saved, `server text edited\n\n${FOOTER}`);

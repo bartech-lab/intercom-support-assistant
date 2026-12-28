@@ -3,16 +3,17 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadExtension, recordCloseNotices } = require('../support/helpers');
+const { MUTATION_THROTTLE_MS, loadWithPageClock } = require('../support/page-clock');
 const fx = require('../support/fixtures');
 
-function loadMultiRecipientInbox({ teamInbox = 'Support Brightwell', brand = 'Brightwell', metadata = [] } = {}) {
+function loadMultiRecipientInbox({ teamInbox = 'Support Brightwell', brand = 'Brightwell', metadata = [], beforeScripts = null } = {}) {
   return loadExtension(fx.inboxHtml({
     sidebar: fx.sidebarSection({
       teamInbox,
       conversationAttrs: brand ? [fx.conversationAttrRow('3001', 'Brand', brand)] : []
     }),
     conversation: metadata.join('\n')
-  }));
+  }), { beforeScripts });
 }
 
 test('getVisibleTeamInboxName reads the Team Inbox sidebar row', () => {
@@ -91,18 +92,21 @@ test('highlights only metadata blocks with multiple unique recipients', () => {
 });
 
 test('refreshes the highlight when email metadata rerenders', async () => {
-  const win = loadMultiRecipientInbox({
-    metadata: [fx.emailMetadataContainer('To: help@brightwell.example; Cc: bram@example.org')]
-  });
+  const { win, advance } = loadWithPageClock(beforeScripts => loadMultiRecipientInbox({
+    metadata: [fx.emailMetadataContainer('To: help@brightwell.example; Cc: bram@example.org')],
+    beforeScripts
+  }));
   const container = win.document.querySelector('[data-testid="email-metadata-container"]');
   const collapsed = container.querySelector('[data-testid="email-metadata-collapsed"]');
 
   collapsed.textContent = 'To: help@brightwell.example';
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await advance(0);
   assert.equal(container.classList.contains('isa-multi-recipient-email-highlight'), false);
 
   collapsed.textContent = 'To: help@brightwell.example; Cc: bram@example.org';
-  await new Promise(resolve => setTimeout(resolve, 400));
+  await advance(MUTATION_THROTTLE_MS - 1);
+  assert.equal(container.classList.contains('isa-multi-recipient-email-highlight'), false, 'the second change waits for the trailing pass');
+  await advance(1);
   assert.equal(container.classList.contains('isa-multi-recipient-email-highlight'), true);
 });
 

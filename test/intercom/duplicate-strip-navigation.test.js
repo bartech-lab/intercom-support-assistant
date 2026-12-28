@@ -4,6 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
 const { loadExtension } = require('../support/helpers');
+const { loadWithPageClock } = require('../support/page-clock');
 const fx = require('../support/fixtures');
 const {
   TEAM,
@@ -32,11 +33,16 @@ const click = (link, win, init = {}) => {
 };
 const linkTo = (win, id) => linksOf(win).find(a => a.getAttribute('href').includes(`/conversation/${id}?`));
 
-function buildOffscreen(url = urlFor('1')) {
-  const win = build([row('1', TAMSIN), row('3', WREN)], { url });
+const SETTLE_MS = 400;
+
+function buildOffscreen(url = urlFor('1'), beforeScripts = null) {
+  const win = build([row('1', TAMSIN), row('3', WREN)], { url, beforeScripts });
   deliverIdentities(win, [['1', CONTACT_A], ['2', CONTACT_A], ['3', CONTACT_B]]);
   return win;
 }
+
+const buildOffscreenWithClock = () =>
+  loadWithPageClock(beforeScripts => buildOffscreen(urlFor('1'), beforeScripts));
 
 test('the strip is the first child of the composer container parent', () => {
   const win = build([row('900', TAMSIN), row('901', TAMSIN)]);
@@ -163,7 +169,7 @@ test('a path with inner double slashes keeps them when the sibling is appended',
 });
 
 test('a click that is already default-prevented does nothing', async () => {
-  const win = buildOffscreen();
+  const { win, advance } = buildOffscreenWithClock();
   const before = win.history.length;
   const path = win.location.pathname;
   let popstates = 0;
@@ -171,7 +177,7 @@ test('a click that is already default-prevented does nothing', async () => {
   win.document.addEventListener('click', e => e.preventDefault(), true);
 
   click(linkTo(win, '2'), win);
-  await delay(450);
+  await advance(SETTLE_MS * 2);
 
   assert.equal(win.history.length, before);
   assert.equal(win.location.pathname, path);
@@ -265,7 +271,7 @@ test('a plain click on an unmounted sibling pushes the href keeping history stat
 });
 
 test('after 400 ms the appeared sibling row is clicked when the open conversation is not the sibling', async () => {
-  const win = buildOffscreen();
+  const { win, advance } = buildOffscreenWithClock();
   let rowClicks = 0;
   const original = win.location.pathname + win.location.search;
 
@@ -274,14 +280,14 @@ test('after 400 ms the appeared sibling row is clicked when the open conversatio
   listOf(win).insertAdjacentHTML('beforeend', row('2', TAMSIN));
   rowFor(win, '2').addEventListener('click', () => { rowClicks += 1; });
 
-  await delay(150);
+  await advance(SETTLE_MS - 1);
   assert.equal(rowClicks, 0, 'not before the 400 ms wait');
-  await delay(400);
+  await advance(1);
   assert.equal(rowClicks, 1);
 });
 
 test('the late click does not happen when the open conversation already is the sibling', async () => {
-  const win = buildOffscreen();
+  const { win, advance } = buildOffscreenWithClock();
   let rowClicks = 0;
 
   click(linkTo(win, '2'), win);
@@ -289,17 +295,17 @@ test('the late click does not happen when the open conversation already is the s
   listOf(win).insertAdjacentHTML('beforeend', row('2', TAMSIN));
   rowFor(win, '2').addEventListener('click', () => { rowClicks += 1; });
 
-  await delay(550);
+  await advance(SETTLE_MS * 2);
   assert.equal(rowClicks, 0);
 });
 
 test('the late click does nothing when the sibling row never appeared', async () => {
-  const win = buildOffscreen();
+  const { win, advance } = buildOffscreenWithClock();
   const original = win.location.pathname + win.location.search;
 
   click(linkTo(win, '2'), win);
   win.history.replaceState(win.history.state, '', original);
-  await delay(550);
+  await advance(SETTLE_MS * 2);
 
   assert.equal(win.location.pathname + win.location.search, original);
   assert.ok(stripOf(win));

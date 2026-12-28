@@ -3,6 +3,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadExtension } = require('../support/helpers');
+const { loadWithPageClock } = require('../support/page-clock');
 const fx = require('../support/fixtures');
 const fa = require('../support/fixtures-attachments');
 
@@ -16,10 +17,11 @@ function loadAdapter({
   header = fa.attachmentConversationHeader({ conversationId: headerConversationId }),
   parts = [fa.attachmentMessagePart()],
   withStream = true,
-  composer = fa.attachmentComposer()
+  composer = fa.attachmentComposer(),
+  beforeScripts = null
 } = {}) {
   const conversation = [header, withStream ? fa.attachmentStream(parts) : ''].join('\n');
-  return loadExtension(fx.inboxHtml({ conversation, composer }), { url: inboxUrl(conversationId) });
+  return loadExtension(fx.inboxHtml({ conversation, composer }), { url: inboxUrl(conversationId), beforeScripts });
 }
 
 function button(win) {
@@ -63,13 +65,13 @@ test('a paperclip dropped by a header re-render is mounted again on the next ref
 });
 
 test('a conversation stream rendered after boot is picked up without a manual refresh', async () => {
-  const win = loadAdapter({ withStream: false });
+  const { win, advance } = loadWithPageClock(beforeScripts => loadAdapter({ withStream: false, beforeScripts }));
   assert.equal(button(win), null, 'no stream, no attachments yet');
 
   const host = win.getIntercomRoot().querySelector('#app');
   host.insertAdjacentHTML('afterbegin', fa.attachmentStream([fa.attachmentMessagePart()]));
 
-  await new Promise(resolve => setTimeout(resolve, 300));
+  await advance(0);
 
   assert.ok(button(win),
     'the conversation stream rendering after boot must wake the attachments pass on its own');

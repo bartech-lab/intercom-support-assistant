@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadExtension } = require('../support/helpers');
+const { MUTATION_THROTTLE_MS, loadWithPageClock } = require('../support/page-clock');
 const fx = require('../support/fixtures');
 
 const ALDER = '90005450';
@@ -44,9 +45,10 @@ function makeChrome(initialStore = {}) {
 function buildAlertPage() {
   const chrome = makeChrome({ isaAlertEnabled: true, isaAlertEnabledInboxes: [ALDER] });
   const link = fx.inboxNavLink({ teamId: ALDER, label: 'Urgent Alderpoint', count: 0 });
-  const win = loadExtension(fx.inboxHtml({ nav: fx.inboxNav([link], []) }), {
+  const { win, advance } = loadWithPageClock(installClock => loadExtension(fx.inboxHtml({ nav: fx.inboxNav([link], []) }), {
     url: UNWATCHED_URL,
     beforeScripts(w) {
+      installClock(w);
       w.chrome = chrome;
       w.setInterval = () => 1;
       w.clearInterval = () => {};
@@ -56,12 +58,12 @@ function buildAlertPage() {
         proto.toDataURL = () => 'data:image/png;base64,BADGE';
       }
     }
-  });
+  }));
   const clock = { now: Date.now() };
   win.alertClock = () => clock.now;
   clock.now += SETTLE_MS + 1;
   win.evaluateInboxAlerts();
-  return { win, chrome, clock };
+  return { win, chrome, clock, advance };
 }
 
 function setCount(win, count) {
@@ -75,30 +77,25 @@ function setCount(win, count) {
   badge.textContent = String(count);
 }
 
-const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-
 test('a mutation landing inside the throttle window still gets a trailing inbox-alert evaluation', async () => {
-  const { win, chrome, clock } = buildAlertPage();
-  const throttleMs = 100;
-  const frozen = Date.now() + 60000;
-  win.Date.now = () => frozen;
+  const { win, chrome, clock, advance } = buildAlertPage();
   const host = win.document.body;
 
   setCount(win, 3);
   win.evaluateInboxAlerts();
-  await pause(throttleMs * 3);
+  await advance(MUTATION_THROTTLE_MS * 3);
   chrome.__sent.length = 0;
 
   host.appendChild(win.document.createElement('div'));
-  await new Promise(resolve => setImmediate(resolve));
+  await advance(0);
   assert.equal(chrome.__sent.length, 0, 'the settle window has not elapsed yet');
 
   clock.now += SETTLE_MS + 1;
   host.appendChild(win.document.createElement('div'));
-  await new Promise(resolve => setImmediate(resolve));
+  await advance(MUTATION_THROTTLE_MS - 1);
   assert.equal(chrome.__sent.length, 0, 'the second mutation is postponed by the throttle');
 
-  await pause(throttleMs * 4);
+  await advance(1);
 
   assert.equal(chrome.__sent.length, 1, 'the trailing evaluation raised the alert without another change');
   assert.equal(chrome.__sent[0].teamId, ALDER);

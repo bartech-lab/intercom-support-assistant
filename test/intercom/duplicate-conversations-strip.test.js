@@ -2,7 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { setTimeout: delay } = require('node:timers/promises');
+const { MUTATION_THROTTLE_MS, loadWithPageClock } = require('../support/page-clock');
 const {
   TEAM,
   TAMSIN,
@@ -138,18 +138,18 @@ test('the strip is absent when the open conversation has no duplicate', () => {
 });
 
 test('decoration survives a list re-render through the observer trailing edge', async () => {
-  const win = build([row('1', TAMSIN), row('2', WREN)]);
+  const { win, advance } = loadWithPageClock(beforeScripts => build([row('1', TAMSIN), row('2', WREN)], { beforeScripts }));
   const list = win.document.querySelector('[data-intercom-target-conversation-list]');
 
-  await delay(150);
+  await advance(150);
   list.innerHTML = [row('1', TAMSIN), row('2', WREN), row('4', WREN)].join('\n');
-  await delay(0);
+  await advance(0);
   assert.equal(chipText(win, '1'), null, 'the leading pass ran on a list with no duplicate of tamsin');
 
   list.innerHTML = [row('1', TAMSIN), row('2', WREN), row('3', TAMSIN)].join('\n');
-  await delay(0);
+  await advance(MUTATION_THROTTLE_MS - 1);
   assert.equal(chipText(win, '3'), null, 'the second render is inside the throttle window, so no leading pass');
-  await delay(300);
+  await advance(1);
 
   assert.equal(chipText(win, '1'), '⧉2', 'the trailing pass decorated the re-rendered list');
   assert.equal(chipText(win, '3'), '⧉2');

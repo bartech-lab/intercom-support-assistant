@@ -30,6 +30,22 @@ attributes Intercom renders. The builders were distilled from DOM captures of
 the live Inbox (see [dom-capture.md](dom-capture.md)); the captures themselves
 held customer data and were never committed.
 
+### Time in a page moves only when the test moves it
+
+`test/support/page-clock.js` replaces the timers and `Date.now` of a jsdom page.
+A test that depends on a delay in the extension never waits in real time, so a
+slow machine cannot change its result.
+
+| Call | Effect |
+| --- | --- |
+| `loadWithPageClock(beforeScripts => loadExtension(html, { beforeScripts }))` | loads the page with the clock in place and returns `{ win, advance, until }` |
+| `installPageClock(win)` | puts the clock into a page that a test builds itself |
+| `await advance(ms)` | runs every timer due within `ms`, in order; `advance(0)` only lets queued work finish |
+| `await until(condition)` | runs timers one by one until the condition holds, and fails after 30 s of page time |
+
+To pin a delay, look one millisecond before it and again at it. To show that
+nothing happens, move the clock well past every delay that could apply.
+
 All fixture data is invented: brands on `*.example`, ids in the `900…` range,
 addresses on `example.com`.
 

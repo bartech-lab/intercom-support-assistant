@@ -3,6 +3,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadIntercomPageHook } = require('../support/helpers');
+const { installPageClock } = require('../support/page-clock');
 
 const ORIGIN = 'https://app.intercom.com';
 const APP = 'demo1234';
@@ -25,6 +26,7 @@ function listUrl(ids, extra = '', base = ORIGIN) {
 
 function makeHook(handler) {
   const calls = [];
+  let clock;
   const fetchImpl = async (input, init) => {
     const call = { input, init, url: typeof input === 'string' ? input : input.url };
     calls.push(call);
@@ -32,9 +34,13 @@ function makeHook(handler) {
   };
   const hook = loadIntercomPageHook({
     fetchImpl,
-    beforeScripts: (win) => { win.Response = Response; win.Request = Request; }
+    beforeScripts: (win) => {
+      win.Response = Response;
+      win.Request = Request;
+      clock = installPageClock(win);
+    }
   });
-  return { ...hook, calls };
+  return { ...hook, ...clock, calls };
 }
 
 function idsOf(call) {
@@ -336,20 +342,20 @@ test('each single read has the same path, app_id and other parameters and exactl
 });
 
 test('a single read that itself answers 404 never triggers another round', async () => {
-  const { window, calls } = makeHook(() => new Response('', { status: 404 }));
+  const { window, calls, advance } = makeHook(() => new Response('', { status: 404 }));
   const response = await window.fetch(listUrl(['1', '2', '3']));
   assert.equal(response.status, 200);
   assert.deepStrictEqual(await plain(response), []);
   assert.equal(calls.length, 4);
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  await advance(60000);
   assert.equal(calls.length, 4);
 });
 
 test('a failed repair never makes more than one read per distinct id', async () => {
-  const { window, calls } = makeHook((call, n) => (n === 1 ? new Response('', { status: 404 }) : new Response('', { status: 500 })));
+  const { window, calls, advance } = makeHook((call, n) => (n === 1 ? new Response('', { status: 404 }) : new Response('', { status: 500 })));
   const response = await window.fetch(listUrl(['1', '2', '3', '3']));
   assert.equal(response.status, 404);
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  await advance(60000);
   assert.equal(calls.length, 4);
 });
 

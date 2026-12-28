@@ -56,10 +56,10 @@ function sidebarHtml(extra = '') {
   </body></html>`;
 }
 
-function loadSidebar({ paused = false, notes = '' } = {}) {
+function loadSidebar({ paused = false, notes = '', beforeScripts = null } = {}) {
   const chromeStub = makeChromeStub();
   if (paused) chromeStub.__store.isaPauseAutomaticNoteCleanup = true;
-  const win = loadExtension(sidebarHtml(notes), { url: CONVERSATION_URL, chromeStub });
+  const win = loadExtension(sidebarHtml(notes), { url: CONVERSATION_URL, chromeStub, beforeScripts });
   win.__chrome = chromeStub;
   return win;
 }

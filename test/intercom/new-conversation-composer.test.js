@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadExtension } = require('../support/helpers');
+const { MUTATION_THROTTLE_MS, loadWithPageClock } = require('../support/page-clock');
 
 const NEW_CONVERSATION_URL =
   'https://app.intercom.com/a/inbox/demo1234/inbox/new-conversation?view=List';
@@ -75,12 +76,13 @@ function draftMarkup({
   </div></div>`;
 }
 
-function loadDraft(options = {}) {
+function loadDraft({ beforeScripts = null, ...options } = {}) {
   return loadExtension(
     '<!doctype html><html><body><div id="teammate-app-react"></div></body></html>',
     {
       url: NEW_CONVERSATION_URL,
       beforeScripts(win) {
+        if (beforeScripts) beforeScripts(win);
         const host = win.document.getElementById('teammate-app-react');
         host.attachShadow({ mode: 'open' }).innerHTML = draftMarkup(options);
       }
@@ -393,15 +395,17 @@ test('missing language data after a recipient swap preserves an edited signature
 });
 
 test('a throttled recipient mutation refreshes the untouched signature in the trailing pass', async () => {
-  const win = loadDraft({ recipient: 'Klaus Wexley' });
+  const { win, advance } = loadWithPageClock(beforeScripts => loadDraft({ recipient: 'Klaus Wexley', beforeScripts }));
   const editor = clickEditor(win);
   deliverContact(win, { browserLocale: 'de-DE' });
   assert.match(editor.innerHTML, /Kundenservice bei/);
 
   win.document.body.appendChild(win.document.createElement('div'));
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await advance(0);
   swapRecipient(win, 'Teo Rowan');
-  await new Promise(resolve => setTimeout(resolve, 180));
+  await advance(MUTATION_THROTTLE_MS - 1);
+  assert.match(editor.innerHTML, /Kundenservice bei/, 'the swap waits for the trailing pass');
+  await advance(1);
 
   assert.match(editor.innerHTML, /Customer Support at/);
   assert.doesNotMatch(editor.innerHTML, /Kundenservice bei/);

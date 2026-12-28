@@ -378,3 +378,4 @@ Tests:
 - `test/support/fixtures-banners.js`
 - `test/support/fixtures.js`
 - `test/support/helpers.js`
+- `test/support/page-clock.js`

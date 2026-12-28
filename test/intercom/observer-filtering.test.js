@@ -3,13 +3,18 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadExtension } = require('../support/helpers');
+const { loadWithPageClock } = require('../support/page-clock');
 const fx = require('../support/fixtures');
 
-function build(rows, options = {}) {
+function build(rows, options = {}, beforeScripts = null) {
   return loadExtension(fx.inboxHtml({
     list: fx.conversationList(rows, { state: 'Open', ...options }),
     composer: fx.composer({ mode: 'email' })
-  }));
+  }), { beforeScripts });
+}
+
+function buildWithClock(rows) {
+  return loadWithPageClock(beforeScripts => build(rows, {}, beforeScripts));
 }
 
 function rowsFor(names) {
@@ -118,7 +123,7 @@ test('a text change outside the composer needs a row pass', () => {
 });
 
 test('a self-inflicted batch runs no pass while the heartbeat is not due', async () => {
-  const win = build(rowsFor(['Ann Lee', 'Ann Lee']));
+  const { win, advance } = buildWithClock(rowsFor(['Ann Lee', 'Ann Lee']));
   const list = win.document.querySelector('[data-intercom-target-conversation-list]');
 
   let passes = 0;
@@ -127,27 +132,27 @@ test('a self-inflicted batch runs no pass while the heartbeat is not due', async
   const ours = win.document.createElement('span');
   ours.setAttribute('data-isa-own', '');
   list.appendChild(ours);
-  await new Promise(resolve => setTimeout(resolve, 300));
+  await advance(300);
   assert.equal(passes, 0, 'our own insertion woke nothing');
 
   list.appendChild(win.document.createElement('div'));
-  await new Promise(resolve => setTimeout(resolve, 300));
-  assert.ok(passes > 0, 'a change that is not ours still wakes the pass');
+  await advance(0);
+  assert.equal(passes, 1, 'a change that is not ours still wakes the pass');
 });
 
 test('the heartbeat forces a pass even when every record is ours', async () => {
-  const win = build(rowsFor(['Ann Lee', 'Ann Lee']));
+  const { win, advance } = buildWithClock(rowsFor(['Ann Lee', 'Ann Lee']));
   const list = win.document.querySelector('[data-intercom-target-conversation-list]');
 
   let passes = 0;
   win.refreshDuplicateCustomerHighlights = () => { passes += 1; };
-  win.passClock = () => Date.now() + 60000;
+  win.passClock = () => win.Date.now() + 60000;
 
   const ours = win.document.createElement('span');
   ours.setAttribute('data-isa-own', '');
   list.appendChild(ours);
 
-  await new Promise(resolve => setTimeout(resolve, 300));
+  await advance(0);
 
   assert.ok(passes > 0, 'the overdue heartbeat ran a pass for a batch that held only our own node');
 });
@@ -158,16 +163,19 @@ test('once a shadow root is adopted, light-DOM changes still wake a pass', async
     composer: fx.composer({ mode: 'email' })
   }).replace('<body>', '<body><div id="teammate-app-react"></div>');
 
-  const win = loadExtension(html, {
-    beforeScripts: target => target.document.getElementById('teammate-app-react').attachShadow({ mode: 'open' })
-  });
+  const { win, advance } = loadWithPageClock(installClock => loadExtension(html, {
+    beforeScripts(target) {
+      installClock(target);
+      target.document.getElementById('teammate-app-react').attachShadow({ mode: 'open' });
+    }
+  }));
   const list = win.document.querySelector('[data-intercom-target-conversation-list]');
 
   let passes = 0;
   win.refreshDuplicateCustomerHighlights = () => { passes += 1; };
 
   list.appendChild(win.document.createElement('div'));
-  await new Promise(resolve => setTimeout(resolve, 300));
+  await advance(0);
 
   assert.ok(passes > 0,
     'adopting the shadow root must not stop the extension from observing light-DOM mutations');
@@ -253,9 +261,9 @@ test('a record that adds our chip and also removes a node is not self-inflicted'
 });
 
 test('a pass slower than the throttle window does not start the next pass back to back', async () => {
-  const win = build(rowsFor(['Ann Lee', 'Ann Lee']));
+  const { win, advance } = buildWithClock(rowsFor(['Ann Lee', 'Ann Lee']));
   const list = win.document.querySelector('[data-intercom-target-conversation-list]');
-  await new Promise(resolve => setTimeout(resolve, 300));
+  await advance(300);
 
   let now = win.Date.now();
   win.Date.now = () => now;
@@ -267,12 +275,12 @@ test('a pass slower than the throttle window does not start the next pass back t
   };
 
   list.appendChild(win.document.createElement('div'));
-  await new Promise(resolve => setImmediate(resolve));
+  await advance(0);
   assert.equal(passes, 1, 'the mutations of a slow pass wait for the trailing edge');
 });
 
 test('an unresolved user id is left alone, so an idle conversation runs no passes', async () => {
-  const win = loadExtension(fx.inboxHtml({
+  const { win, advance } = loadWithPageClock(beforeScripts => loadExtension(fx.inboxHtml({
     sidebar: fx.sidebarSection({ teamInbox: 'Shared Desk North', conversationAttrs: [] }),
     userDetails: fx.userDetailsSection([
       fx.userDetailRow('Email', fx.emailValue('anselm.sample@example.com')),
@@ -280,17 +288,17 @@ test('an unresolved user id is left alone, so an idle conversation runs no passe
     ]),
     conversation: fx.conversationSpace({ customerText: 'Hallo' }),
     composer: fx.composer({ mode: 'email' })
-  }), { url: 'https://app.intercom.com/a/inbox/demo1234/inbox/team/90009672/conversation/900202944780103' });
+  }), { url: 'https://app.intercom.com/a/inbox/demo1234/inbox/team/90009672/conversation/900202944780103', beforeScripts }));
   win.console.warn = () => {};
   win.console.debug = () => {};
-  await new Promise(resolve => setTimeout(resolve, 300));
+  await advance(5000);
 
   const value = win.document.querySelector('[data-original-user-id]');
   assert.ok(value, 'the user id row was seen');
   const textNode = value.firstChild;
   let passes = 0;
   win.refreshDuplicateCustomerHighlights = () => { passes += 1; };
-  await new Promise(resolve => setTimeout(resolve, 500));
+  await advance(60000);
 
   assert.equal(passes, 0, 'no pass ran on an idle conversation');
   assert.equal(value.firstChild, textNode, 'the user id text node was not replaced');

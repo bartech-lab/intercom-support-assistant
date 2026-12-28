@@ -4,6 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
 const { loadExtension, loadIntercomPageHook, makeIntercomResponse, makeChromeStub } = require('../support/helpers');
+const { MUTATION_THROTTLE_MS, loadWithPageClock } = require('../support/page-clock');
 const {
   settled,
   ORIGIN,
@@ -372,19 +373,21 @@ test('a lease request settles even when the background sends back no response', 
 });
 
 test('a rapid sidebar swap still refreshes the note-cleanup context from the trailing pass', async () => {
-  const win = loadSidebar();
+  const { win, advance } = loadWithPageClock(beforeScripts => loadSidebar({ beforeScripts }));
   assert.equal(win.ISA_NOTE_RUNTIME.getController().getState().contactId, CONTACT);
 
-  const base = win.Date.now();
-  win.Date.now = () => base;
+  const throttleWindowStaysOpen = win.Date.now();
+  win.Date.now = () => throttleWindowStaysOpen;
   win.document.body.appendChild(win.document.createElement('div'));
-  await settled();
+  await advance(0);
 
   const CONTACT2 = '900d7891985ad69715f6958c';
   win.document.querySelector('a[data-test-user-profile-link="true"]').outerHTML =
     `<a data-test-user-profile-link="true" href="/a/apps/${WORKSPACE}/users/${CONTACT2}">Customer</a>`;
 
-  await delay(200);
+  await advance(MUTATION_THROTTLE_MS - 1);
+  assert.equal(win.ISA_NOTE_RUNTIME.getController().getState().contactId, CONTACT, 'the swap waits for the trailing pass');
+  await advance(1);
 
   assert.equal(win.ISA_NOTE_RUNTIME.getController().getState().contactId, CONTACT2,
     'a swap landing inside the throttle window must still reach the cleanup context on the trailing pass');
