@@ -81,7 +81,7 @@ test('T2b set with an invalid value stores system', () => {
 test('T3 system resolves to light when matchMedia is missing', () => {
   const dom = makeDom();
   const win = dom.window;
-  assert.strictEqual(win.matchMedia, undefined);
+  win.matchMedia = undefined;
   run(dom);
   assert.strictEqual(win.ISA_THEME.getResolved(), 'light');
   assert.strictEqual(theme(win), 'light');
