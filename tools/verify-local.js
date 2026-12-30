@@ -5,7 +5,6 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
-const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
 function runCommand(command, args) {
   const result = spawnSync(command, args, {
@@ -89,7 +88,7 @@ function confirmZipFiles() {
 function main() {
   let status;
   if (!process.argv.includes('--skip-tests')) {
-    status = runStage(1, 'npm test', npmCommand, ['test']);
+    status = runStage(1, 'yarn test', 'yarn', ['test']);
     if (status !== 0) return status;
 
     status = runSyntaxChecks();

@@ -55,7 +55,7 @@ test('P1: start-up wires the copy button of the second company card', async () =
   const cards = win.document.getElementById('companyGrid').children;
   assert.equal(cards.length, 3);
   cards[1].querySelector('.copy-btn').click();
-  await new Promise((resolve) => win.setTimeout(resolve, 0));
+  await new Promise((resolve) => setImmediate(resolve));
   assert.equal(writes.length, 1);
   assert.match(writes[0], /Bravo Co/);
   assert.doesNotMatch(writes[0], /Alpha Co|Charlie Co/);
@@ -67,7 +67,7 @@ test('P2: a copy button click without data start-up writes nothing', async () =>
   const card = win.buildCard('Alpha Co', config('Alpha Co'), 'company-card');
   win.document.body.appendChild(card);
   card.querySelector('.copy-btn').click();
-  await new Promise((resolve) => win.setTimeout(resolve, 0));
+  await new Promise((resolve) => setImmediate(resolve));
   assert.equal(writes.length, 0);
 });
 

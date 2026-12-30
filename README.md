@@ -91,7 +91,7 @@ each view went to zero at once.
 
 ## Verification
 
-There are no versions or releases; changes land on `main`. `npm run verify`
+There are no versions or releases; changes land on `main`. `yarn verify`
 runs six gates (tests, syntax, whitespace, consistency checks, build with
 artifact verification, ZIP check) and leaves `Intercom-Support-Assistant.zip`,
 the same folder as `src/`, packed. See [RELEASE.md](RELEASE.md).
@@ -112,7 +112,7 @@ with it, and a missing list is exit code 2, not a pass. CI also runs
 There is no Chrome Web Store listing; the extension is loaded unpacked.
 
 1. Get the extension folder: use `src/` from a clone of this repository, or
-   unzip the `Intercom-Support-Assistant.zip` that `npm run verify` builds.
+   unzip the `Intercom-Support-Assistant.zip` that `yarn verify` builds.
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load
    unpacked**, and pick that folder.
 3. Open `app.intercom.com`.
@@ -122,10 +122,22 @@ run `node tools/update-preview.js` to regenerate the workspace preview data.
 
 ## Develop
 
+This needs [Node](https://nodejs.org) 24 or newer and
+[Yarn 6](https://v6.yarnpkg.com/getting-started.html). npm refuses to install
+here.
+
 ```bash
-npm ci
-npm test          # the fast suite
-npm run verify    # the full release gate; also builds the ZIP
+curl -sS https://repo.yarnpkg.com/install | bash                  # Linux, and a Mac with an Apple processor
+powershell -c "irm https://repo.yarnpkg.com/install.ps1 | iex"    # Windows
+```
+
+Then open a new terminal. Yarn 6 has no program for a Mac with an Intel
+processor. The extension itself needs no Yarn: load `src/` as above.
+
+```bash
+yarn install --immutable
+yarn test      # the fast suite
+yarn verify    # the full release gate; also builds the ZIP
 ```
 
 ## License

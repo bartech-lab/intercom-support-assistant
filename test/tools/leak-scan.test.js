@@ -76,11 +76,13 @@ function pngWithText(text) {
   ]);
 }
 
-test('every generic rule reports its own planted value', async () => {
+test('every generic rule reports its own planted value, in a yarn.lock too', async () => {
   const { scanText } = await scanner;
-  for (const [rule, value] of Object.entries(PLANTS)) {
-    const rules = scanText(value, 'plant.js', []).map(finding => finding.rule);
-    assert.ok(rules.includes(rule), `${rule} missed ${value}: ${JSON.stringify(rules)}`);
+  for (const file of ['plant.js', 'yarn.lock']) {
+    for (const [rule, value] of Object.entries(PLANTS)) {
+      const rules = scanText(value, file, []).map(finding => finding.rule);
+      assert.ok(rules.includes(rule), `${rule} missed ${value} in ${file}: ${JSON.stringify(rules)}`);
+    }
   }
   const roundedId = join('3154', '7542', '0000000');
   assert.deepEqual(scanText(roundedId, 'plant.js', []).map(finding => finding.rule), ['numeric-id'], roundedId);
@@ -101,6 +103,20 @@ test('a denylist term matches inside a word, a denylist word only on its own', a
   assert.deepEqual(hits('a qux inbox'), ['qux']);
   assert.deepEqual(hits('QUX and quxes'), ['qux']);
   assert.deepEqual(hits('quxly and aquxa'), []);
+});
+
+test('a yarn.lock hides a listed term only inside a package checksum', async () => {
+  const { scanText, parseDenylist } = await scanner;
+  const rules = parseDenylist('term:c0ffee');
+  const hits = (line, file = 'yarn.lock') => scanText(line, file, rules).length;
+  const checksum = `${'c0ffee'}${'ab'.repeat(61)}`;
+  const line = `      "checksum": "${checksum}",`;
+  assert.equal(hits(line), 0);
+  assert.equal(hits(line, `${'0'.repeat(10)}:yarn.lock`), 0, 'in the history');
+  assert.equal(hits(line, 'notes.json'), 1, 'another file');
+  assert.equal(hits(`      "checksum": "${checksum}ab",`), 1, 'too long for a checksum');
+  assert.equal(hits(`${line} "c0ffee"`), 1, 'more text on the line');
+  assert.equal(hits('    "c0ffee-tools@npm:^1.0.0": {'), 1, 'a package name');
 });
 
 test('a denylist entry hidden behind a JavaScript, HTML or URL escape is still found', async () => {

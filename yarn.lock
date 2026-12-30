@@ -1,0 +1,288 @@
+{
+  "__metadata": {
+    "version": 13
+  },
+  "entries": {
+    "@exodus/bytes@npm:^1.15.1, @exodus/bytes@npm:^1.16.0": {
+      "checksum": "04668470a64312b3635fd31ded433b6493a4550bfda0ab82b5ab4880d8055e04aa49a11f5b5ff676a0f13469a55f355b22b6e1cf76132b1e160a7f9208535210",
+      "resolution": {
+        "resolution": "@exodus/bytes@npm:1.16.0",
+        "version": "1.16.0",
+        "peerDependencies": {
+          "@noble/hashes": "^1.8.0 || ^2.0.0"
+        },
+        "optionalPeerDependencies": [
+          "@noble/hashes"
+        ]
+      }
+    },
+    "bcp-47@npm:^3.0.1": {
+      "checksum": "51997c45c711bd7124175b50ea65357f0815ad834997eaf6c2a929232f6698bbceecb7390279f3dd87298c58d227ea02b36337645a9499519f6369a80027c223",
+      "resolution": {
+        "resolution": "bcp-47@npm:3.0.1",
+        "version": "3.0.1",
+        "dependencies": {
+          "is-alphabetical": "^2.0.0",
+          "is-alphanumerical": "^2.0.0",
+          "is-decimal": "^2.0.0"
+        }
+      }
+    },
+    "bcp-47-match@npm:^3.0.0": {
+      "checksum": "f6bf7a67c842fa897f2a55478fb1adc97e5064ef8f1b7cf59ae7202aebba109411fea8dc8b1bab535ba2602c26ae6121ed78475a99f95c0b5ad1bcad05471eb2",
+      "resolution": {
+        "resolution": "bcp-47-match@npm:3.0.0",
+        "version": "3.0.0"
+      }
+    },
+    "character-entities@npm:^2.0.2": {
+      "checksum": "020068d15b2cd148f230ac60266af064ca2b3554510ce6c6116d6cefd78a5b85c3865e9c879aaff28361ca87c8e825acd9cb23e863bafc85ca640e8a6fa61f7e",
+      "resolution": {
+        "resolution": "character-entities@npm:2.0.2",
+        "version": "2.0.2"
+      }
+    },
+    "data-urls@npm:^8.0.0": {
+      "checksum": "8dd84e6caaf0ce25012c3ad5e09d045a44de21984a6651a7e5bc7d33fa2890722187d7562d3226b0e9266f052d2597d8895e3ae643c996c3efb4cd67014663f2",
+      "resolution": {
+        "resolution": "data-urls@npm:8.0.0",
+        "version": "8.0.0",
+        "dependencies": {
+          "whatwg-mimetype": "^5.0.0",
+          "whatwg-url": "^17.1.2"
+        }
+      }
+    },
+    "decimal.js@npm:^10.6.0": {
+      "checksum": "e32bfc21fcd0ad9981c9fe268b7f00635e30873a18c98d862119891d969a212d06467ebb8797d4042dc12b26585efcf36db9a7a9f14d7094249154456d0f8cf2",
+      "resolution": {
+        "resolution": "decimal.js@npm:10.6.0",
+        "version": "10.6.0"
+      }
+    },
+    "entities@npm:^9.0.0": {
+      "checksum": "2b3c154b42a75a1f319375b1bc583378a15f66563e0f036789da148065256f115a1acdc6bafe73acd9642a6780e897bccb6fe27d07d68688d71d2f264b598cff",
+      "resolution": {
+        "resolution": "entities@npm:9.0.0",
+        "version": "9.0.0"
+      }
+    },
+    "html-encoding-sniffer@npm:^7.0.0": {
+      "checksum": "88d99323876426d45bcb442908e244a3e51bcfc80043e543e29688ffecc6c549accb497c695757bdb54c61c34f849dddad37956163a2beb2053958bf1cdab8de",
+      "resolution": {
+        "resolution": "html-encoding-sniffer@npm:7.0.0",
+        "version": "7.0.0",
+        "dependencies": {
+          "@exodus/bytes": "^1.15.1"
+        }
+      }
+    },
+    "is-alphabetical@npm:^2.0.0": {
+      "checksum": "a098c3518a0d505539c8c61b88dc1cfb04098005727376b473abe9c7322645040494f983481ed19ad1ba38f83b4a9204855cd02571ae9f7b4557640c20a72b0f",
+      "resolution": {
+        "resolution": "is-alphabetical@npm:2.0.1",
+        "version": "2.0.1"
+      }
+    },
+    "is-alphanumerical@npm:^2.0.0": {
+      "checksum": "6e3437a9c8a7590a112f6ca04889cdedc110ba62b66a30a6d6d228857b015532ead43973f5aee059bfeb6468e71bba8521eb55581eb25a279c461f6405b3617c",
+      "resolution": {
+        "resolution": "is-alphanumerical@npm:2.0.1",
+        "version": "2.0.1",
+        "dependencies": {
+          "is-alphabetical": "^2.0.0",
+          "is-decimal": "^2.0.0"
+        }
+      }
+    },
+    "is-decimal@npm:^2.0.0": {
+      "checksum": "a703772ad37ee59918deec6a5b431ade318405c41d15d7a349e91cdf3a8bc0558a73eb200f4f4102e38a4afc3cd96bf715441d1e8503d9bee0f1ea550c4bbcce",
+      "resolution": {
+        "resolution": "is-decimal@npm:2.0.1",
+        "version": "2.0.1"
+      }
+    },
+    "is-potential-custom-element-name@npm:^1.0.1": {
+      "checksum": "30056423c2f937f5657e4d08ee1bb4ccf18e26e4660466c66ea38a7e97607fdfff8cb796dba23c61da1ed97501bb9746bea8098f9ba513754f783e75858d78e1",
+      "resolution": {
+        "resolution": "is-potential-custom-element-name@npm:1.0.1",
+        "version": "1.0.1"
+      }
+    },
+    "jsdom@npm:^31.3.0": {
+      "checksum": "60b7dae389dc0ea0a4f29baa5d9fe69ee10477943fd57f37ace14faf2b4e7d31e6fff89a7ed3739fbecec467ed3f0b301026206bf4b3b6f4b874dd2302640141",
+      "resolution": {
+        "resolution": "jsdom@npm:31.3.0",
+        "version": "31.3.0",
+        "dependencies": {
+          "@exodus/bytes": "^1.16.0",
+          "bcp-47": "^3.0.1",
+          "bcp-47-match": "^3.0.0",
+          "character-entities": "^2.0.2",
+          "data-urls": "^8.0.0",
+          "decimal.js": "^10.6.0",
+          "html-encoding-sniffer": "^7.0.0",
+          "is-potential-custom-element-name": "^1.0.1",
+          "lru-cache": "^11.6.0",
+          "parse5": "^8.1.1",
+          "parse5-parser-stream": "^8.1.1",
+          "saxes": "^6.0.0",
+          "tough-cookie": "^6.1.1",
+          "undici": "^8.14.1",
+          "w3c-xmlserializer": "^6.0.0",
+          "webidl-conversions": "^8.0.1",
+          "whatwg-mimetype": "^5.0.0",
+          "whatwg-url": "^17.3.2",
+          "xml-name-validator": "^5.0.0"
+        },
+        "peerDependencies": {
+          "@napi-rs/canvas": "^1.0.13"
+        },
+        "optionalPeerDependencies": [
+          "@napi-rs/canvas"
+        ]
+      }
+    },
+    "lru-cache@npm:^11.6.0": {
+      "checksum": "1a03db16e8e132633a81e0c9114260ac00de21acedad10ce0de7a5d163b8a863f5f88da1bc5b2761f602e6dde648321a1ccaacc1c1c6943ef3b699a7b897984e",
+      "resolution": {
+        "resolution": "lru-cache@npm:11.6.6",
+        "version": "11.6.6"
+      }
+    },
+    "parse5@npm:^8.1.1": {
+      "checksum": "7a92b0a8ce3e67b8c4647b75c90e1f376730a78b61be02df91874a0f6d57a73d59c80fe397be220f0782fd7cccc71b946a8a35611c7e05df70e6957e3f172098",
+      "resolution": {
+        "resolution": "parse5@npm:8.1.1",
+        "version": "8.1.1",
+        "dependencies": {
+          "entities": "^9.0.0"
+        }
+      }
+    },
+    "parse5-parser-stream@npm:^8.1.1": {
+      "checksum": "7ed2f951b5fcea58a9142e8d5e257ca001dbdce0ccbe4bf7cf701503ea4f76db7781259f79a383ee72986d9e2dc149469b81a5e0a9038c31a227ede5fb456d20",
+      "resolution": {
+        "resolution": "parse5-parser-stream@npm:8.1.1",
+        "version": "8.1.1",
+        "dependencies": {
+          "parse5": "^8.1.1"
+        }
+      }
+    },
+    "punycode@npm:^2.3.1": {
+      "checksum": "39848bf2138e3c6e59bf08709b88c85d585077b77b749a5f96eed627363c23926d51750f47903abbd53c5c41c7acd805f3bf363b19115c681110a3ea9f1ae0ce",
+      "resolution": {
+        "resolution": "punycode@npm:2.3.1",
+        "version": "2.3.1"
+      }
+    },
+    "saxes@npm:^6.0.0": {
+      "checksum": "9ef18201e53d4aa61e7dbd26903bf89e250896bee899c17acc96def74ed571ecc45c6519fc86e5a7495077f92cf9f794e28a6937807cef60b1ff5581811a8686",
+      "resolution": {
+        "resolution": "saxes@npm:6.0.0",
+        "version": "6.0.0",
+        "dependencies": {
+          "xmlchars": "^2.2.0"
+        }
+      }
+    },
+    "tldts@npm:^7.0.5": {
+      "checksum": "db0bf645e4c5c14f72fe3cb38a03e745b3e94b35773fc25160bd3d8e1034086873d1629a99337cdda3946d1d6e71f77bf8d7284e0b9b34b3369055a80f1d98d5",
+      "resolution": {
+        "resolution": "tldts@npm:7.6.10",
+        "version": "7.6.10",
+        "dependencies": {
+          "tldts-core": "^7.6.10"
+        },
+        "bin": {
+          "tldts": "bin/cli.js"
+        }
+      }
+    },
+    "tldts-core@npm:^7.6.10": {
+      "checksum": "f88186cad3676210220e89764eeb53c97ead77157fff8a0647bdfa3df589b70cd8a73fba3120ea997b93e6f0ba1ff8a9a062fd6259cc6bca1630c4ff41833ac3",
+      "resolution": {
+        "resolution": "tldts-core@npm:7.6.10",
+        "version": "7.6.10"
+      }
+    },
+    "tough-cookie@npm:^6.1.1": {
+      "checksum": "1b4bf8c2331eeb220230f0404b38697049a6e631315552f872f238001991da02361c967aed94a4db0d9c782d8936c3ef273ef06e2b32f5eab256b7066ebd05c2",
+      "resolution": {
+        "resolution": "tough-cookie@npm:6.1.1",
+        "version": "6.1.1",
+        "dependencies": {
+          "tldts": "^7.0.5"
+        }
+      }
+    },
+    "tr46@npm:^7.0.0": {
+      "checksum": "93630b9efc7074e73bcf4c29e5991d6a8afc88549c37216c66e1bf09d36725d174ed9d80b2b613129ba397e709e1d02312cc510900b20bff96ff4d3f08ca49da",
+      "resolution": {
+        "resolution": "tr46@npm:7.0.0",
+        "version": "7.0.0",
+        "dependencies": {
+          "punycode": "^2.3.1"
+        }
+      }
+    },
+    "undici@npm:^8.14.1": {
+      "checksum": "d902ba40cd17d0962d97c04d36a15aeb598ca09cdf30e24bf49bce62ced6d9d65503b5c9b36a52a39b3fa8def42609cfe37b7cf1264a0dd9556834cbf65e978d",
+      "resolution": {
+        "resolution": "undici@npm:8.14.1",
+        "version": "8.14.1"
+      }
+    },
+    "w3c-xmlserializer@npm:^6.0.0": {
+      "checksum": "6e29930998ea9f07594580a31c2d8bbc1ff677ac1caff0f558aebe494d6226808bdae05c590e48f99cb66f76920cda67195ab266a1c10c02f8012d8c85dc44ce",
+      "resolution": {
+        "resolution": "w3c-xmlserializer@npm:6.0.0",
+        "version": "6.0.0",
+        "dependencies": {
+          "xml-name-validator": "^5.0.0"
+        }
+      }
+    },
+    "webidl-conversions@npm:^8.0.1": {
+      "checksum": "cd3196eeb0f7fb1106203e091d867536a7cbaa889bc4b38d6fd7c67237728258a0d83d10cfb3f7c5de59203c3416785b4c7196a0223c02c4ea7a82419b887a58",
+      "resolution": {
+        "resolution": "webidl-conversions@npm:8.0.1",
+        "version": "8.0.1"
+      }
+    },
+    "whatwg-mimetype@npm:^5.0.0": {
+      "checksum": "0e071512c03e599b60bf3c1a725cfbf0b584bbc309061eaa21b5055a7c9546bc32c5323accf499553371f10346d9319bca108691a2f3bcf506cf9a4d8db90ba1",
+      "resolution": {
+        "resolution": "whatwg-mimetype@npm:5.0.0",
+        "version": "5.0.0"
+      }
+    },
+    "whatwg-url@npm:^17.1.2, whatwg-url@npm:^17.3.2": {
+      "checksum": "a85e98d39eaef6faf1d45debacb7da7b1e8291fd86c0d5b299797beb3cab76df829a3272b6555f65e7c2ce923bef2db32150a0313dc54fc19bb04b27c882ba63",
+      "resolution": {
+        "resolution": "whatwg-url@npm:17.3.2",
+        "version": "17.3.2",
+        "dependencies": {
+          "@exodus/bytes": "^1.16.0",
+          "tr46": "^7.0.0",
+          "webidl-conversions": "^8.0.1"
+        }
+      }
+    },
+    "xml-name-validator@npm:^5.0.0": {
+      "checksum": "92fedaa0e18a26962c9dea9977ac583718d7fdea4e164a76cb8563945f79a1c52617b0d5e0a45ae2daf50c441429bee3127a773e20acb21babe03b96ab61deab",
+      "resolution": {
+        "resolution": "xml-name-validator@npm:5.0.0",
+        "version": "5.0.0"
+      }
+    },
+    "xmlchars@npm:^2.2.0": {
+      "checksum": "6a7dddedd68f6ab6a258736222156be4539ab21dbebde28ba7270512a70f71cd6c385c3bcec8bf1a18d74ce34f3877d95627ce88550b25044f4ceeb0236d9e25",
+      "resolution": {
+        "resolution": "xmlchars@npm:2.2.0",
+        "version": "2.2.0"
+      }
+    }
+  }
+}

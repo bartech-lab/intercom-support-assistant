@@ -20,9 +20,9 @@ docs/     reference docs, listed below.
 
 | Task | Command |
 | --- | --- |
-| Fast regression suite | `npm test` |
-| Full release gate | `npm run verify` |
-| Leak scan of the tree | `npm run leak-scan` |
+| Fast regression suite | `yarn test` |
+| Full release gate | `yarn verify` |
+| Leak scan of the tree | `yarn leak-scan` |
 | Regenerate signature preview data | `node tools/update-preview.js` |
 | Read a DOM capture | `node tools/read-capture.js <file>` |
 

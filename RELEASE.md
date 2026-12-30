@@ -7,12 +7,12 @@ affects what ships.
 ## 1. Verify
 
 ```bash
-npm run verify
+yarn verify
 ```
 
 | Stage | What it checks |
 | --- | --- |
-| 1. `npm test` | the whole suite |
+| 1. `yarn test` | the whole suite |
 | 2. syntax | `node --check` on every JavaScript file in `src/`, `tools/`, `test/` |
 | 3. `git diff --check` | whitespace errors |
 | 4. `tools/release-check.js` | product name and description match the manifest; signature config validates; the preview data is regenerated; no `DEBUG = true` constant is left in `src/` |

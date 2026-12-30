@@ -17,7 +17,7 @@ The private denylist comes from $LEAK_DENYLIST (file content), $LEAK_DENYLIST_FI
 or ~/.config/leak-scan/intercom-support-assistant.txt. Missing denylist: exit 2.
 Exit codes: 0 clean, 1 findings, 2 configuration error.`;
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', '.yarn', 'dist']);
 
 const ALLOWED_HOSTS = [
   /^app\.intercom\.com$/,
@@ -31,6 +31,7 @@ const ALLOWED_HOSTS = [
   /^developer\.chrome\.com$/,
   /^nodejs\.org$/,
   /^registry\.npmjs\.org$/,
+  /^(?:repo|v6)\.yarnpkg\.com$/,
   /^www\.npmjs\.com$/,
   /^www\.w3\.org$/,
   /^keepachangelog\.com$/,
@@ -46,7 +47,7 @@ const ALLOWED_HOSTS = [
 ];
 
 const ALLOWED_EMAIL_DOMAIN = /(^|\.)(example\.(com|org|net)|example|test|invalid|users\.noreply\.github\.com)$/i;
-const ALLOWED_GITHUB_PATH = /^\/(bartech-lab(\/|$)|actions\/|gitleaks\/|$)/;
+const ALLOWED_GITHUB_PATH = /^\/(bartech-lab(\/|$)|actions\/|gitleaks\/|yarnpkg\/zpm\/|$)/;
 const ALLOWED_APP_ID = /^(?:conversation|(?:demo|test|ws|x|app|example|fixture|team|abc|other)[a-z0-9_-]*|\d{1,5}|900\d*)$/i;
 
 const PLACEHOLDER = /example|placeholder|dummy|fake|redacted|xxxx|test|sample|token-value|<|\$\{/i;
@@ -63,6 +64,7 @@ const SECRET_SHAPES = [
 const SECRET_ASSIGNMENT = /\b[\w-]*(?:token|secret|password|passwd|api[_-]?key|bearer|auth[_-]?key)[\w-]*["']?\s*[:=]\s*["'`]([^"'`\s]{12,})["'`]/i;
 
 const isPackageLock = (path) => /(^|[/:])package-lock\.json$/.test(path);
+const isYarnChecksum = (path, line) => /(^|[/:])yarn\.lock$/.test(path) && /^\s*"checksum": "[0-9a-f]{128}",?$/.test(line);
 
 function parseArgs(argv) {
   const opts = { history: false, genericOnly: false, reveal: false, root: '.' };
@@ -156,6 +158,7 @@ export function scanText(text, path, denyRules) {
   const findings = [];
   const lines = text.split(/\r?\n/);
   lines.forEach((line, i) => {
+    if (isYarnChecksum(path, line)) return;
     const at = i + 1;
     const push = (rule, match) => findings.push({ path, line: at, rule, match });
     const lower = line.toLowerCase();

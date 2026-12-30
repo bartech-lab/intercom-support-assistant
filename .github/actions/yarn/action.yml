@@ -1,0 +1,29 @@
+name: Yarn
+description: Put the version of Yarn that package.json names on the PATH
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        version=$(node -p "require('./package.json').packageManager.replace('yarn@', '')")
+        # A new version of Yarn needs its own checksums here.
+        case "$RUNNER_OS" in
+          Linux) target=x86_64-unknown-linux-musl checksum=b2e3144884f33e20c25a7ecb8eabebe584ec3f7fed76166e9cc6753053524819 ;;
+          Windows) target=x86_64-pc-windows-msvc checksum=41fb10481879169cb4e17dfd80a3fc0921c89ba381e7b755a25423afbb5504dc ;;
+          *) echo "No checksum of Yarn for $RUNNER_OS"; exit 1 ;;
+        esac
+        mkdir "$RUNNER_TEMP/yarn"
+        cd "$RUNNER_TEMP/yarn"
+        curl -fsSLo yarn.zip "https://github.com/yarnpkg/zpm/releases/download/v$version/yarn-$target.zip"
+        echo "$checksum  yarn.zip" | sha256sum --check
+        # The archive holds two programs: yarn picks a version, yarn-bin is Yarn itself.
+        if [ "$RUNNER_OS" = Windows ]; then
+          "$SYSTEMROOT/System32/tar.exe" -xf yarn.zip yarn-bin.exe
+          mv yarn-bin.exe yarn.exe
+          cygpath -w "$PWD" >> "$GITHUB_PATH"
+        else
+          unzip -q yarn.zip yarn-bin
+          mv yarn-bin yarn
+          pwd >> "$GITHUB_PATH"
+        fi
+        [ "$(./yarn --version)" = "$version" ]

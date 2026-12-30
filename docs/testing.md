@@ -1,9 +1,9 @@
 # Testing
 
 ```bash
-npm ci
-npm test          # 3,000+ tests, about 15 s on one laptop
-npm run verify    # the full verification gate, see RELEASE.md
+yarn install --immutable
+yarn test      # 3,000+ tests, about 15 s on one laptop
+yarn verify    # the full verification gate, see RELEASE.md
 ```
 
 The suite uses the Node test runner and jsdom, and nothing else. There is no
@@ -95,7 +95,7 @@ checks that hovering decorated rows never rebuilds a decoration. It is skipped
 unless `ISA_PLAYWRIGHT_MODULE` points at a `playwright-core` entry file:
 
 ```bash
-ISA_PLAYWRIGHT_MODULE=/path/to/node_modules/playwright-core/index.js npm run test:runtime
+ISA_PLAYWRIGHT_MODULE=/path/to/node_modules/playwright-core/index.js yarn test:runtime
 ```
 
 `test/support/extension-browser.js` holds what the browser tests share.

@@ -31,7 +31,7 @@ test('preview copy writes rich clipboard data and skips empty panes', async () =
   const card = makeCard(win);
 
   card.querySelector('.copy-btn').click();
-  await new Promise((resolve) => win.setTimeout(resolve, 0));
+  await new Promise((resolve) => setImmediate(resolve));
 
   assert.strictEqual(items.length, 1);
   const written = items[0][0].data;
@@ -53,7 +53,7 @@ test('preview copy writes rich clipboard data and skips empty panes', async () =
 
   emptyCard.querySelector('.lang-tab[data-lang="french"]').click();
   emptyCard.querySelector('.copy-btn').click();
-  await new Promise((resolve) => emptyWin.setTimeout(resolve, 0));
+  await new Promise((resolve) => setImmediate(resolve));
 
   assert.strictEqual(writes.length, 0);
 });
@@ -80,7 +80,7 @@ test('preview cards render every language tab, and the new ones switch', async (
   for (const [language, greeting, role] of expected) {
     card.querySelector(`.lang-tab[data-lang="${language}"]`).click();
     card.querySelector('.copy-btn').click();
-    await new Promise((resolve) => win.setTimeout(resolve, 0));
+    await new Promise((resolve) => setImmediate(resolve));
 
     const written = writes[writes.length - 1];
     assert.match(written, greeting, language);
