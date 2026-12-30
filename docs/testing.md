@@ -30,6 +30,9 @@ attributes Intercom renders. The builders were distilled from DOM captures of
 the live Inbox (see [dom-capture.md](dom-capture.md)); the captures themselves
 held customer data and were never committed.
 
+All fixture data is invented: brands on `*.example`, ids in the `900…` range,
+addresses on `example.com`.
+
 ### Time in a page moves only when the test moves it
 
 `test/support/page-clock.js` replaces the timers and `Date.now` of a jsdom page.
@@ -45,9 +48,6 @@ slow machine cannot change its result.
 
 To pin a delay, look one millisecond before it and again at it. To show that
 nothing happens, move the clock well past every delay that could apply.
-
-All fixture data is invented: brands on `*.example`, ids in the `900…` range,
-addresses on `example.com`.
 
 ## What the tests are written against
 

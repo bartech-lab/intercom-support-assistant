@@ -5,7 +5,7 @@
 A Chrome extension that makes the Intercom inbox safer for a support team
 answering for the storefronts of one retail group in seven languages.
 
-![Opening an Italian and then a German message picks the matching signature automatically; one click switches the language](docs/screenshots/demo.gif)
+![Opening an Italian and then a German message picks the matching signature automatically; another language can be picked from the menu](docs/screenshots/demo.gif)
 
 The extension began as a side project for a multi-brand support team and is in
 daily use there. This is its open-source edition: every brand, person, address
@@ -40,7 +40,7 @@ Details: [docs/testing.md](docs/testing.md).
 
 | Feature | The failure it prevents |
 | --- | --- |
-| **Localized signatures.** An empty email reply gets the right brand's signature in the customer's language; a chip row lets the agent switch language. | A reply signed for the wrong brand or in the wrong language. |
+| **Localized signatures.** An empty email reply gets the right brand's signature in the customer's language; a menu lets the agent switch language. | A reply signed for the wrong brand or in the wrong language. |
 | **Close safeguards.** Close is blocked while `Escalation Status` is `In Progress`, or while the last part is an internal note linking to Slack, Jira, or Linear. | Closing a conversation whose work moved to another team and is not finished. |
 | **New-message alerts.** A chime, a desktop notification, and a blinking tab for chosen inboxes. | An urgent conversation waiting unseen in a background tab. |
 | **Self-deleting notes.** User notes can carry an expiry, from 1 hour to 90 days or a chosen date, and are deleted after it. | Internal notes that outlive their purpose, often holding a delivery address or phone number. |

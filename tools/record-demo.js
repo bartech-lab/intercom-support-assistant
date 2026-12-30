@@ -202,7 +202,7 @@ async function record(playwrightModule) {
   await signed('german');
   await caption('German signature, picked automatically');
   await page.waitForTimeout(2600);
-  await caption('One click switches the language');
+  await caption('Pick another language from the menu');
   for (const language of ['french', 'dutch', 'german']) {
     await page.locator('.isa-draft-language-select').selectOption(language);
     await signed(language);
